@@ -24,3 +24,5 @@ Na Vercelu je databáze povinná. Tato varianta ještě vyžaduje ověření pro
 ## Vercel a Supabase
 
 Ve Vercelu připoj databázi Supabase k projektu hry pro prostředí Production. Při výchozím sestavení přes npm run build se v produkci automaticky spustí schema.sql v transakci. Skript použije SUPABASE_DB_URL nebo POSTGRES_URL z integrace. Při chybě sestavení zastaví. Existující místnosti zůstanou zachované. Lokální a preview sestavení schéma nemění. Po změně proměnných spusť nové nasazení.
+
+Pro databáze na subdoménách supabase.com a supabase.co používá sestavení i server navíc veřejný kořenový certifikát [Supabase Root 2021 CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). Před koncem platnosti 26. 4. 2031 ověř aktuální certifikát u Supabase a při výměně aktualizuj i otisk v database.test.js.
