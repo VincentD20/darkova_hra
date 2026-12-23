@@ -1,13 +1,7 @@
-import postgres from "postgres";
+import { connect } from "../../database";
 import { randomBytes, randomInt } from "node:crypto";
 import { room, play } from "../game";
-const db = process.env.SUPABASE_DB_URL
-  ? postgres(process.env.SUPABASE_DB_URL, {
-      prepare: false,
-      max: 2,
-      ssl: "verify-full",
-    })
-  : null;
+const db = connect();
 const rooms = (globalThis.rooms ??= new Map());
 export async function POST(req) {
   try {

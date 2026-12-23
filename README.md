@@ -12,7 +12,7 @@ První hratelná zkouška kapitoly The Perfect World pro TV a 4 až 6 hráčů. 
 
 ## Uložení stavu
 
-Místní režim používá paměť jednoho serveru. Restart zruší místnosti. Pro Supabase spusť v SQL editoru schema.sql a nastav na serveru SUPABASE_DB_URL na připojovací řetězec PostgreSQL z nabídky Connect (pro Vercel transaction pooler). Lokálně použij .env.local. Zachovej ověření TLS a případně přidej certifikát CA projektu přes NODE_EXTRA_CA_CERTS před spuštěním Node.js. Přístupové údaje neukládej do Gitu.
+Místní režim používá paměť jednoho serveru. Restart zruší místnosti. Pro místní Supabase spusť v SQL editoru schema.sql a nastav na serveru SUPABASE_DB_URL na připojovací řetězec PostgreSQL z nabídky Connect (pro Vercel transaction pooler). Lokálně použij .env.local. Zachovej ověření TLS a případně přidej certifikát CA projektu přes NODE_EXTRA_CA_CERTS před spuštěním Node.js. Přístupové údaje neukládej do Gitu.
 
 Na Vercelu je databáze povinná. Tato varianta ještě vyžaduje ověření proti živému projektu. Prototyp synchronizuje stav opakovanými HTTP požadavky a zamyká řádek místnosti během aktualizace. Před veřejným provozem je potřeba ověřit latenci a náklady, omezit frekvenci požadavků na serveru a doplnit mazání starých místností.
 
@@ -20,3 +20,7 @@ Na Vercelu je databáze povinná. Tato varianta ještě vyžaduje ověření pro
 
 - `npm test` ověří pravidla a kolize.
 - `npm run smoke` spouštěj vedle běžícího serveru na portu 3000. Používá Chromium z /usr/bin/chromium nebo CHROMIUM_PATH a simuluje TV a čtyři hráče. Vytvoří jednu testovací místnost.
+
+## Vercel a Supabase
+
+Ve Vercelu připoj databázi Supabase k projektu hry pro prostředí Production. Při výchozím sestavení přes npm run build se v produkci automaticky spustí schema.sql v transakci. Skript použije SUPABASE_DB_URL nebo POSTGRES_URL z integrace. Při chybě sestavení zastaví. Existující místnosti zůstanou zachované. Lokální a preview sestavení schéma nemění. Po změně proměnných spusť nové nasazení.
