@@ -1,12 +1,16 @@
-import { randomBytes } from "node:crypto";
 import { room, play } from "../game.js";
+export function newToken() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(24)), (v) =>
+    v.toString(16).padStart(2, "0"),
+  ).join("");
+}
 
 export function rehearsal(host, story = false) {
   const r = room(host);
   r.rehearsal = true;
   r.story = story;
   for (const name of ["Alex", "Nela", "Max", "Ema"]) {
-    play(r, { action: "join", name, token: randomBytes(24).toString("hex") });
+    play(r, { action: "join", name, token: newToken() });
   }
   play(r, { action: "start", token: host });
   return r;

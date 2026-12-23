@@ -66,7 +66,16 @@ function Music({ scene, paused }) {
   );
 }
 
-export default function FestivalView({ s, send, demo, actor, stick, dir }) {
+export default function FestivalView({
+  s,
+  send,
+  demo,
+  actor,
+  stick,
+  dir,
+  navigate,
+  following,
+}) {
   const [menu, show] = useState(false);
   const f = s.story,
     n = f.scene,
@@ -221,10 +230,20 @@ export default function FestivalView({ s, send, demo, actor, stick, dir }) {
                     >
                       {["", "Potvrdit", "Zahájit test", "Oslovit Miru"][n]} · E
                     </button>
-                  ) : demo ? (
-                    <button onClick={() => send("travel")}>K cíli</button>
                   ) : (
-                    <small>Sleduj žlutou trasu</small>
+                    <>
+                      <button onClick={navigate}>
+                        {following ? "Zastavit" : "Jít k cíli"}
+                      </button>
+                      {demo && (
+                        <button
+                          className="outline"
+                          onClick={() => send("travel")}
+                        >
+                          K cíli
+                        </button>
+                      )}
+                    </>
                   )}
                 </>
               )}

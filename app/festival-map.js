@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useState, useMemo } from "react";
 import { tile, rooms, route } from "./plan";
 import { Avatar } from "./crew";
 import { colors } from "./game";
@@ -381,6 +381,17 @@ export default function FestivalMap({ s }) {
   }, []);
   const me = s.players[s.me],
     d = s.story.destination;
+  const tx = Math.floor(me?.x / 32),
+    ty = Math.floor(me?.y / 32);
+  const points = useMemo(
+    () =>
+      d
+        ? route({ x: tx * 32, y: ty * 32 }, d)
+            .map((v) => v.x + "," + v.y)
+            .join(" ")
+        : "",
+    [tx, ty, d?.x, d?.y],
+  );
   const h = me
     ? Math.max(410, Math.min(840, 740 / Math.sqrt(ratio * 1.6)))
     : Math.max(1088, 1920 / ratio);
@@ -406,9 +417,7 @@ export default function FestivalMap({ s }) {
           <Scene open={s.story.scene === 5} />
           {d && me && (
             <polyline
-              points={route(me, d)
-                .map((v) => v.x + "," + v.y)
-                .join(" ")}
+              points={points}
               stroke="#ffe372"
               strokeDasharray="6 11"
               strokeLinecap="round"
@@ -437,7 +446,7 @@ export default function FestivalMap({ s }) {
           {s.players.map((a, i) => (
             <g
               key={i}
-              className="actor"
+              className={i === s.me ? "actor local" : "actor"}
               style={{ transform: "translate(" + a.x + "px," + a.y + "px)" }}
               opacity={a.online ? 1 : 0.45}
             >

@@ -1,3 +1,4 @@
+import { consume } from "./motion.js";
 import { festival } from "./festival.js";
 import { assign, station, privateMission, results } from "./chapter.js";
 // Shared geometry for the renderer and authoritative movement.
@@ -89,7 +90,7 @@ function check(ok, msg = "Akce není dostupná.") {
   if (!ok) throw new Error(msg);
 }
 export function play(r, b, now = Date.now()) {
-  const { action, token, name, x, y, vote, answer } = b;
+  const { action, token, name, vote, answer } = b;
   check(
     typeof token === "string" && /^[a-f0-9]{48}$/.test(token),
     "Neplatné přihlášení.",
@@ -122,7 +123,7 @@ export function play(r, b, now = Date.now()) {
     p || admin || (r.tvKey === token && action === "sync"),
     "Připoj se znovu.",
   );
-  if (p) p.last = now;
+  if (p && (action !== "sync" || now - p.last >= 2000)) p.last = now;
   if (action === "ready") {
     check(p && r.phase === "lobby");
     p.ready = !p.ready;
@@ -138,6 +139,7 @@ export function play(r, b, now = Date.now()) {
         list.filter((a) => now - a.last < 6000).length >= 4,
     );
     assign(list);
+    for (const a of list) a.moved = now - 100;
     r.phase = "play";
   }
   if (action === "reset") {
@@ -151,10 +153,7 @@ export function play(r, b, now = Date.now()) {
     check(admin && r.phase === "play" && !r.paused);
     r.phase = "vote";
   }
-  if (action === "move" && p && r.phase === "play" && !r.paused) {
-    move(p, x, y, Math.min(32, (now - (p.moved ?? now - 100)) * 0.18));
-    p.moved = now;
-  }
+  if (p && r.phase === "play" && !r.paused) consume(p, b, now, false, move);
   if (r.phase !== "lobby" && list.some((a) => !a.team)) assign(list);
   if (action === "jump" || action === "solve") {
     check(p && r.phase === "play" && !r.paused && r.done);

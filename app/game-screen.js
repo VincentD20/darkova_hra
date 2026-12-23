@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useControls } from "./controls";
+import { useRef, useState } from "react";
 import { Feedback, Entrance, Lobby, SymbolMark } from "./entrance";
 import { colors } from "./game";
 import { ViewTools, Radar, locationName } from "./hud";
@@ -23,102 +24,13 @@ export default function GameScreen({
         : "game";
   const actor = useRef(0);
 
-  const [s, set] = useState(null),
-    [error, fail] = useState("");
-  const session = useRef(null),
-    dir = useRef([0, 0]),
-    busy = useRef(false);
-  async function send(action, extra = {}) {
-    if (busy.current) {
-      if (!["sync", "move"].includes(action))
-        setTimeout(() => send(action, extra), 60);
-      return;
-    }
-    busy.current = true;
-    try {
-      const [x, y] = dir.current;
-      const res = await fetch("/api", {
-        method: "POST",
-        body: JSON.stringify({
-          ...session.current,
-          actor: actor.current,
-          story: prologue,
-          action,
-          x,
-          y,
-          ...extra,
-        }),
-        signal: AbortSignal.timeout(4500),
-      });
-      const data = await res.json();
-      if (data.error) {
-        if (action === "sync" || action === "move") {
-          session.current = null;
-          sessionStorage.removeItem(storage);
-          set(null);
-        }
-        fail(data.error);
-        return;
-      }
-      session.current = {
-        code: data.code,
-        token: data.token,
-        scene: data.story?.scene,
-      };
-      sessionStorage.setItem(storage, JSON.stringify(session.current));
-      set(data);
-      fail("");
-    } catch {
-      fail("Spojení přerušeno. Zkouším to znovu.");
-    } finally {
-      busy.current = false;
-    }
-  }
-  useEffect(() => {
-    const query = new URLSearchParams(location.search).get("room");
-
-    let saved = JSON.parse(sessionStorage.getItem(storage));
-    if (tv) {
-      const match = location.hash.match(/^#([0-9]{6})-([a-f0-9]{48})$/);
-      if (match) saved = { code: match[1], token: match[2] };
-      if (!saved) fail("Otevři TV z lobby hostitele.");
-    }
-    if (saved && (!query || saved.code === query)) {
-      session.current = saved;
-      send("sync");
-    }
-    const keys = new Set();
-    function key(e) {
-      if (e.type === "keydown" && e.code === "KeyE" && !e.repeat)
-        document.querySelector(".interact")?.click();
-      if (e.type === "keydown") keys.add(e.code);
-      else keys.delete(e.code);
-      const has = (a, b) => Number(keys.has(a) || keys.has(b));
-      dir.current = [
-        has("KeyD", "ArrowRight") - has("KeyA", "ArrowLeft"),
-        has("KeyS", "ArrowDown") - has("KeyW", "ArrowUp"),
-      ];
-    }
-    function stop() {
-      keys.clear();
-      dir.current = [0, 0];
-    }
-    window.addEventListener("keydown", key);
-    window.addEventListener("keyup", key);
-    window.addEventListener("blur", stop);
-    let ticks = 0;
-    const timer = setInterval(() => {
-      if (!session.current) return;
-      if (!tv && dir.current.some(Boolean)) send("move");
-      else if (++ticks % 3 === 0) send("sync");
-    }, 100);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("keydown", key);
-      window.removeEventListener("keyup", key);
-      window.removeEventListener("blur", stop);
-    };
-  }, []);
+  const { s, error, send, dir, leave, navigate, following } = useControls({
+    storage,
+    tv,
+    demo,
+    prologue,
+    actor,
+  });
   function stick(e) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const b = e.currentTarget.getBoundingClientRect();
@@ -133,7 +45,11 @@ export default function GameScreen({
   }
   const me = s?.players[s.me];
   const action = (a, label, disabled = false) => (
-    <button disabled={disabled} onClick={() => send(a)}>
+    <button
+      className={a === "scan" ? "interact" : undefined}
+      disabled={disabled}
+      onClick={() => send(a)}
+    >
       {label}
     </button>
   );
@@ -153,8 +69,7 @@ export default function GameScreen({
           <button
             className="exit"
             onClick={() => {
-              sessionStorage.removeItem(storage);
-              location.href = "/";
+              leave();
             }}
           >
             {demo ? "Zavřít zkoušku" : "Odpojit"}
@@ -171,6 +86,8 @@ export default function GameScreen({
         )
       ) : s.story ? (
         <FestivalView
+          navigate={navigate}
+          following={following}
           s={s}
           send={send}
           demo={demo}

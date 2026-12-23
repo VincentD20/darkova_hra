@@ -54,3 +54,9 @@ V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojen�
 Sólový náhled na /pribeh používá samostatnou relaci. Vyber **Spustit zkoušku**, sleduj trasu nebo klikni na **K cíli**. Interakci potvrdíš tlačítkem nebo E. Přes **Zkouška +** můžeš měnit pohled. Ke změně scény tu stačí jeden hráč. Na TV i ve zkoušce lze zapnout hudbu.
 
 Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hostitele. Hlasování při shodě či neúčasti vede k nahlášení AI. Ukázka končí pozvánkou do servisu. Další fáze a finální vyhodnocení S19 zatím nejsou součástí tohoto režimu. Test sólové verze spustíš příkazem `node scripts/festival.mjs` proti spuštěnému serveru.
+
+## Odezva a pohyb
+
+Nové sólové relace /pribeh a /zkouska běží po načtení přímo v prohlížeči a ukládají se v aktuální kartě. Dříve vytvořená síťová zkouška zůstane dostupná do restartu. Pro přechod na místní simulaci použij **Od začátku**. V Harmony Live tlačítko **Jít k cíli** vede po žluté trase, ruční pohyb automatickou chůzi zruší. E potvrdí dostupnou interakci. V sólu lze také přeskočit přesun pomocí **K cíli**.
+
+Multiplayer zobrazuje pohyb ihned a posílá časované vstupy po dávkách. Server kontroluje rychlost i zdi a vrací potvrzenou polohu. Při dlouhém výpadku se pohyb může zastavit nebo opravit podle serveru. Test `node scripts/responsiveness.mjs` ověřuje sólovou navigaci bez herního API, `npm run smoke` zahrnuje zadrženou síťovou odpověď. Oba potřebují spuštěný server na portu 3000 nebo PORT.

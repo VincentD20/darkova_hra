@@ -24,7 +24,7 @@ function Player({ p, i, mine }) {
   const offset = Math.max(32 - p.x, Math.min(0, 1168 - p.x));
   return (
     <g
-      className="actor"
+      className={mine ? "actor local" : "actor"}
       style={{ transform: "translate(" + p.x + "px," + p.y + "px)" }}
       opacity={p.online ? 1 : 0.45}
     >

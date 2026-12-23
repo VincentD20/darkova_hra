@@ -1,3 +1,4 @@
+import { consume } from "./motion.js";
 import { spawn, target, point, walk } from "./plan.js";
 const memories = [
   "Upadl mi modrý odznak. Děkuju. Čtyři jedna sedm. To není moje nové číslo. To je moje původní.",
@@ -55,20 +56,8 @@ export function festival(r, b, p, admin, now) {
   if (!r.paused && b.scene === scene) {
     if (admin && b.action === "advance") next(r, time);
     else if (p) {
-      if (
-        b.action === "move" &&
-        scene < 4 &&
-        !(scene === 2 && p.quizStart != null && !p.complete)
-      ) {
-        walk(
-          p,
-          b.x,
-          b.y,
-          Math.min(42, (time - (p.moved ?? time - 100)) * 0.14),
-          scene === 5,
-        );
-        p.moved = time;
-      }
+      if (scene < 4 && !(scene === 2 && p.quizStart != null && !p.complete))
+        consume(p, b, time, true, walk);
       if (scene <= 3 && !p.complete) {
         if (r.rehearsal && b.action === "travel")
           Object.assign(p, target(scene, i));

@@ -1,0 +1,299 @@
+import { useEffect, useRef, useState } from "react";
+import { move } from "./game";
+import { walk, route } from "./plan";
+import { integrate, backlogMs, speed } from "./motion";
+import { newToken, rehearsal, preview } from "./api/rehearsal";
+
+function movable(view) {
+  return (
+    view?.phase === "play" &&
+    !view.paused &&
+    view.me >= 0 &&
+    (!view.story || (view.story.scene < 4 && !view.story.quiz))
+  );
+}
+function predict(view, inputs) {
+  if (!inputs.length || !movable(view)) return view;
+  const players = view.players.slice();
+  const me = (players[view.me] = { ...players[view.me] });
+  for (const input of inputs)
+    integrate(me, input, !!view.story, view.story ? walk : move);
+  return { ...view, players };
+}
+
+export function useControls({ storage, tv, demo, prologue, actor }) {
+  const [s, set] = useState(null),
+    [error, fail] = useState("");
+  const state = useRef({ inputs: [], busy: false, queue: [], pendingMs: 0 });
+  const [following, follow] = useState(false);
+  function cancel() {
+    state.current.path = null;
+    follow(false);
+  }
+  function navigate() {
+    const g = state.current;
+    if (g.path) return cancel();
+    const view = g.view;
+    const path = route(view.players[view.me], view.story.destination);
+    if (path.length) {
+      g.path = path;
+      follow(true);
+    }
+  }
+  const dir = useRef([0, 0]);
+  const localKey = storage + ":local";
+  // A single short tap can start and end between animation frames.
+  const tap = useRef(null);
+  function save() {
+    const g = state.current;
+    if (g.local)
+      sessionStorage.setItem(
+        localKey,
+        JSON.stringify({ room: g.local, actor: actor.current }),
+      );
+  }
+  function render(view) {
+    state.current.view = view;
+    set(view);
+  }
+  async function send(action, extra = {}) {
+    const g = state.current;
+    if (["switch", "travel", "restart", "interact"].includes(action)) cancel();
+    const background = action === "sync" || action === "move";
+    if (g.busy) {
+      if (!background && !g.queue.some((item) => item.action === action))
+        g.queue.push({ action, extra, scene: g.session?.scene });
+      return;
+    }
+    g.busy = true;
+    const inputs = g.inputs;
+    g.inputs = [];
+    g.pendingMs = 0;
+    const request = {
+      ...g.session,
+      actor: actor.current,
+      story: prologue,
+      action,
+      inputs,
+      ...extra,
+    };
+    try {
+      let data;
+      if (demo && (g.local || action === "demo" || action === "restart")) {
+        if (!g.local && action === "restart") {
+          g.local = rehearsal(newToken(), prologue);
+          sessionStorage.removeItem(storage);
+        }
+        if (action === "demo") g.local = rehearsal(newToken(), prologue);
+        data = preview(g.local, { ...request, token: g.local.host });
+        if (!background || performance.now() - (g.saved ?? 0) > 600) {
+          save();
+          g.saved = performance.now();
+        }
+      } else {
+        const res = await fetch("/api", {
+          method: "POST",
+          body: JSON.stringify(request),
+          signal: AbortSignal.timeout(5500),
+        });
+        data = await res.json();
+      }
+      if (data.error) {
+        if (
+          background &&
+          [
+            "Připoj se znovu.",
+            "Místnost nenalezena.",
+            "Soukromá zkouška.",
+          ].includes(data.error)
+        ) {
+          g.session = null;
+          sessionStorage.removeItem(storage);
+          render(null);
+        }
+        fail(data.error);
+        return;
+      }
+      const session = {
+        code: data.code,
+        token: data.token,
+        scene: data.story?.scene,
+      };
+      if (
+        !g.local &&
+        (!g.session ||
+          g.session.token !== session.token ||
+          g.session.scene !== session.scene)
+      )
+        sessionStorage.setItem(storage, JSON.stringify(session));
+      if (
+        !movable(data) ||
+        data.story?.scene !== g.session?.scene ||
+        data.me !== g.view?.me
+      ) {
+        g.inputs = [];
+        g.pendingMs = 0;
+        if (g.path) cancel();
+      }
+      g.session = session;
+      render(predict(data, g.inputs));
+      fail("");
+    } catch {
+      fail(
+        g.local
+          ? "Akce není dostupná."
+          : "Spojení přerušeno. Zkouším to znovu.",
+      );
+    } finally {
+      g.busy = false;
+      const next = g.queue.shift();
+      if (next && next.scene === g.session?.scene)
+        send(next.action, next.extra);
+      else if (next) g.queue = [];
+    }
+  }
+  useEffect(() => {
+    const g = state.current;
+    const query = new URLSearchParams(location.search).get("room");
+    let saved = JSON.parse(sessionStorage.getItem(storage));
+    if (tv) {
+      const match = location.hash.match(/^#([0-9]{6})-([a-f0-9]{48})$/);
+      if (match) saved = { code: match[1], token: match[2] };
+      if (!saved) fail("Otevři TV z lobby hostitele.");
+    }
+    const local = demo && JSON.parse(sessionStorage.getItem(localKey));
+    if (local) {
+      g.local = local.room;
+      actor.current = local.actor;
+      g.session = { scene: g.local.festival?.scene };
+      send("sync");
+    } else if (saved && (!query || saved.code === query)) {
+      g.session = saved;
+      send("sync");
+    }
+    const keys = new Set();
+    function key(e) {
+      if (e.type === "keydown" && e.code === "KeyE" && !e.repeat)
+        document.querySelector(".interact")?.click();
+      if (e.type === "keydown" && e.repeat) return;
+      if (e.type === "keydown") keys.add(e.code);
+      else keys.delete(e.code);
+      const has = (a, b) => Number(keys.has(a) || keys.has(b));
+      dir.current = [
+        has("KeyD", "ArrowRight") - has("KeyA", "ArrowLeft"),
+        has("KeyS", "ArrowDown") - has("KeyW", "ArrowUp"),
+      ];
+      if (e.type === "keydown" && movable(g.view) && dir.current.some(Boolean))
+        tap.current = dir.current;
+    }
+    function stop() {
+      cancel();
+      keys.clear();
+      tap.current = null;
+      dir.current = [0, 0];
+      save();
+    }
+    let frame,
+      last = performance.now(),
+      sent = 0;
+    function tick(now) {
+      frame = requestAnimationFrame(tick);
+      let dt = Math.min(80, now - last);
+      last = now;
+      if (!g.session) return;
+      let [x, y] = dir.current;
+      if (!x && !y && tap.current) {
+        [x, y] = tap.current;
+        dt = Math.min(24, dt);
+      }
+      tap.current = null;
+      if (g.path) {
+        const me = g.view.players[g.view.me],
+          d = g.view.story?.destination;
+        if (x || y || !me || !d || Math.hypot(me.x - d.x, me.y - d.y) < 48)
+          cancel();
+        else {
+          // Hit tile centers at bends rather than cutting through walls.
+          while (
+            g.path.length &&
+            Math.hypot(me.x - g.path[0].x, me.y - g.path[0].y) < 1
+          )
+            g.path.shift();
+          if (g.path.length) {
+            x = g.path[0].x - me.x;
+            y = g.path[0].y - me.y;
+            dt = Math.min(dt, (Math.hypot(x, y) * 1000) / speed.festival);
+          } else cancel();
+        }
+      }
+      const length = Math.hypot(x, y);
+      if (
+        length &&
+        !g.queue.length &&
+        movable(g.view) &&
+        dt > 0 &&
+        g.pendingMs + dt <= backlogMs &&
+        g.inputs.length < 160
+      ) {
+        const input = [x / length, y / length, dt];
+        if (g.local) {
+          // Solo simulations run entirely in this tab.
+          g.inputs = [input];
+          send("move");
+        } else {
+          g.inputs.push(input);
+          g.pendingMs += dt;
+          render(predict(g.view, [input]));
+        }
+      }
+      if (
+        !g.busy &&
+        (g.inputs.length
+          ? !length || now - sent >= 160
+          : now - sent >=
+            (g.local ? 500 : g.view?.phase === "play" ? 320 : 650))
+      ) {
+        sent = now;
+        send(g.inputs.length ? "move" : "sync");
+      }
+    }
+    frame = requestAnimationFrame(tick);
+    // Browsers suspend animation frames in background tabs. Keep an
+    // online lobby player visible when the host switches to the TV tab.
+    const heartbeat = setInterval(() => {
+      if (
+        document.hidden &&
+        g.session &&
+        !g.local &&
+        !g.busy &&
+        g.view?.me >= 0
+      )
+        send("sync");
+    }, 2400);
+    function visibility() {
+      if (document.hidden) stop();
+      else if (g.session && !g.busy) send("sync");
+    }
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("keydown", key);
+    window.addEventListener("keyup", key);
+    window.addEventListener("blur", stop);
+    window.addEventListener("pagehide", save);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearInterval(heartbeat);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("keyup", key);
+      window.removeEventListener("blur", stop);
+      window.removeEventListener("pagehide", save);
+    };
+  }, []);
+  function leave() {
+    state.current.local = null;
+    sessionStorage.removeItem(storage);
+    sessionStorage.removeItem(localKey);
+    location.href = "/";
+  }
+  return { s, error, send, dir, leave, navigate, following };
+}

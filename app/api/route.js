@@ -29,6 +29,16 @@ export async function POST(req) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
+    // Pure snapshots do not need a row lock. If a heartbeat or a timer
+    // advances state, replay on the locked row to avoid losing other updates.
+    if (db && b.action === "sync" && !b.inputs?.length) {
+      const [row] =
+        await db`select state from public.metropolis where code=${code}`;
+      if (!row) throw Error("Místnost nenalezena.");
+      const before = JSON.stringify(row.state);
+      const result = run(row.state);
+      if (before === JSON.stringify(row.state)) return result;
+    }
     if (db)
       return await db.begin(async (sql) => {
         if (create)

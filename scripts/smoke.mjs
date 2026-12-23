@@ -45,10 +45,43 @@ try {
   await p.locator(".map").waitFor();
   await tv.locator(".actor").nth(3).waitFor();
   await p.locator(".stick").waitFor();
+  // Hold a real server response until the client reaches the action zone.
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  let entered;
+  const waiting = new Promise((resolve) => {
+    entered = resolve;
+  });
+  await p.route(
+    "**/api",
+    async (route) => {
+      const response = await route.fetch();
+      entered();
+      await gate;
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
+  await Promise.race([
+    waiting,
+    p.waitForTimeout(3000).then(() => {
+      throw Error("No sync request");
+    }),
+  ]);
   await p.keyboard.down("ArrowRight");
-  await p.getByText("Obnovit záznam").waitFor();
+  await p.waitForFunction(
+    () =>
+      document
+        .querySelector(".controls button")
+        ?.textContent.includes("Obnovit záznam"),
+    null,
+    { timeout: 4000 },
+  );
   await p.keyboard.up("ArrowRight");
   await p.getByText("Obnovit záznam").click();
+  release();
   await Promise.all(
     all.map((page, i) =>
       page.getByText(i ? "Ano" : "Ne", { exact: true }).click(),

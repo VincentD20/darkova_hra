@@ -256,10 +256,11 @@
 }
 .lens {
   transform-origin: center;
-  animation: arrival 1.8s cubic-bezier(0.15, 0.7, 0.25, 1) both;
+  animation: arrival 0.8s cubic-bezier(0.15, 0.7, 0.25, 1) both;
 }
-.follow {
-  transition: transform 0.26s linear;
+.follow,
+.actor.local {
+  transition: none;
 }
 .hologram {
   animation: floatOrb 3s ease-in-out infinite alternate;
@@ -476,7 +477,7 @@
   display: grid;
   place-items: center;
   background: linear-gradient(transparent, #080e21bb);
-  animation: fadeShot 4.2s forwards;
+  animation: fadeShot 2s forwards;
   z-index: 3;
   opacity: 0;
 }
@@ -498,7 +499,7 @@
 }
 @keyframes fadeShot {
   0%,
-  74% {
+  56% {
     opacity: 1;
   }
   100% {

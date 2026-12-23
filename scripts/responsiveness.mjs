@@ -1,0 +1,53 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const url = "http://localhost:" + (process.env.PORT || 3000);
+  p.setDefaultTimeout(10000);
+  let requests = 0;
+  await p.route("**/api", (r) => {
+    requests++;
+    return r.abort();
+  });
+  await p.goto(url + "/pribeh");
+  await p.waitForTimeout(500);
+  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  await click("Spustit zkoušku");
+  await p.locator(".actor.local").waitFor();
+  const stats = await p.evaluate(async () => {
+    const el = document.querySelector(".actor.local");
+    let prev = el.style.transform;
+    const start = performance.now();
+    let first = 0,
+      updates = 0;
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyD" }));
+    while (performance.now() - start < 800) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (el.style.transform !== prev) {
+        first ||= performance.now() - start;
+        prev = el.style.transform;
+        updates++;
+      }
+    }
+    window.dispatchEvent(new KeyboardEvent("keyup", { code: "KeyD" }));
+    return { first, updates, position: prev };
+  });
+  console.log(stats);
+  assert.ok(stats.updates >= 5);
+  await click("Jít k cíli");
+  await click("Potvrdit · E");
+  await click("Jít k cíli");
+  await click("Zahájit test · E");
+  await click("32");
+  await click("Jít k cíli");
+  await click("Oslovit Miru · E");
+  await click("Pátrat samostatně");
+  await p.getByText(/Cizinec otevřel/).waitFor();
+  assert.equal(requests, 0);
+  console.log("PASS local actions, routing and steering without API");
+} finally {
+  await browser.close();
+}
