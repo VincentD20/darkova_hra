@@ -1,0 +1,22 @@
+# The World Beyond the Lie
+
+První hratelná zkouška kapitoly The Perfect World pro TV a 4 až 6 hráčů. Rozhraní TV slouží současně jako ovládací panel hostitele.
+
+## Hra na jedné Wi-Fi
+
+1. S Node.js 24 spusť v adresáři projektu `npm ci`, poté `npm run build` a `npm start`. Pro vývoj použij `npm run dev`.
+2. Na počítači připojeném k TV otevři v prohlížeči síťovou adresu počítače s portem 3000. Použij jeho IP adresu ve Wi-Fi, aby stejná adresa v QR kódu fungovala i na telefonech.
+3. Vyber **Vytvořit místnost na TV**. Každý hráč načte QR kód nebo otevře stejnou adresu a zadá šestimístný kód a jméno. Hostitel spustí přenos.
+4. Porovnejte své soukromé vzpomínky. Pomocí joysticku, šipek nebo WASD dojdi ze studia doprava do archivu. U kruhu ERROR obnov záznam. Všichni hlasují na vlastním zařízení. Hostitel může hlasování předčasně ukončit.
+5. Při výpadku ponech stejnou kartu otevřenou. Obnovení stránky zachová identitu díky sessionStorage. Odpojení nebo zavření karty ji zruší a místo zůstane rezervované do resetu.
+
+## Uložení stavu
+
+Místní režim používá paměť jednoho serveru. Restart zruší místnosti. Pro Supabase spusť v SQL editoru schema.sql a nastav na serveru SUPABASE_DB_URL na připojovací řetězec PostgreSQL z nabídky Connect (pro Vercel transaction pooler). Lokálně použij .env.local. Zachovej ověření TLS a případně přidej certifikát CA projektu přes NODE_EXTRA_CA_CERTS před spuštěním Node.js. Přístupové údaje neukládej do Gitu.
+
+Na Vercelu je databáze povinná. Tato varianta ještě vyžaduje ověření proti živému projektu. Prototyp synchronizuje stav opakovanými HTTP požadavky a zamyká řádek místnosti během aktualizace. Před veřejným provozem je potřeba ověřit latenci a náklady, omezit frekvenci požadavků na serveru a doplnit mazání starých místností.
+
+## Kontroly
+
+- `npm test` ověří pravidla a kolize.
+- `npm run smoke` spouštěj vedle běžícího serveru na portu 3000. Používá Chromium z /usr/bin/chromium nebo CHROMIUM_PATH a simuluje TV a čtyři hráče. Vytvoří jednu testovací místnost.
