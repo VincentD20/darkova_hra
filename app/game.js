@@ -93,6 +93,7 @@ export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
   if (action === "reset") {
     check(admin);
     Object.assign(r, room(token));
+    return play(r, { action: "sync", token }, now);
   }
   if (action === "meeting") {
     check(admin && r.phase === "play" && !r.paused);

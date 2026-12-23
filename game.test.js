@@ -34,4 +34,7 @@ test("Oprávnění, kapacita, soukromí, pauza, obnova spojení a hlasování", 
   assert.throws(() => act(1, "vote", { vote: false }));
   for (let i = 2; i <= 6; i++) act(i, "vote", { vote: false });
   assert.equal(act(0, "sync").yes, 1);
+  const reset = act(0, "reset");
+  assert.deepEqual(reset.players, []);
+  assert.deepEqual(reset, act(0, "sync"));
 });
