@@ -1,77 +1,10 @@
 import { memo, useEffect, useRef, useState } from "react";
-import { colors, walls } from "./game";
+import { colors, walls, partitions } from "./game";
 
 const accents = ["#5ce6f3", "#ffba72", "#c196ff", "#5ce8b6", "#ff92c0"];
-const crests = [
-  "M-9 -9L-11 -18L-2 -12M9 -9L11 -18L2 -12",
-  "M-3 -11L-6 -19L4 -16L5 -10",
-  "M-9 -7Q-18 -14 -11 -17L-4 -11M9 -7Q18 -14 11 -17L4 -11",
-  "M-10 -6L-16 -13L-8 -11M10 -6L16 -13L8 -11",
-  "M-7 -10L-6 -17L0 -13L6 -17L7 -10",
-  "M-6 -11L-7 -20L-2 -19L-1 -11M6 -11L7 -20L2 -19L1 -11",
-];
-export function Avatar({ i }) {
-  return (
-    <g
-      fill={colors[i]}
-      stroke="#080f21"
-      strokeWidth="1.7"
-      strokeLinejoin="round"
-    >
-      <ellipse
-        cy="12"
-        rx="13"
-        ry="4"
-        fill="#06091c"
-        opacity=".6"
-        stroke="none"
-      />
-      {[-1, 1].map((side) => (
-        <g key={side} transform={"scale(" + side + " 1)"}>
-          <rect
-            className={side === 1 ? "step" : "step reverse"}
-            x="1"
-            y="6"
-            width="6"
-            height="8"
-            rx="2"
-          />
-          <rect
-            x="6"
-            y="0"
-            width="5"
-            height="9"
-            rx="2"
-            transform="rotate(-12 6 0)"
-          />
-        </g>
-      ))}
-      <g className="body">
-        <path d="M-6 0H6L7 9H-7Z" />
-        <path d="M-5 3L0 8L5 3" fill="#152342" />
-        <path d={crests[i]} />
-        <rect x="-10" y="-12" width="20" height="16" rx="7" />
-        <rect
-          x="-8"
-          y="-8"
-          width="16"
-          height="9"
-          rx="4"
-          fill="#0b1730"
-          stroke="none"
-        />
-        <path
-          stroke="#fff"
-          strokeWidth="2"
-          strokeLinecap="round"
-          d="M-3 -5v3M3 -5v3"
-        />
-        <path d="M-5 -10h6" stroke="white" opacity=".6" />
-      </g>
-    </g>
-  );
-}
-
+import { Avatar } from "./crew";
+export { Avatar } from "./crew";
+import { Complex, Beams, Gates } from "./complex";
 function Player({ p, i, mine }) {
   const last = useRef(p);
   const [walk, setWalk] = useState(0);
@@ -131,6 +64,7 @@ function Console({ box, index }) {
   const color = accents[Math.floor(x / 240)];
   return (
     <g transform={"translate(" + x + " " + y + ")"}>
+      <rect y="7" width={w} opacity=".45" height={h} rx="6" fill="#030916" />
       <rect y="3" width={w} height={h} rx="5" fill="#070e1c" />
       <rect width={w} height={h - 4} rx="4" fill="#273553" stroke="#61728b" />
       {index < 8 ? (
@@ -147,6 +81,65 @@ function Console({ box, index }) {
             strokeWidth="3"
           />
         </>
+      ) : x > 1000 ? (
+        [14, 46, 78].map((a) => (
+          <g key={a} transform={"translate(" + a + " 13)"}>
+            <ellipse rx="12" ry="9" fill="#111e35" stroke="#bad8e4" />
+            <rect
+              x="-8"
+              y="-19"
+              width="16"
+              height="30"
+              rx="6"
+              fill="#ef88b855"
+              stroke="#ffaad2"
+            />
+            <path d="M-5 -14V4M-2 -15V-9" stroke="#ffdcee" strokeWidth="2" />
+            <ellipse cy="-19" rx="8" ry="3" fill="#122042" stroke="#fbb0d1" />
+          </g>
+        ))
+      ) : x === 325 ? (
+        <g>
+          <rect
+            x="3"
+            y="-6"
+            width="64"
+            height="26"
+            fill="#0c1932"
+            stroke="#e7a873"
+            rx="4"
+          />
+          <text x="35" y="10" fontSize="10" fill="#ffce91" letterSpacing="2">
+            {y < 100 ? "● LIVE" : "CAM 07"}
+          </text>
+          <path
+            d="M10 24H60"
+            stroke="#89ffff"
+            strokeWidth="3"
+            strokeDasharray="7 2"
+          />
+        </g>
+      ) : x > 500 && x < 700 ? (
+        [5, 32, 59].map((a) => (
+          <g key={a} transform={"translate(" + a + " -6)"}>
+            <rect
+              width="24"
+              height="34"
+              fill="#101631"
+              stroke="#8887bc"
+              rx="2"
+            />
+            {[5, 12, 19, 26].map((n) => (
+              <path
+                key={n}
+                d={"M3 " + n + "h18"}
+                stroke="#b899ff"
+                strokeDasharray="12 3 2"
+                strokeWidth="2"
+              />
+            ))}
+          </g>
+        ))
       ) : (
         Array.from({ length: Math.floor(w / 28) }, (_, i) => (
           <g key={i} transform={"translate(" + (i * 29 + 4) + " 3)"}>
@@ -277,7 +270,7 @@ const Floor = memo(function Floor() {
           fill="#62e8f555"
         />
       </g>
-      {walls.map((box, index) => (
+      {walls.slice(0, -partitions.length).map((box, index) => (
         <Console key={index} box={box} index={index} />
       ))}
       {[242, 478, 721, 961].map((x) => (
@@ -295,86 +288,110 @@ const Floor = memo(function Floor() {
 });
 export default function MapView({ s }) {
   const me = s.players[s.me];
-  const [compact, resize] = useState(false);
+  const [ratio, resize] = useState(16 / 9);
   useEffect(() => {
-    const mq = matchMedia("(max-width: 600px)");
-    const change = () => resize(mq.matches);
+    const change = () => resize(window.innerWidth / window.innerHeight);
     change();
-    mq.addEventListener("change", change);
-    return () => mq.removeEventListener("change", change);
+    window.addEventListener("resize", change);
+    return () => window.removeEventListener("resize", change);
   }, []);
-  const width = me ? (compact ? 420 : 720) : 1200;
-  const left = me ? Math.max(0, Math.min(1200 - width, me.x - width / 2)) : 0;
+  const height = me
+    ? Math.max(300, Math.min(590, 590 / Math.sqrt(ratio * 1.55)))
+    : Math.max(680, 1200 / ratio);
+  const width = height * ratio;
+  const x = me
+    ? Math.max(-width * 0.22, Math.min(1200 - width * 0.78, me.x - width / 2))
+    : 600 - width / 2;
+  const y = me
+    ? Math.max(
+        -160 - height * 0.36,
+        Math.min(520 - height * 0.62, me.y - height * 0.47),
+      )
+    : 180 - height / 2;
   return (
     <svg
-      viewBox={left + " 0 " + width + " 360"}
+      viewBox={"0 0 " + width + " " + height}
+      preserveAspectRatio="xMidYMid slice"
       className="map"
       aria-label="Mapa studia Metropolis"
     >
-      <Floor />
-      {[840, 1080].map((x, i) => (
+      <g className="lens">
         <g
-          key={x}
-          transform={"translate(" + x + " 180)"}
-          color={accents[i + 3]}
-          opacity={s.done ? 1 : 0.45}
+          className="follow"
+          style={{ transform: "translate(" + -x + "px," + -y + "px)" }}
         >
-          <circle
-            r="48"
-            stroke="currentColor"
-            fill="currentColor"
-            fillOpacity=".08"
-            strokeDasharray="4 3"
-          />
-          <g fill="none" stroke="currentColor" strokeWidth="3">
-            {i === 0 ? (
-              <path d="M-30 0H-17L-10 -20L0 20L10 -20L16 0H30" />
-            ) : (
-              <path d="M-14 -24C-14 0 14 0 14 24M14 -24C14 0 -14 0 -14 24M-13 -19H13M-10 -12H10M-10 12H10M-13 19H13" />
-            )}
-          </g>
-          <text fill="currentColor" y="65" fontSize="13">
-            {!s.done
-              ? "UZAMČENO"
-              : s.mission?.solved[i]
-                ? "✓ HOTOVO"
-                : i
-                  ? "VZOREK 07"
-                  : "SIGNÁL"}
-          </text>
-        </g>
-      ))}
+          <Complex />
+          <Floor />
+          <Gates players={s.players} />
+          <Beams />
+          {[840, 1080].map((x, i) => (
+            <g
+              key={x}
+              transform={"translate(" + x + " 180)"}
+              color={accents[i + 3]}
+              opacity={s.done ? 1 : 0.45}
+            >
+              <circle
+                r="48"
+                stroke="currentColor"
+                fill="currentColor"
+                fillOpacity=".08"
+                strokeDasharray="4 3"
+              />
+              <g fill="none" stroke="currentColor" strokeWidth="3">
+                {i === 0 ? (
+                  <path d="M-30 0H-17L-10 -20L0 20L10 -20L16 0H30" />
+                ) : (
+                  <path d="M-14 -24C-14 0 14 0 14 24M14 -24C14 0 -14 0 -14 24M-13 -19H13M-10 -12H10M-10 12H10M-13 19H13" />
+                )}
+              </g>
+              <text fill="currentColor" y="65" fontSize="13">
+                {!s.done
+                  ? "UZAMČENO"
+                  : s.mission?.solved[i]
+                    ? "✓ HOTOVO"
+                    : i
+                      ? "VZOREK 07"
+                      : "SIGNÁL"}
+              </text>
+            </g>
+          ))}
 
-      <g transform="translate(620 180)" color={s.done ? "#68eddb" : "#ff797c"}>
-        <circle
-          r="48"
-          stroke="currentColor"
-          fill="currentColor"
-          fillOpacity=".08"
-          strokeDasharray="7 4"
-        />
-        <circle
-          r="32"
-          className={s.done ? "" : "signal"}
-          fill="currentColor"
-          fillOpacity=".22"
-        />
-        <path
-          d="M0 -22L20 13H-20Z"
-          stroke="currentColor"
-          strokeWidth="2"
-          fill="#170f20"
-        />
-        <text y="8" fill="currentColor" fontSize="19">
-          {s.done ? "✓" : "!"}
-        </text>
-        <text y="32" fontSize="11" fill="currentColor">
-          {s.done ? "OK" : "ERROR"}
-        </text>
+          <g
+            transform="translate(620 180)"
+            color={s.done ? "#68eddb" : "#ff797c"}
+          >
+            <circle
+              r="48"
+              stroke="currentColor"
+              fill="currentColor"
+              fillOpacity=".08"
+              strokeDasharray="7 4"
+            />
+            <circle
+              r="32"
+              className={s.done ? "" : "signal"}
+              fill="currentColor"
+              fillOpacity=".22"
+            />
+            <path
+              d="M0 -22L20 13H-20Z"
+              stroke="currentColor"
+              strokeWidth="2"
+              fill="#170f20"
+            />
+            <text y="8" fill="currentColor" fontSize="19">
+              {s.done ? "✓" : "!"}
+            </text>
+            <text y="32" fontSize="11" fill="currentColor">
+              {s.done ? "OK" : "ERROR"}
+            </text>
+          </g>
+          {s.players.map((p, i) => (
+            <Player key={i} p={p} i={i} mine={i === s.me} />
+          ))}
+        </g>
       </g>
-      {s.players.map((p, i) => (
-        <Player key={i} p={p} i={i} mine={i === s.me} />
-      ))}
     </svg>
   );
 }

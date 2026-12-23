@@ -2,11 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Feedback, Entrance, Lobby, SymbolMark } from "./entrance";
 import { colors } from "./game";
+import { ViewTools, Radar, locationName } from "./hud";
 import City from "./city";
 
 import MapView from "./studio";
 import { Tasks, Final, Missing } from "./tasks";
 export default function GameScreen({ tv = false, demo = false }) {
+  const [drawer, openDrawer] = useState(false);
   const storage = tv ? "tv" : demo ? "rehearsal" : "game";
   const actor = useRef(0);
 
@@ -118,9 +120,13 @@ export default function GameScreen({ tv = false, demo = false }) {
     </button>
   );
   return (
-    <main className={s ? "playing" : "opening"}>
+    <main
+      className={
+        s?.phase === "play" ? "playing immersive" : s ? "playing" : "opening"
+      }
+    >
       <Feedback />
-      <City />
+      {s?.phase !== "play" && <City />}
       <header>
         <span>
           <SymbolMark /> METROPOLIS
@@ -155,8 +161,23 @@ export default function GameScreen({ tv = false, demo = false }) {
                 : "panel"
           }
         >
-          {demo && (
-            <nav>
+          {s.phase === "play" && (
+            <>
+              <ViewTools s={s} />
+              {me && <Radar s={s} />}
+              {demo && (
+                <button
+                  className="drawer"
+                  aria-expanded={drawer}
+                  onClick={() => openDrawer(!drawer)}
+                >
+                  Zkouška {drawer ? "−" : "+"}
+                </button>
+              )}
+            </>
+          )}
+          {demo && (drawer || s.phase !== "play") && (
+            <nav onClick={() => openDrawer(false)}>
               <small>ZKOUŠKA</small>
               {["TV", ...s.players.map((p) => p.name)].map((name, i) => (
                 <button
@@ -196,7 +217,7 @@ export default function GameScreen({ tv = false, demo = false }) {
               )}
             </nav>
           )}
-          <small style={{ color: colors[s.me] }}>
+          <small className="identity" style={{ color: colors[s.me] }}>
             {tv ? "VEŘEJNÝ PŘENOS" : s.admin ? "HOSTITEL" : me.name}{" "}
             {s.mission && " · " + s.mission.team}{" "}
             {!demo && s.phase !== "lobby" && " · KÓD " + s.code}
@@ -205,19 +226,19 @@ export default function GameScreen({ tv = false, demo = false }) {
             <Lobby s={s} send={send} />
           ) : (
             <>
-              {s.clue && <p>Vzpomínka · {s.clue}</p>}
+              {s.phase !== "play" && s.clue && <p>Vzpomínka · {s.clue}</p>}
               {s.phase === "play" && (
                 <>
-                  <h3>
+                  <h3 className={s.paused ? "paused" : "objective"}>
                     {s.paused
                       ? "Vysílání pozastaveno"
                       : s.done
-                        ? "Vyřešte oba signály vpravo · Vysílač a laboratoř"
-                        : "Režisérka: „Pomozte mi. Obnovte záznam v archivu.“"}
+                        ? "Obnovte signály · Vysílač a laboratoř"
+                        : "Obnovte záznam v archivu"}
                   </h3>
                   <MapView s={s} />
                   {s.done && (
-                    <p>
+                    <p className="progress">
                       Vysílač {s.progress[0]}/{s.players.length}　 Laboratoř{" "}
                       {s.progress[1]}/{s.players.length}
                     </p>
@@ -238,17 +259,7 @@ export default function GameScreen({ tv = false, demo = false }) {
                           }}
                         />
                         <div>
-                          <small>
-                            {me.x < 242
-                              ? "REŽIE"
-                              : me.x < 478
-                                ? "STUDIO"
-                                : me.x < 720
-                                  ? "ARCHIV"
-                                  : me.x < 960
-                                    ? "VYSÍLAČ"
-                                    : "LABORATOŘ"}
-                          </small>
+                          <small>{locationName(me)}</small>
                           {!s.done &&
                             (Math.hypot(me.x - 620, me.y - 180) < 48 ? (
                               action("scan", "Obnovit záznam")
@@ -264,11 +275,15 @@ export default function GameScreen({ tv = false, demo = false }) {
                           <small className="keys">WASD / ŠIPKY</small>
                         </div>
                       </div>
-                      {s.done && <Tasks key={s.me} s={s} send={send} />}
+                      {s.done && (
+                        <div className="missions">
+                          <Tasks key={s.me} s={s} send={send} />
+                        </div>
+                      )}
                     </>
                   )}
                   {s.admin && (
-                    <div>
+                    <div className="directorTools">
                       {action("pause", s.paused ? "Pokračovat" : "Pozastavit")}
                       {s.done &&
                         action(
@@ -347,7 +362,7 @@ export default function GameScreen({ tv = false, demo = false }) {
               )}
               {s.admin && !demo && (
                 <button
-                  className="exit"
+                  className="exit reset"
                   onClick={() =>
                     confirm("Odpojit všechny hráče a obnovit lobby?") &&
                     send("reset")

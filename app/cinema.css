@@ -1,0 +1,434 @@
+.immersive,
+.immersive .panel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  --edge: max(16px, 2.4vmin);
+  --top: max(var(--edge), env(safe-area-inset-top));
+  --bottom: max(var(--edge), env(safe-area-inset-bottom));
+  --glass: linear-gradient(120deg, #0b1729f5, #0e2035e8);
+}
+.immersive header,
+.immersive footer {
+  display: none;
+}
+.immersive header {
+  display: contents;
+}
+.immersive header span {
+  display: none;
+}
+.immersive .panel .map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  z-index: -2;
+  border: 0;
+  border-radius: 0;
+}
+.immersive .panel:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, transparent 45%, #02091580 105%),
+    linear-gradient(#0308178a, transparent 22%, transparent 75%, #02081e9e);
+}
+.immersive .panel button,
+.immersive header .exit,
+.tools summary {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.immersive header .exit,
+.immersive .identity,
+.tools,
+.immersive .drawer,
+.immersive nav,
+.objective,
+.progress,
+.mini,
+.immersive .controls,
+.directorTools,
+.missions,
+.immersive .reset {
+  position: absolute;
+}
+.immersive header .exit,
+.immersive .drawer,
+.tools button,
+.tools summary,
+.immersive .reset,
+.directorTools button,
+.immersive .outline {
+  background: var(--glass);
+  border: 1px solid #7998aa80;
+  color: white;
+}
+.immersive header .exit {
+  right: var(--edge);
+  top: var(--top);
+  z-index: 5;
+}
+.immersive .identity {
+  left: var(--edge);
+  top: var(--top);
+  background: var(--glass);
+  padding: 12px;
+  border-left: 3px solid currentColor;
+  letter-spacing: 1px;
+  max-width: 42vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.immersive .drawer {
+  left: var(--edge);
+  top: calc(var(--top) + 48px);
+  z-index: 6;
+}
+.immersive nav {
+  z-index: 8;
+  top: calc(var(--top) + 94px);
+  left: var(--edge);
+  width: min(430px, 91vw);
+  padding: 12px;
+  border: 1px solid #678097;
+  border-radius: 14px;
+  background: #081324f7;
+  box-shadow: 0 12px 40px #0008;
+  max-height: 60dvh;
+  overflow: auto;
+}
+.immersive nav button {
+  margin: 4px;
+}
+.immersive nav small {
+  display: none;
+}
+.tools {
+  right: calc(var(--edge) + 105px);
+  top: var(--top);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+.immersive:has(.drawer) .tools {
+  right: calc(var(--edge) + 156px);
+}
+.tools svg {
+  display: block;
+}
+.tools summary {
+  list-style: none;
+}
+.tools details p {
+  position: absolute;
+  right: 0;
+  width: 215px;
+  background: #0b1528;
+  border: 1px solid var(--border);
+  padding: 14px;
+  border-radius: 12px;
+}
+.objective,
+.progress,
+.paused,
+.directorTools,
+.missions {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.objective,
+.progress,
+.paused,
+.missions > p,
+.immersive .controls > div:last-child {
+  background: var(--glass);
+  border: 1px solid #abdcff45;
+  border-radius: 12px;
+  padding: 10px 18px;
+  box-shadow: 0 8px 26px #02071144;
+  margin: 0;
+}
+.objective {
+  top: var(--top);
+  max-width: 38vw;
+  font-size: clamp(14px, 1.3vw, 23px);
+}
+.objective:before {
+  content: "◇";
+  color: #ffcb60;
+  margin-right: 10px;
+}
+.progress {
+  top: calc(var(--top) + 58px);
+  font-size: 12px;
+}
+.paused {
+  position: absolute;
+  top: 43%;
+  font-size: 28px;
+  box-shadow: 0 0 0 150vmax #0209158c;
+  pointer-events: none;
+}
+.mini {
+  width: clamp(100px, 12vw, 185px);
+  left: var(--edge);
+  bottom: calc(var(--bottom) + 157px);
+  background: #09162aab;
+  border: 1px solid #a6e3ff66;
+  border-radius: 9px;
+  padding: 5px;
+}
+.immersive .controls {
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--bottom);
+  min-height: 0;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.immersive .controls > div {
+  pointer-events: auto;
+}
+.immersive .controls > div:last-child {
+  width: auto;
+  min-width: 145px;
+}
+.immersive .stick {
+  background-color: #071228ab;
+  border-color: #99edff88;
+  box-shadow: 0 0 25px #0e2345a8;
+}
+.immersive .stick:after {
+  background: radial-gradient(circle at 30% 20%, #f0fcff, #5fd3ec);
+  box-shadow: 0 0 25px #64f3ff55;
+}
+.directorTools {
+  bottom: var(--bottom);
+  display: flex;
+  gap: 8px;
+}
+.immersive .reset {
+  bottom: var(--bottom);
+  right: var(--edge);
+}
+.missions {
+  bottom: var(--bottom);
+  display: flex;
+  align-items: center;
+  flex-direction: column-reverse;
+  gap: 6px;
+  max-width: 50vw;
+}
+.missions > p {
+  padding: 7px 12px;
+}
+.missions button {
+  margin-left: 8px !important;
+}
+.missions .puzzle {
+  background: #0b1729fa;
+  box-shadow: 0 15px 50px #01061388;
+  width: min(410px, 90vw);
+  max-height: 55dvh;
+  overflow: auto;
+}
+.missions .puzzle button {
+  margin: 5px;
+}
+.lens {
+  transform-origin: center;
+  animation: arrival 1.8s cubic-bezier(0.15, 0.7, 0.25, 1) both;
+}
+.follow {
+  transition: transform 0.26s linear;
+}
+.hologram {
+  animation: floatOrb 3s ease-in-out infinite alternate;
+}
+@keyframes floatOrb {
+  to {
+    transform: translateY(-8px);
+  }
+}
+@keyframes arrival {
+  from {
+    transform: scale(1.38);
+    filter: brightness(0.4);
+  }
+  to {
+    transform: scale(1);
+    filter: none;
+  }
+}
+@media (max-width: 1050px) {
+  .objective {
+    top: calc(var(--top) + 48px);
+    font-size: 14px;
+    max-width: 60vw;
+  }
+  .progress {
+    top: calc(var(--top) + 100px);
+  }
+  .tools details p {
+    right: -75px;
+  }
+  .missions {
+    bottom: calc(var(--bottom) + 135px);
+    max-width: 90vw;
+  }
+}
+@media (max-width: 720px) {
+  .immersive .panel,
+  .immersive {
+    --edge: 10px;
+  }
+  .immersive .identity {
+    max-width: 58vw;
+    font-size: 10px;
+  }
+  .tools summary {
+    position: absolute;
+    right: 0;
+    top: 48px;
+  }
+  .tools details p {
+    top: 85px;
+    right: -115px;
+  }
+  .tools {
+    right: 90px;
+  }
+  .immersive:has(.drawer) .tools {
+    right: 141px;
+  }
+  .immersive .panel button,
+  .immersive header .exit,
+  .tools summary {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .objective {
+    top: calc(var(--top) + 94px);
+    width: max-content;
+    max-width: 94vw;
+    padding: 8px 12px;
+  }
+  .progress {
+    top: calc(var(--top) + 136px);
+    width: max-content;
+    padding: 6px;
+  }
+  .mini {
+    bottom: calc(var(--bottom) + 140px);
+    width: 84px;
+  }
+  .immersive .controls > div:last-child {
+    min-width: 0;
+    padding: 9px;
+  }
+  .missions {
+    width: 95vw;
+  }
+  .missions > p {
+    font-size: 11px;
+  }
+  .missions .puzzle {
+    max-height: 43dvh;
+  }
+  .directorTools {
+    bottom: calc(var(--bottom) + 42px);
+  }
+}
+@media (max-height: 520px) {
+  .mini,
+  .progress,
+  .identity,
+  .keys {
+    display: none;
+  }
+  .immersive .drawer {
+    top: var(--top);
+  }
+  .immersive nav {
+    top: calc(var(--top) + 48px);
+  }
+  .objective {
+    top: var(--top);
+    font-size: 11px;
+    max-width: 42vw;
+    left: 36%;
+    padding: 6px;
+  }
+  .missions {
+    bottom: var(--bottom);
+    max-width: 46vw;
+  }
+  .missions .puzzle {
+    width: 100%;
+    max-height: 60dvh;
+  }
+  .missions > p {
+    font-size: 11px;
+  }
+  .directorTools {
+    bottom: var(--bottom);
+  }
+}
+.shutter {
+  transition: transform 0.19s ease-out;
+}
+.map .signal,
+.map .hologram {
+  filter: drop-shadow(0 0 8px currentColor);
+}
+.immersive .panel::after {
+  content: "METROPOLIS　 /　 CENTRAL COMPLEX";
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 68%;
+  width: max-content;
+  max-width: 90%;
+  color: white;
+  text-shadow: 0 2px 6px black;
+  font: 600 clamp(12px, 1.3vw, 24px) var(--display);
+  letter-spacing: 0.3em;
+  opacity: 0;
+  transform: translateX(-50%);
+  animation: credit 3.2s ease both;
+}
+@keyframes credit {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  72% {
+    opacity: 1;
+  }
+}
+@media (max-width: 720px) {
+  .immersive .panel::after {
+    top: 60%;
+    letter-spacing: 0.13em;
+  }
+}

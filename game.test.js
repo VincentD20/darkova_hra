@@ -119,3 +119,13 @@ test("Veřejná TV smí jen sledovat hru a nevidí tým ani administrátorský k
   assert.equal(tv.tvKey, undefined);
   assert.throws(() => play(r, { action: "reset", token }));
 });
+
+test("Průchody vedou ze všech pěti sektorů na náměstí i do spodního patra", () => {
+  for (let x = 60; x < 1200; x += 240) {
+    const p = { x, y: 180 };
+    move(p, 0, -1, 220);
+    assert.equal(p.y, -40);
+    move(p, 0, 1, 420);
+    assert.equal(p.y, 380);
+  }
+});

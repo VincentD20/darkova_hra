@@ -40,3 +40,9 @@ Kontrolní režim ověří příkaz `node scripts/rehearsal.mjs` proti lokální
 V hlavním menu vyber **Vytvořit hru**. Hostitelská karta řídí hru. Z lobby otevři **Otevřít TV bez ovládání** a přesuň tuto kartu na veřejnou obrazovku. Odkaz na TV obsahuje samostatný klíč pouze pro sledování, který nesdílej mimo skupinu. Pro hráče použij QR kód nebo **Kopírovat odkaz**. Hostitel může zvolit **Hrát v nové kartě** a připojit se jako hráč.
 
 V lobby lze potvrdit připravenost. Ke startu potřebuješ čtyři hráče online. Nabídka Nastavení umožňuje měnit zvuk tlačítek a omezit pohyb, na podporovaných zařízeních také zapnout vibrace a celou obrazovku.
+
+## Kamera a mapa
+
+Během pohybu zabírá mapa celou plochu prohlížeče. Tlačítko se čtyřmi rohy vpravo nahoře přepíná nativní režim celé obrazovky v podporovaných prohlížečích. Na TV vidíš celý komplex, na zařízení hráče sleduje kamera postavu. Malá mapa ukazuje všechny hráče a cíl. Vzpomínku otevřeš nahoře, ve zkoušce rozbalíš přepínání postav přes **Zkouška +**.
+
+V každé původní místnosti jsou průchody podél levé strany směrem na sever do Central Plaza a na jih k servisu, aréně a jádru. Nové zóny jsou zatím průchozí prostředí bez dalších misí. Animace kamery lze omezit v nastavení hlavního menu.

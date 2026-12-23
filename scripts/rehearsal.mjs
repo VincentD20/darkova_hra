@@ -7,10 +7,32 @@ try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
   p.setDefaultTimeout(9000);
   p.on("pageerror", console.error);
-  const click = (name) => p.getByRole("button", { name, exact: true }).click();
+  async function click(name) {
+    if (["↗ Archiv", "Alex", "↗ Vysílač", "↗ Laboratoř", "TV"].includes(name))
+      await p.locator(".drawer").click();
+    await p.getByRole("button", { name, exact: true }).click();
+  }
   await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/zkouska");
   await p.waitForTimeout(600);
   await click("Spustit zkoušku");
+  await p.locator(".map").waitFor();
+  for (const [width, height] of [
+    [1280, 720],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    assert.deepEqual(await p.locator(".map").boundingBox(), {
+      x: 0,
+      y: 0,
+      width,
+      height,
+    });
+  }
+  if (await p.evaluate(() => document.fullscreenEnabled)) {
+    await click("Celá obrazovka");
+    await click("Ukončit celou obrazovku");
+  }
   await click("↗ Archiv");
   await click("Obnovit záznam");
   await click("Ano");
