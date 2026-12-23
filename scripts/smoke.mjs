@@ -3,7 +3,7 @@ const b = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
 });
 try {
-  const url = "http://localhost:3000";
+  const url = "http://localhost:" + (process.env.PORT || 3000);
   async function open(width) {
     const p = await b.newPage({ viewport: { width, height: 820 } });
     p.setDefaultTimeout(15000);
@@ -30,6 +30,8 @@ try {
   await p.locator(".map").waitFor();
   await p.reload();
   await p.locator(".map").waitFor();
+  await tv.locator(".actor").nth(3).waitFor();
+  await p.locator(".stick").waitFor();
   await p.keyboard.down("ArrowRight");
   await p.getByText("Obnovit záznam").waitFor();
   await p.keyboard.up("ArrowRight");

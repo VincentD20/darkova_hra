@@ -228,3 +228,142 @@ aside {
     object-position: left;
   }
 }
+.roster,
+.controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.roster {
+  margin: 18px auto;
+  flex-wrap: wrap;
+}
+.roster div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 92px;
+  max-width: 112px;
+  background: #1a2134;
+  border-radius: 12px;
+  padding: 10px;
+  overflow-wrap: anywhere;
+}
+.roster svg {
+  width: 62px;
+}
+.roster small {
+  color: inherit;
+  font-size: 9px;
+}
+.roster strong {
+  max-width: 100%;
+}
+.broadcast {
+  width: min(1340px, 100%);
+  padding: 12px;
+}
+.broadcast .map {
+  height: min(58vh, 42vw);
+  max-height: none;
+}
+.map {
+  border-radius: 10px;
+  font-weight: bold;
+  font-family: monospace;
+  background: #080e1a;
+}
+.actor {
+  transition: transform 0.26s linear;
+}
+.body {
+  animation: breathe 2.3s ease-in-out infinite alternate;
+}
+.walking .body {
+  animation: breathe 0.16s infinite alternate;
+}
+.walking .step {
+  animation: stride 0.16s linear infinite alternate;
+}
+.walking .reverse {
+  animation-direction: alternate-reverse;
+}
+.signal {
+  animation: pulse 1s infinite alternate;
+}
+.radar {
+  transform-origin: 116px 180px;
+  animation: rotate 5s infinite linear;
+}
+@keyframes rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes breathe {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes stride {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+.controls {
+  min-height: 160px;
+}
+.controls > div:last-child {
+  width: 48%;
+  display: grid;
+  gap: 10px;
+}
+.controls p,
+.controls button {
+  margin: 0;
+}
+.controls button {
+  padding: 12px 4px;
+}
+.stick {
+  margin: 0;
+  background:
+    radial-gradient(circle, #ffaa681c 46%, transparent 47%),
+    linear-gradient(transparent 49%, #ffffff44 50%, transparent 51%),
+    linear-gradient(90deg, transparent 49%, #ffffff44 50%, transparent 51%);
+}
+@media (max-width: 600px) {
+  .panel h3 {
+    font-size: 15px;
+  }
+  .panel .map {
+    max-height: 36svh;
+  }
+  .keys {
+    display: none;
+  }
+  .roster {
+    gap: 6px;
+  }
+  .roster div {
+    width: 31%;
+    min-width: 0;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map *,
+  .roster * {
+    animation: none !important;
+    transition: none;
+  }
+}

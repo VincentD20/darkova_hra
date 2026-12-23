@@ -38,3 +38,14 @@ test("Oprávnění, kapacita, soukromí, pauza, obnova spojení a hlasování", 
   assert.deepEqual(reset.players, []);
   assert.deepEqual(reset, act(0, "sync"));
 });
+
+test("Všech šest startovních pozic má volnou cestu k signálu ERROR", () => {
+  const r = room("a".repeat(48));
+  for (let i = 1; i <= 6; i++) {
+    play(r, { action: "join", token: String(i).repeat(48), name: String(i) });
+  }
+  for (const p of r.players) {
+    move(p, 1, 0, 620 - p.x);
+    assert.ok(Math.hypot(p.x - 620, p.y - 180) < 48);
+  }
+});

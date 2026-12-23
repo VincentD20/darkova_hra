@@ -6,6 +6,9 @@ export const walls = [
   [60, 60, 90, 35],
   [570, 265, 90, 35],
   [325, 65, 70, 30],
+  [60, 267, 120, 35],
+  [540, 60, 120, 35],
+  [325, 270, 70, 30],
 ];
 export const colors = [
   "#ffc16d",
@@ -74,8 +77,8 @@ export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
     p = {
       name: name.trim(),
       token,
-      x: 295 + list.length * 26,
-      y: 180,
+      x: 300 + (list.length % 3) * 60,
+      y: list.length < 3 ? 160 : 200,
       last: now,
     };
     list.push(p);
