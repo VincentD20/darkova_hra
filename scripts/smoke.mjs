@@ -15,9 +15,20 @@ try {
   const tv = await open(1400);
   await tv.getByText("Vytvořit", { exact: false }).click();
   const code = (await tv.locator(".panel h2").innerText()).slice(-6);
+  const display = await b.newPage();
+  await display.goto(
+    await tv.locator(".lobby a[href^='/tv']").evaluate((a) => a.href),
+  );
+  await display.locator(".lobby").waitFor();
   const all = await Promise.all(
     ["Eva", "Pavel", "Jan", "Nina"].map(async (name) => {
       const p = await open(390);
+      if (name === "Eva") {
+        await p.goto(url + "/?room=" + code);
+        await p.locator("input").first().waitFor();
+        if ((await p.locator("input").first().inputValue()) !== code)
+          throw Error("QR link failed");
+      } else await p.getByText("Připojit se", { exact: false }).click();
       await p.locator("input").first().fill(code);
       await p.locator("input").last().fill(name);
       await p.getByText("Vstoupit do hry", { exact: false }).click();
@@ -25,6 +36,8 @@ try {
       return p;
     }),
   );
+  await all[0].getByText("Jsem připraven").click();
+  await display.getByText("✓ PŘIPRAVEN").waitFor();
   await tv.getByText("Zahájit přenos").click();
   const p = all[0];
   await p.locator(".map").waitFor();
@@ -42,6 +55,7 @@ try {
     ),
   );
   await tv.getByText(/Ano 3/).waitFor();
+  await display.getByText(/Ano 3/).waitFor();
   console.log("PASS", await tv.locator(".panel").innerText());
 } finally {
   await b.close();

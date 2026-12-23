@@ -18,6 +18,8 @@ export async function POST(req) {
         ? rehearsal(b.token)
         : room(b.token)
       : null;
+    if (initial && !initial.rehearsal)
+      initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {
       if (!r) throw Error("Místnost nenalezena.");
       const view = r.rehearsal ? preview(r, b) : play(r, b);

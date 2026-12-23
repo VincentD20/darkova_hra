@@ -1,0 +1,309 @@
+import { useEffect, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { Avatar } from "./studio";
+import { colors } from "./game";
+
+export function SymbolMark() {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      width="38"
+      height="38"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      aria-hidden="true"
+    >
+      <path d="M56 19A27 27 0 1 0 59 32" />
+      <path stroke="white" d="M34 14A18 18 0 1 1 24 16" />
+      <path d="M32 6V58M26 32L32 21L38 32L32 43Z" />
+    </svg>
+  );
+}
+function Settings({ close }) {
+  const [reduced, setReduced] = useState(
+    document.documentElement.dataset.motion === "off",
+  );
+  const [sound, setSound] = useState(localStorage.effects ?? 40);
+  const [buzz, setBuzz] = useState(localStorage.buzz === "yes");
+  const [message, setMessage] = useState("");
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
+      <small>METROPOLIS / SYSTÉM</small>
+      <h2>Nastavení</h2>
+      <label>
+        Hlasitost tlačítek · {sound} %
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={sound}
+          onChange={(e) => {
+            localStorage.effects = e.target.value;
+            setSound(e.target.value);
+          }}
+        />
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={reduced}
+          onChange={(e) => {
+            setReduced(e.target.checked);
+            document.documentElement.dataset.motion = localStorage.motion = e
+              .target.checked
+              ? "off"
+              : "on";
+          }}
+        />{" "}
+        Omezit animace
+      </label>
+      {"vibrate" in navigator && (
+        <label>
+          <input
+            type="checkbox"
+            checked={buzz}
+            onChange={(e) => {
+              setBuzz(e.target.checked);
+              localStorage.buzz = e.target.checked ? "yes" : "no";
+            }}
+          />{" "}
+          Vibrace při výběru
+        </label>
+      )}
+      {document.fullscreenEnabled && (
+        <button
+          type="button"
+          className="outline"
+          onClick={async () => {
+            try {
+              if (document.fullscreenElement) await document.exitFullscreen();
+              else await document.documentElement.requestFullscreen();
+            } catch {
+              setMessage("Celá obrazovka není dostupná.");
+            }
+          }}
+        >
+          Přepnout celou obrazovku
+        </button>
+      )}
+      {message && <p>{message}</p>}
+      <button>Hotovo</button>
+    </form>
+  );
+}
+export function Feedback() {
+  const audio = useRef(null);
+  useEffect(() => {
+    document.documentElement.dataset.motion = localStorage.motion || "on";
+    function feedback(e) {
+      if (!e.target.closest("button")) return;
+      if (localStorage.buzz === "yes") navigator.vibrate?.(15);
+      const level = Number(localStorage.effects ?? 40);
+      if (!level || !window.AudioContext) return;
+      const ctx = (audio.current ??= new AudioContext());
+      const osc = ctx.createOscillator(),
+        gain = ctx.createGain();
+      gain.gain.value = level * 0.0009;
+      gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.12);
+      osc.frequency.value = 740;
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.13);
+    }
+    document.addEventListener("click", feedback);
+    return () => {
+      document.removeEventListener("click", feedback);
+      audio.current?.close();
+      audio.current = null;
+    };
+  }, []);
+  return null;
+}
+export function Entrance({ demo, send }) {
+  const [screen, show] = useState("home");
+  const [code, C] = useState(""),
+    [name, N] = useState("");
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("room");
+    if (q && !demo) {
+      C(q);
+      show("join");
+    }
+  }, [demo]);
+  return (
+    <section className="entrance">
+      <article>
+        <small>
+          <i /> METROPOLIS　 /　 01
+        </small>
+        <h1>
+          THE WORLD
+          <br />
+          BEYOND THE <em>LIE</em>
+        </h1>
+        <p>Všechno je tak, jak má být.</p>
+      </article>
+      {screen === "settings" ? (
+        <Settings close={() => show("home")} />
+      ) : screen === "join" ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            send("join", { code, name });
+          }}
+        >
+          <small>HRÁČ / 01</small>
+          <h2>Připojit se</h2>
+          <label>
+            Kód místnosti
+            <input
+              inputMode="numeric"
+              required
+              pattern="[0-9]{6}"
+              maxLength="6"
+              placeholder="000000"
+              value={code}
+              onChange={(e) => C(e.target.value)}
+            />
+          </label>
+          <label>
+            Jméno hráče
+            <input
+              required
+              maxLength="16"
+              placeholder="Tvoje přezdívka"
+              value={name}
+              onChange={(e) => N(e.target.value)}
+            />
+          </label>
+          <button>Vstoupit do hry　→</button>
+          <button type="button" className="back" onClick={() => show("home")}>
+            ← Hlavní menu
+          </button>
+        </form>
+      ) : demo ? (
+        <div className="menu">
+          <h2>Zkouška pro jednoho</h2>
+          <p>
+            Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy
+            doplní hra.
+          </p>
+          <button onClick={() => send("demo")}>Spustit zkoušku</button>
+          <a href="/">← Hlavní menu</a>
+        </div>
+      ) : (
+        <div className="menu">
+          <button onClick={() => send("create")}>
+            <span>＋</span> Vytvořit hru <small>HOSTITEL</small>
+          </button>
+          <button className="outline" onClick={() => show("join")}>
+            <span>→</span> Připojit se <small>HRÁČ</small>
+          </button>
+          <button className="outline" onClick={() => show("settings")}>
+            <span>⚙</span> Nastavení
+          </button>
+          <a href="/zkouska">▷　Vyzkoušet hru sólo</a>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function Lobby({ s, send }) {
+  const url = location.origin + "/?room=" + s.code;
+  const [copy, setCopy] = useState("");
+  const me = s.players[s.me];
+  const online = s.players.filter((p) => p.online).length;
+  return (
+    <div className="lobby">
+      <div className="invite">
+        <div>
+          <small>{me ? "PŘIPOJENO / " + me.name : "KÓD MÍSTNOSTI"}</small>
+          <h2>{s.code}</h2>
+          {!me && <p>Naskenuj QR kód nebo zadej kód na {location.host}</p>}
+          {s.admin && (
+            <button
+              className="exit"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(url);
+                  setCopy("Odkaz zkopírován");
+                } catch {
+                  setCopy(url);
+                }
+              }}
+            >
+              {copy || "Kopírovat odkaz"}
+            </button>
+          )}
+        </div>
+        {!me && <QRCodeSVG value={url} size={180} marginSize={4} />}
+      </div>
+      <small>HRÁČI　{online} / 6　 ·　 MINIMUM 4</small>
+      <div className="slots">
+        {Array.from({ length: 6 }, (_, i) => {
+          const a = s.players[i];
+          return (
+            <div
+              key={i}
+              style={{ "--tone": a ? colors[i] : "#8293aa" }}
+              className={a?.online ? "present" : "vacant"}
+            >
+              <svg viewBox="-25 -24 50 45">
+                {a ? (
+                  <Avatar i={i} />
+                ) : (
+                  <path
+                    d="M-14 16Q-14 1 0 1T14 16ZM-8 -9a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"
+                    fill="#435572"
+                  />
+                )}
+              </svg>
+              <strong>{a?.name || "Čekání"}</strong>
+              <small>
+                {!a
+                  ? "0" + (i + 1)
+                  : !a.online
+                    ? "× OFFLINE"
+                    : a.ready
+                      ? "✓ PŘIPRAVEN"
+                      : "● ONLINE"}
+              </small>
+            </div>
+          );
+        })}
+      </div>
+      {s.admin ? (
+        <>
+          <button disabled={online < 4} onClick={() => send("start")}>
+            Zahájit přenos
+          </button>
+          <a target="_blank" rel="noopener noreferrer" href={url}>
+            Hrát v nové kartě ↗
+          </a>
+          {s.tvKey && (
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={"/tv#" + s.code + "-" + s.tvKey}
+            >
+              Otevřít TV bez ovládání ↗
+            </a>
+          )}
+        </>
+      ) : me ? (
+        <button onClick={() => send("ready")}>
+          {me.ready ? "✓ Připraven · zrušit" : "Jsem připraven"}
+        </button>
+      ) : (
+        <p>Čekáme na zahájení přenosu</p>
+      )}
+    </div>
+  );
+}

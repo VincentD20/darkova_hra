@@ -1,19 +1,17 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { Feedback, Entrance, Lobby, SymbolMark } from "./entrance";
 import { colors } from "./game";
 import City from "./city";
 
-import MapView, { Avatar } from "./studio";
+import MapView from "./studio";
 import { Tasks, Final, Missing } from "./tasks";
-export default function GameScreen({ demo = false }) {
-  const storage = demo ? "rehearsal" : "game";
+export default function GameScreen({ tv = false, demo = false }) {
+  const storage = tv ? "tv" : demo ? "rehearsal" : "game";
   const actor = useRef(0);
 
   const [s, set] = useState(null),
-    [error, fail] = useState(""),
-    [code, C] = useState(""),
-    [name, N] = useState("");
+    [error, fail] = useState("");
   const session = useRef(null),
     dir = useRef([0, 0]),
     busy = useRef(false);
@@ -60,8 +58,13 @@ export default function GameScreen({ demo = false }) {
   }
   useEffect(() => {
     const query = new URLSearchParams(location.search).get("room");
-    C(query || "");
-    const saved = JSON.parse(sessionStorage.getItem(storage));
+
+    let saved = JSON.parse(sessionStorage.getItem(storage));
+    if (tv) {
+      const match = location.hash.match(/^#([0-9]{6})-([a-f0-9]{48})$/);
+      if (match) saved = { code: match[1], token: match[2] };
+      if (!saved) fail("Otevři TV z lobby hostitele.");
+    }
     if (saved && (!query || saved.code === query)) {
       session.current = saved;
       send("sync");
@@ -86,7 +89,7 @@ export default function GameScreen({ demo = false }) {
     let ticks = 0;
     const timer = setInterval(() => {
       if (!session.current) return;
-      if (dir.current.some(Boolean)) send("move");
+      if (!tv && dir.current.some(Boolean)) send("move");
       else if (++ticks % 3 === 0) send("sync");
     }, 100);
     return () => {
@@ -115,11 +118,12 @@ export default function GameScreen({ demo = false }) {
     </button>
   );
   return (
-    <main>
+    <main className={s ? "playing" : "opening"}>
+      <Feedback />
       <City />
       <header>
         <span>
-          <b>◈</b> METROPOLIS
+          <SymbolMark /> METROPOLIS
         </span>
         {s ? (
           <button
@@ -136,78 +140,19 @@ export default function GameScreen({ demo = false }) {
         )}
       </header>
       {!s ? (
-        <section className="welcome">
-          <article>
-            <small>01 &nbsp; ━━━ &nbsp; THE PERFECT WORLD</small>
-            <h1>
-              THE WORLD
-              <br />
-              BEYOND <em>THE LIE</em>
-            </h1>
-          </article>
-          {demo ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                send("demo");
-              }}
-            >
-              <small>KONTROLNÍ REŽIM</small>
-              <h2>Zkouška pro jednoho</h2>
-              <p>
-                Ovládáš čtyři postavy i TV. Ostatní hlasy se doplní automaticky.
-                Tvoje zkouška je oddělená od běžných her.
-              </p>
-              <button>Spustit zkoušku</button>
-            </form>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                send("join", { code, name });
-              }}
-            >
-              <small>VSTUP DO HRY</small>
-              <h2>Připojit se</h2>
-              <label>
-                Kód místnosti
-                <input
-                  inputMode="numeric"
-                  required
-                  pattern="[0-9]{6}"
-                  maxLength="6"
-                  placeholder="000000"
-                  value={code}
-                  onChange={(e) => C(e.target.value)}
-                />
-              </label>
-              <label>
-                Jméno hráče
-                <input
-                  required
-                  maxLength="16"
-                  placeholder="Tvoje přezdívka"
-                  value={name}
-                  onChange={(e) => N(e.target.value)}
-                />
-              </label>
-              <button>Vstoupit do hry　→</button>
-              <p>nebo</p>
-              <button
-                type="button"
-                className="outline"
-                onClick={() => send("create")}
-              >
-                ▣　Vytvořit místnost na TV
-              </button>
-              <a href="/zkouska">Vyzkoušet bez dalších hráčů →</a>
-            </form>
-          )}
-        </section>
+        tv ? (
+          <p>TV · Připojování…</p>
+        ) : (
+          <Entrance demo={demo} send={send} />
+        )
       ) : (
         <section
           className={
-            s.admin && s.phase === "play" ? "panel broadcast" : "panel"
+            s.phase === "lobby"
+              ? "panel waiting"
+              : (s.admin || tv) && s.phase === "play"
+                ? "panel broadcast"
+                : "panel"
           }
         >
           {demo && (
@@ -252,38 +197,12 @@ export default function GameScreen({ demo = false }) {
             </nav>
           )}
           <small style={{ color: colors[s.me] }}>
-            {s.admin ? "TV / HOSTITEL" : me.name}{" "}
-            {s.mission && " · " + s.mission.team} {!demo && " · KÓD " + s.code}
+            {tv ? "VEŘEJNÝ PŘENOS" : s.admin ? "HOSTITEL" : me.name}{" "}
+            {s.mission && " · " + s.mission.team}{" "}
+            {!demo && s.phase !== "lobby" && " · KÓD " + s.code}
           </small>
           {s.phase === "lobby" ? (
-            <>
-              <h2>Místnost {s.code}</h2>
-              {s.admin && (
-                <QRCodeSVG
-                  value={location.origin + "/?room=" + s.code}
-                  marginSize={3}
-                />
-              )}
-              <p>Hráči {s.players.length} / 6　 ·　 Minimum 4</p>
-              <div className="roster">
-                {s.players.map((a, i) => (
-                  <div key={i} style={{ color: colors[i] }}>
-                    <svg viewBox="-20 -23 40 42">
-                      <Avatar i={i} />
-                    </svg>
-                    <strong>{a.name}</strong>
-                    <small>
-                      {!a.online ? "OFFLINE" : s.me === i ? "TY" : "ONLINE"}
-                    </small>
-                  </div>
-                ))}
-              </div>
-              {s.admin ? (
-                action("start", "Zahájit přenos", s.players.length < 4)
-              ) : (
-                <p>Čekej na zahájení přenosu.</p>
-              )}
-            </>
+            <Lobby s={s} send={send} />
           ) : (
             <>
               {s.clue && <p>Vzpomínka · {s.clue}</p>}
@@ -383,7 +302,9 @@ export default function GameScreen({ demo = false }) {
                     {s.players.length}
                   </p>
                   {s.phase === "vote" ? (
-                    s.admin ? (
+                    tv ? (
+                      "Probíhá hlasování"
+                    ) : s.admin ? (
                       action("close", "Uzavřít hlasování")
                     ) : me.voted ? (
                       "Hlas uložen"

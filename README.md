@@ -34,3 +34,9 @@ Na /zkouska klikni na **Spustit zkoušku**. Každá zkouška má vlastní místn
 V archivu obnov záznam, hlasuj a pokračuj do studia. Vyber hráče a ve vysílači nalaď součet, v laboratoři obrať pořadí symbolů. Každá postava může jednou skočit k osobnímu úkolu. Pokud oba úkoly vyřešili všichni, hra vyhlásí výsledky. Po alespoň jednom řešení každého úkolu může kapitolu uzavřít i hostitel na TV. Shodné nejvyšší skóre znamená společné vítězství. Jde o samostatnou první kapitolu.
 
 Kontrolní režim ověří příkaz `node scripts/rehearsal.mjs` proti lokálnímu serveru na portu 3000 nebo PORT.
+
+## Hostitel a veřejná TV
+
+V hlavním menu vyber **Vytvořit hru**. Hostitelská karta řídí hru. Z lobby otevři **Otevřít TV bez ovládání** a přesuň tuto kartu na veřejnou obrazovku. Odkaz na TV obsahuje samostatný klíč pouze pro sledování, který nesdílej mimo skupinu. Pro hráče použij QR kód nebo **Kopírovat odkaz**. Hostitel může zvolit **Hrát v nové kartě** a připojit se jako hráč.
+
+V lobby lze potvrdit připravenost. Ke startu potřebuješ čtyři hráče online. Nabídka Nastavení umožňuje měnit zvuk tlačítek a omezit pohyb, na podporovaných zařízeních také zapnout vibrace a celou obrazovku.

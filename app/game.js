@@ -103,14 +103,25 @@ export function play(
     };
     list.push(p);
   }
-  check(p || admin, "Připoj se znovu.");
+  check(
+    p || admin || (r.tvKey === token && action === "sync"),
+    "Připoj se znovu.",
+  );
   if (p) p.last = now;
+  if (action === "ready") {
+    check(p && r.phase === "lobby");
+    p.ready = !p.ready;
+  }
   if (action === "pause") {
     check(admin && r.phase === "play");
     r.paused = !r.paused;
   }
   if (action === "start") {
-    check(admin && r.phase === "lobby" && list.length >= 4);
+    check(
+      admin &&
+        r.phase === "lobby" &&
+        list.filter((a) => now - a.last < 6000).length >= 4,
+    );
     assign(list);
     r.phase = "play";
   }
@@ -193,6 +204,7 @@ export function play(
   }
   return {
     admin,
+    tvKey: admin ? r.tvKey : undefined,
     mission: p && p.team ? privateMission(p) : null,
     published: r.published,
     progress: [0, 1].map((k) => list.filter((a) => a.solved?.[k]).length),
@@ -202,11 +214,12 @@ export function play(
     done: r.done,
     me: list.indexOf(p),
     clue: p && r.phase !== "lobby" ? clues[list.indexOf(p)] : null,
-    players: list.map(({ name, x, y, last, vote }) => ({
+    players: list.map(({ name, x, y, last, vote, ready }) => ({
       name,
       x,
       y,
       online: now - last < 6000,
+      ready: !!ready,
       voted: vote != null,
     })),
     yes: r.phase === "result" ? list.filter((a) => a.vote).length : null,

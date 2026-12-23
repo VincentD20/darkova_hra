@@ -1,3 +1,6 @@
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/space-grotesk";
 import "./style.css";
 export const metadata = { title: "The World Beyond the Lie • Metropolis" };
 export default function Layout({ children }) {

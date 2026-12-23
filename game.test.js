@@ -102,3 +102,20 @@ for (const count of [4, 5, 6])
     assert.ok(ranking.every((a) => a.bonus === 10));
     assert.deepEqual(act(1, "sync").ranking, ranking);
   });
+test("Veřejná TV smí jen sledovat hru a nevidí tým ani administrátorský klíč", () => {
+  const host = "a".repeat(48),
+    token = "b".repeat(48);
+  const r = room(host);
+  r.tvKey = token;
+  for (let i = 1; i <= 4; i++)
+    play(r, { action: "join", name: String(i), token: String(i).repeat(48) });
+  play(r, { action: "ready", token: "1".repeat(48) });
+  assert.ok(play(r, { action: "sync", token }).players[0].ready);
+  assert.throws(() => play(r, { action: "start", token }));
+  play(r, { action: "start", token: host });
+  const tv = play(r, { action: "sync", token });
+  assert.equal(tv.admin, false);
+  assert.equal(tv.mission, null);
+  assert.equal(tv.tvKey, undefined);
+  assert.throws(() => play(r, { action: "reset", token }));
+});
