@@ -1,3 +1,4 @@
+import { preview, rehearsal } from "./rehearsal";
 import { connect } from "../../database";
 import { randomBytes, randomInt } from "node:crypto";
 import { room, play } from "../game";
@@ -6,15 +7,20 @@ const rooms = (globalThis.rooms ??= new Map());
 export async function POST(req) {
   try {
     const b = await req.json();
-    const create = b.action === "create";
+    const create = b.action === "create" || b.action === "demo";
     const code = create ? String(randomInt(100000, 1000000)) : b.code;
     if (typeof code !== "string" || !/^\d{6}$/.test(code))
       throw Error("Zadej šest číslic.");
     if (create || b.action === "join")
       b.token = randomBytes(24).toString("hex");
+    const initial = create
+      ? b.action === "demo"
+        ? rehearsal(b.token)
+        : room(b.token)
+      : null;
     function run(r) {
       if (!r) throw Error("Místnost nenalezena.");
-      const view = play(r, b);
+      const view = r.rehearsal ? preview(r, b) : play(r, b);
       return Response.json(
         { ...view, code, token: b.token },
         { headers: { "Cache-Control": "no-store" } },
@@ -23,7 +29,7 @@ export async function POST(req) {
     if (db)
       return await db.begin(async (sql) => {
         if (create)
-          await sql`insert into public.metropolis(code,state) values (${code},${sql.json(room(b.token))})`;
+          await sql`insert into public.metropolis(code,state) values (${code},${sql.json(initial)})`;
         const [row] =
           await sql`select state from public.metropolis where code=${code} for update`;
         const result = run(row?.state);
@@ -34,7 +40,7 @@ export async function POST(req) {
     if (process.env.VERCEL) throw Error("Chybí připojení k databázi.");
     if (create) {
       if (rooms.has(code)) throw Error("Opakuj vytvoření místnosti.");
-      rooms.set(code, room(b.token));
+      rooms.set(code, initial);
     }
     return run(rooms.get(code));
   } catch (e) {

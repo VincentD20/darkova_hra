@@ -367,3 +367,104 @@ aside {
     transition: none;
   }
 }
+form a {
+  display: block;
+  color: #ffca91;
+  text-align: center;
+  margin-top: 22px;
+  font-size: 14px;
+}
+.panel nav {
+  border-bottom: 1px solid #ffffff25;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+}
+.panel nav button,
+.panel p button,
+.panel .puzzle button {
+  padding: 10px;
+  margin: 4px;
+  font-size: 14px;
+}
+.puzzle {
+  background: #161f35;
+  padding: 15px;
+  margin: auto;
+  border: 1px solid #80f3d9;
+  border-radius: 12px;
+  max-width: 460px;
+}
+.puzzle strong {
+  color: #8cf0d9;
+  font-size: 20px;
+}
+.puzzle p {
+  margin: 8px;
+}
+.panel table {
+  margin: 18px auto;
+  border-collapse: collapse;
+  font-size: 14px;
+  width: 100%;
+  table-layout: fixed;
+}
+.panel td,
+.panel th {
+  padding: 10px 0;
+  border-bottom: 1px solid #ffffff24;
+  overflow-wrap: anywhere;
+}
+.panel td:first-child,
+.panel th:first-child {
+  width: 26%;
+}
+.panel tr:first-child td {
+  color: #ffbe87;
+}
+.broadcast .map {
+  height: auto;
+  max-height: 50vh;
+}
+@media (max-width: 600px) {
+  .panel table {
+    font-size: 12px;
+  }
+  .panel td small {
+    font-size: 9px;
+  }
+}
+.missing {
+  display: block;
+  width: min(100%, 480px);
+  margin: 18px auto;
+  font: 12px monospace;
+  letter-spacing: 1px;
+}
+.director {
+  animation: erase 2.8s steps(1) forwards;
+}
+@keyframes erase {
+  0%,
+  55%,
+  72% {
+    opacity: 1;
+    transform: none;
+  }
+  53%,
+  64%,
+  78% {
+    opacity: 0.5;
+    transform: translateX(-20px);
+  }
+  70%,
+  80%,
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .director {
+    animation: none;
+    opacity: 0;
+  }
+}

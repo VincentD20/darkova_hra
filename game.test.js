@@ -49,3 +49,56 @@ test("Všech šest startovních pozic má volnou cestu k signálu ERROR", () => 
     assert.ok(Math.hypot(p.x - 620, p.y - 180) < 48);
   }
 });
+
+import { preview, rehearsal } from "./app/api/rehearsal.js";
+test("Zkouška je izolovaná a přesun nefunguje v ostré hře", () => {
+  const token = "a".repeat(48),
+    other = "b".repeat(48);
+  const r = rehearsal(token);
+  assert.throws(() => preview(r, { action: "join", token: other, name: "B" }));
+  assert.throws(() => preview(r, { action: "switch", token: other, actor: 1 }));
+  assert.equal(
+    preview(r, { action: "warp", token, actor: 0, destination: 620 }).players[0]
+      .x,
+    620,
+  );
+  const real = room(token);
+  play(real, { action: "join", token: other, name: "B" });
+  assert.equal(
+    play(real, { action: "warp", actor: 0, destination: 620, token: other })
+      .players[0].x,
+    300,
+  );
+});
+for (const count of [4, 5, 6])
+  test("Tajné mise a skóre pro " + count + " hráčů", () => {
+    const token = (i) => String(i).repeat(48);
+    const r = room(token(0));
+    const act = (i, action, extra = {}) =>
+      play(r, { token: token(i), action, ...extra });
+    for (let i = 1; i <= count; i++) act(i, "join", { name: String(i) });
+    const host = act(0, "start");
+    assert.equal(host.mission, null);
+    assert.equal(host.ranking, null);
+    assert.ok(!JSON.stringify(host).includes("team"));
+    assert.equal(new Set(r.players.map((a) => a.team)).size, 2);
+    r.players[0].x = 620;
+    act(1, "scan");
+    for (let i = 1; i <= count; i++) act(i, "vote", { vote: i !== 1 });
+    assert.equal(act(0, "resume").published, true);
+    assert.throws(() => act(0, "finish"));
+    assert.throws(() => act(1, "solve", { answer: 0 }));
+    for (let i = 1; i <= count; i++) {
+      const { mission: m } = act(i, "jump");
+      assert.throws(() => act(i, "jump"));
+      assert.throws(() => act(i, "solve", { answer: -1 }));
+      const answer = m.target ? [...m.pattern].reverse() : m.frequency;
+      assert.equal(act(i, "solve", { answer }).ranking, null);
+      assert.throws(() => act(i, "solve", { answer }));
+    }
+    assert.throws(() => act(1, "finish"));
+    const { ranking } = act(0, "finish");
+    assert.equal(ranking[0].total, 30);
+    assert.ok(ranking.every((a) => a.bonus === 10));
+    assert.deepEqual(act(1, "sync").ranking, ranking);
+  });

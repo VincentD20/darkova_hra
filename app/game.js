@@ -1,8 +1,17 @@
+import { assign, station, privateMission, results } from "./chapter.js";
 export const walls = [
   [235, 0, 14, 145],
   [235, 215, 14, 145],
   [471, 0, 14, 145],
   [471, 215, 14, 145],
+  [714, 0, 14, 145],
+  [714, 215, 14, 145],
+  [954, 0, 14, 145],
+  [954, 215, 14, 145],
+  [780, 60, 120, 35],
+  [789, 265, 90, 35],
+  [1020, 60, 120, 35],
+  [1020, 265, 120, 35],
   [60, 60, 90, 35],
   [570, 265, 90, 35],
   [325, 65, 70, 30],
@@ -28,7 +37,7 @@ export function move(p, x, y, d) {
       const { x: a, y: b } = next;
       if (
         a >= 14 &&
-        a <= 706 &&
+        a <= 1186 &&
         b >= 14 &&
         b <= 346 &&
         !walls.some(
@@ -41,7 +50,14 @@ export function move(p, x, y, d) {
   }
 }
 export function room(host) {
-  return { host, players: [], phase: "lobby", paused: false, done: false };
+  return {
+    host,
+    players: [],
+    phase: "lobby",
+    paused: false,
+    done: false,
+    published: null,
+  };
 }
 const clues = [
   "Režisérka mi řekla, že ve studiu je sedm lidí.",
@@ -54,7 +70,11 @@ const clues = [
 function check(ok, msg = "Akce není dostupná.") {
   if (!ok) throw new Error(msg);
 }
-export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
+export function play(
+  r,
+  { action, token, name, x, y, vote, answer },
+  now = Date.now(),
+) {
   check(
     typeof token === "string" && /^[a-f0-9]{48}$/.test(token),
     "Neplatné přihlášení.",
@@ -91,6 +111,7 @@ export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
   }
   if (action === "start") {
     check(admin && r.phase === "lobby" && list.length >= 4);
+    assign(list);
     r.phase = "play";
   }
   if (action === "reset") {
@@ -106,13 +127,45 @@ export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
     move(p, x, y, Math.min(32, (now - (p.moved ?? now - 100)) * 0.18));
     p.moved = now;
   }
+  if (r.phase !== "lobby" && list.some((a) => !a.team)) assign(list);
+  if (action === "jump" || action === "solve") {
+    check(p && r.phase === "play" && !r.paused && r.done);
+    if (action === "jump") {
+      check(!p.used);
+      p.used = true;
+      p.x = 840 + p.target * 240;
+      p.y = 180;
+    } else {
+      const k = station(p);
+      check(k >= 0 && !p.solved[k]);
+      const correct =
+        k === 0
+          ? answer === p.frequency
+          : JSON.stringify(answer) === JSON.stringify([...p.pattern].reverse());
+      check(correct, "Signál nesouhlasí. Zkus to znovu.");
+      p.solved[k] = true;
+      if (list.every((a) => a.solved.every(Boolean))) r.phase = "final";
+    }
+  }
+  if (action === "finish") {
+    check(
+      admin &&
+        r.phase === "play" &&
+        !r.paused &&
+        r.done &&
+        [0, 1].every((k) => list.some((a) => a.solved[k])),
+    );
+    r.phase = "final";
+  }
   if (action === "scan") {
+    check(!r.done);
     check(
       p &&
         r.phase === "play" &&
         !r.paused &&
         Math.hypot(p.x - 620, p.y - 180) < 48,
     );
+    p.scanned = true;
     r.done = true;
     r.phase = "vote";
   }
@@ -121,12 +174,16 @@ export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
       p && r.phase === "vote" && typeof vote === "boolean" && p.vote == null,
     );
     p.vote = vote;
+    if (r.done && r.published == null) p.participated = true;
   }
   if (
     (r.phase === "vote" && list.every((a) => a.vote != null)) ||
     action === "close"
   ) {
     check(action !== "close" || (admin && r.phase === "vote"));
+    if (r.done && r.published == null)
+      r.published =
+        list.filter((a) => a.vote === true).length > list.length / 2;
     r.phase = "result";
   }
   if (action === "resume") {
@@ -136,6 +193,10 @@ export function play(r, { action, token, name, x, y, vote }, now = Date.now()) {
   }
   return {
     admin,
+    mission: p && p.team ? privateMission(p) : null,
+    published: r.published,
+    progress: [0, 1].map((k) => list.filter((a) => a.solved?.[k]).length),
+    ranking: r.phase === "final" ? results(list) : null,
     phase: r.phase,
     paused: r.paused,
     done: r.done,

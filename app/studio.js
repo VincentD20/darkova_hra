@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { colors, walls } from "./game";
 
-const accents = ["#5ce6f3", "#ffba72", "#c196ff"];
+const accents = ["#5ce6f3", "#ffba72", "#c196ff", "#5ce8b6", "#ff92c0"];
 const crests = [
   "M-9 -9L-11 -18L-2 -12M9 -9L11 -18L2 -12",
   "M-3 -11L-6 -19L4 -16L5 -10",
@@ -88,7 +88,7 @@ function Player({ p, i, mine }) {
     : p.name.length > 8
       ? p.name.slice(0, 7) + "…"
       : p.name;
-  const offset = Math.max(32 - p.x, Math.min(0, 688 - p.x));
+  const offset = Math.max(32 - p.x, Math.min(0, 1168 - p.x));
   return (
     <g
       className="actor"
@@ -133,7 +133,7 @@ function Console({ box, index }) {
     <g transform={"translate(" + x + " " + y + ")"}>
       <rect y="3" width={w} height={h} rx="5" fill="#070e1c" />
       <rect width={w} height={h - 4} rx="4" fill="#273553" stroke="#61728b" />
-      {index < 4 ? (
+      {index < 8 ? (
         <>
           <path
             d={"M7 6V" + (h - 10)}
@@ -191,7 +191,7 @@ const Floor = memo(function Floor() {
           <circle r="1.6" fill="#aac6db" opacity=".35" />
         </pattern>
       </defs>
-      {["REŽIE", "STUDIO", "ARCHIV"].map((name, i) => (
+      {["REŽIE", "STUDIO", "ARCHIV", "VYSÍLAČ", "LABORATOŘ"].map((name, i) => (
         <g
           key={i}
           transform={"translate(" + 240 * i + " 0)"}
@@ -200,7 +200,7 @@ const Floor = memo(function Floor() {
           <rect
             width="240"
             height="360"
-            fill={["#112c40", "#332638", "#231f41"][i]}
+            fill={["#112c40", "#332638", "#231f41", "#103439", "#382139"][i]}
           />
           <rect width="240" height="360" fill="url(#studio-grid)" />
           <path
@@ -280,7 +280,7 @@ const Floor = memo(function Floor() {
       {walls.map((box, index) => (
         <Console key={index} box={box} index={index} />
       ))}
-      {[242, 478].map((x) => (
+      {[242, 478, 721, 961].map((x) => (
         <path
           key={x}
           d={"M" + (x - 10) + " 169l9 11-9 11m12-22l9 11-9 11"}
@@ -303,14 +303,48 @@ export default function MapView({ s }) {
     mq.addEventListener("change", change);
     return () => mq.removeEventListener("change", change);
   }, []);
-  const left = me && compact ? Math.max(0, Math.min(300, me.x - 210)) : 0;
+  const width = me ? (compact ? 420 : 720) : 1200;
+  const left = me ? Math.max(0, Math.min(1200 - width, me.x - width / 2)) : 0;
   return (
     <svg
-      viewBox={left + " 0 " + (me && compact ? 420 : 720) + " 360"}
+      viewBox={left + " 0 " + width + " 360"}
       className="map"
       aria-label="Mapa studia Metropolis"
     >
       <Floor />
+      {[840, 1080].map((x, i) => (
+        <g
+          key={x}
+          transform={"translate(" + x + " 180)"}
+          color={accents[i + 3]}
+          opacity={s.done ? 1 : 0.45}
+        >
+          <circle
+            r="48"
+            stroke="currentColor"
+            fill="currentColor"
+            fillOpacity=".08"
+            strokeDasharray="4 3"
+          />
+          <g fill="none" stroke="currentColor" strokeWidth="3">
+            {i === 0 ? (
+              <path d="M-30 0H-17L-10 -20L0 20L10 -20L16 0H30" />
+            ) : (
+              <path d="M-14 -24C-14 0 14 0 14 24M14 -24C14 0 -14 0 -14 24M-13 -19H13M-10 -12H10M-10 12H10M-13 19H13" />
+            )}
+          </g>
+          <text fill="currentColor" y="65" fontSize="13">
+            {!s.done
+              ? "UZAMČENO"
+              : s.mission?.solved[i]
+                ? "✓ HOTOVO"
+                : i
+                  ? "VZOREK 07"
+                  : "SIGNÁL"}
+          </text>
+        </g>
+      ))}
+
       <g transform="translate(620 180)" color={s.done ? "#68eddb" : "#ff797c"}>
         <circle
           r="48"
