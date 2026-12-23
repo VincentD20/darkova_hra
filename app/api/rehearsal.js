@@ -35,6 +35,20 @@ export function preview(r, b) {
   const token =
     b.action === "restart" ? r.players[0].token : (actor?.token ?? r.host);
   if (b.action === "reset") throw Error("Použij novou zkoušku.");
+  if (r.story && b.action === "practicePause" && r.festival.scene < 19) {
+    play(r, { token: r.host, action: "pause" });
+    return play(r, { token, action: "sync" });
+  }
+  if (
+    r.story &&
+    b.action === "practiceSkip" &&
+    !r.paused &&
+    [5, 10, 15].includes(b.to)
+  ) {
+    while (r.festival.scene < b.to)
+      play(r, { token: r.host, scene: r.festival.scene, action: "advance" });
+    return play(r, { token, action: "sync" });
+  }
   const view = play(r, { ...b, token });
   if (b.action === "vote" && r.phase === "vote") {
     for (const [i, p] of r.players.entries())

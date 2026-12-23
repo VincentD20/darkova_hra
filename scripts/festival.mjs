@@ -66,8 +66,32 @@ try {
   ])
     await button(label).click();
   await p.getByText(/Důkazy jsou venku/).waitFor();
+  const choose = async (...labels) => {
+    for (const text of labels) await button(text).click();
+  };
+  await choose("Vyrazit na pomoc", "Ochrana služeb");
+  await station();
+  await choose(
+    "3 / 2 / 1",
+    "Anonymně potvrdit svědectví",
+    "Nabídnout podporu",
+    "Přenos",
+  );
+  await station();
+  await choose(
+    "Záznam kamery i analogového čidla",
+    "Udržet nezávislé spojení",
+    "Žádat vysvětlení",
+    "Přejít k modulům",
+  );
+  await station();
+  await choose("Centrální donucení", "Nová dohoda");
+  await p.getByText("Dárek získává Alex").waitFor();
+  await p.reload();
+  await p.getByText("Dárek získává Alex").waitFor();
   await button("Hrát znovu").click();
-  await button("K cíli").waitFor();
+  await p.locator(".map").click({ position: { x: 165, y: 360 } });
+  await button("Potvrdit · E").waitFor();
   console.log("PASS Harmony Live");
 } finally {
   await browser.close();

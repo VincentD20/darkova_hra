@@ -1,3 +1,5 @@
+import { Campaign } from "./campaign-view";
+import { jobs } from "./campaign";
 import { inReach } from "./plan";
 import { useEffect, useRef, useState } from "react";
 import FestivalMap from "./festival-map";
@@ -87,13 +89,14 @@ export default function FestivalView({
     n = f.scene,
     me = s.players[s.me],
     d = f.destination;
-  const roaming = n <= 3 || [5, 7, 8].includes(n);
+  const roaming = n <= 3 || [5, 7, 8].includes(n) || n === 17 || f.job != null;
   const station =
-    n === 5
+    jobs[n]?.[f.job] ??
+    (n === 5
       ? ["Studio", "Registr", "Servis", "Ostraha"][s.me % 4]
       : n === 7
         ? ["Administrativa", "Ostraha", "Energetické jádro"][s.me % 3]
-        : "Skrytý archiv";
+        : "Skrytý archiv");
   const line =
     n === 5
       ? f.independent
@@ -113,10 +116,18 @@ export default function FestivalView({
     String(f.remaining % 60).padStart(2, "0");
   return (
     <section className="panel festival">
-      <FestivalMap s={s} />
+      <FestivalMap
+        s={s}
+        onTarget={
+          d && me && !s.paused && !f.quiz
+            ? () => (near ? send("interact") : !following && navigate())
+            : undefined
+        }
+      />
       <ViewTools s={s} />
       <small className="identity">
-        S{String(n).padStart(2, "0")} · {n < 10 ? clock : "KONEC II"}{" "}
+        S{String(n).padStart(2, "0")} ·{" "}
+        {n < 19 || f.results?.winner == null ? clock : "FINÁLE"}{" "}
         {f.team && " · " + f.team}
       </small>
       {demo && (
@@ -126,6 +137,11 @@ export default function FestivalView({
           </button>
           {menu && (
             <nav onClick={() => show(false)}>
+              {n < 19 && (
+                <button onClick={() => send("practicePause")}>
+                  {s.paused ? "Pokračovat" : "Pozastavit"}
+                </button>
+              )}
               {["TV", ...s.players.map((p) => p.name)].map((a, i) => (
                 <button
                   key={i}
@@ -145,22 +161,40 @@ export default function FestivalView({
               >
                 Od začátku
               </button>
+              {!s.paused && n < 15 && (
+                <div>
+                  <p>Přeskočit bez bodů do další části</p>
+                  {[5, 10, 15]
+                    .filter((to) => to > n)
+                    .map((to) => (
+                      <button
+                        key={to}
+                        onClick={() => {
+                          actor.current = 0;
+                          send("practiceSkip", { to });
+                        }}
+                      >
+                        Scéna {to}
+                      </button>
+                    ))}
+                </div>
+              )}
             </nav>
           )}
         </>
       )}
       {(demo || !me) && <Music scene={n} paused={s.paused} />}
-      {roaming && (
+      {roaming && !f.task && !f.quiz && (
         <>
           <h3 className="objective">
-            {titles[n]}
+            {jobs[n] ? (me ? station : "Společná mise") : titles[n]}
             {!me && " · " + f.count + "/" + s.players.length}
           </h3>
           <div className="introShot" key={n}>
             {n === 1 && <City />}
             <div>
-              <small>METROPOLIS　 /　 S0{n}</small>
-              <h2>{titles[n]}</h2>
+              <small>METROPOLIS　 /　 S{String(n).padStart(2, "0")}</small>
+              <h2>{jobs[n] ? (me ? station : "Společná mise") : titles[n]}</h2>
               <p>{line}</p>
               {n === 3 && me && (
                 <small>{f.testPassed ? "Test splněn" : "Test uzavřen"}</small>
@@ -198,38 +232,31 @@ export default function FestivalView({
         <Briefing key={s.me} s={s} send={send} />
       )}
       {f.task && !s.paused && (
-        <Terminal key={n + "-" + s.me} task={f.task} send={send} />
+        <Terminal
+          key={n + "-" + s.me + "-" + !!f.task.retry}
+          task={f.task}
+          s={s}
+          send={send}
+        />
       )}
-      {n === 10 && (
-        <div className="storyCard">
-          <small>FÁZE II　 /　 DOKONČENO</small>
-          <h2>THE GREAT COLLAPSE</h2>
-          <p>
-            {f.reason === "tie"
-              ? "Hlasy se rozdělily rovnoměrně. "
-              : f.reason === "empty"
-                ? "Nikdo nehlasoval. "
-                : ""}
-            {f.publish
-              ? "Důkazy jsou venku. Město nemělo čas se připravit."
-              : "Nejdřív zajistíme služby. Pak odvysíláme ověřené záznamy."}
-          </p>
-          <p>Tady končí současná ukázka.</p>
-          {demo && (
-            <button
-              onClick={() => {
-                actor.current = 0;
-                send("restart");
-              }}
-            >
-              Hrát znovu
-            </button>
-          )}
-        </div>
+      {n >= 10 && !roaming && !s.paused && (
+        <Campaign
+          key={n + "-" + s.me}
+          s={s}
+          send={send}
+          restart={
+            demo
+              ? () => {
+                  actor.current = 0;
+                  send("restart");
+                }
+              : null
+          }
+        />
       )}
       {roaming && !f.task && !s.paused && me && (
         <>
-          <div className="controls">
+          <div className="controls" hidden={!!f.quiz}>
             <div
               className="stick"
               onPointerDown={(e) => {
@@ -244,6 +271,17 @@ export default function FestivalView({
             />
             <div>
               <small>{f.role}</small>
+              {s.me === 2 && f.ability && (
+                <button className="outline" onClick={() => send("ability")}>
+                  {f.ability}
+                </button>
+              )}
+              {f.blackout && (
+                <button onClick={() => send("blackout")}>
+                  Vypnout obrazovku
+                </button>
+              )}
+              {f.goal && <div className="personalGoal">{f.goal}</div>}
               {f.complete ? (
                 <p>
                   {n < 5 ? "Hotovo" : f.success ? "Ověřeno" : "Neověřeno"} ·{" "}
@@ -295,7 +333,7 @@ export default function FestivalView({
             <p className="caption">
               {near
                 ? "The Fool · „Mám lístek. Nemám lístek. Aha, sedím na něm.“"
-                : "Companion · Ke kiosku dojdeš joystickem nebo klávesami WASD."}
+                : "Companion · Klepni na mapu, nebo použij joystick či WASD."}
             </p>
           )}
           {n === 2 && f.complete && (
@@ -337,17 +375,19 @@ export default function FestivalView({
       )}
       {s.admin && (
         <div className="directorTools">
-          {n < 10 && (
+          {n < 19 && (
             <>
               <button onClick={() => send("pause")}>
                 {s.paused ? "Pokračovat" : "Pauza"}
               </button>
               <button disabled={s.paused} onClick={() => send("advance")}>
-                {n === 4 || n === 9 ? "Uzavřít hlasování" : "Další scéna"}
+                {[4, 9, 14, 18].includes(n)
+                  ? "Uzavřít hlasování"
+                  : "Další scéna"}
               </button>
             </>
           )}
-          {n === 10 && !demo && (
+          {n === 19 && !demo && (
             <button onClick={() => send("reset")}>Vrátit do lobby</button>
           )}
         </div>

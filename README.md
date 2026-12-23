@@ -47,13 +47,13 @@ Během pohybu zabírá mapa celou plochu prohlížeče. Tlačítko se čtyřmi r
 
 V každé původní místnosti jsou průchody podél levé strany směrem na sever do Central Plaza a na jih k servisu, aréně a jádru. Nové zóny jsou zatím průchozí prostředí bez dalších misí. Animace kamery lze omezit v nastavení hlavního menu.
 
-## Harmony Live · příběhové fáze I a II
+## Harmony Live · příběhové fáze I až IV
 
 V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojení hráčů, QR i oddělená TV fungují stejně jako v původním režimu. **Vytvořit hru** nadále spouští původní prototyp.
 
 Sólový náhled na /pribeh používá samostatnou relaci. Vyber **Spustit zkoušku**, sleduj trasu nebo klikni na **K cíli**. Interakci potvrdíš tlačítkem nebo E. Přes **Zkouška +** můžeš měnit pohled. Ke změně scény tu stačí jeden hráč. Na TV i ve zkoušce lze zapnout hudbu.
 
-Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hostitele. Hlasování při shodě či neúčasti vede k nahlášení AI. Ve scénách S05–S09 hráči porovnávají důkazy, soukromě volí spolupráci, řadí podpisy a společně vstoupí do archivu. Na řešení u terminálu je 45 s. Závěrečné hlasování o zveřejnění má 30 s diskuse a 25 s na hlas, sólová zkouška přeskakuje diskusi. Ukázka končí výsledkem S09. S10–S19 včetně finálního vyhodnocení ještě nejsou hratelné. Test sólové verze spustíš příkazem `node scripts/festival.mjs` proti spuštěnému serveru.
+Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hostitele. Hlasování při shodě či neúčasti vede k nahlášení AI. Ve scénách S05–S09 hráči porovnávají důkazy, soukromě volí spolupráci, řadí podpisy a společně vstoupí do archivu. Na řešení u terminálu je 45 s. Závěrečné hlasování o zveřejnění má 30 s diskuse a 25 s na hlas, sólová zkouška přeskakuje diskusi. Ve třetí fázi řešíte krizi města, setkáte se s Mirou a rozhodnete o síti. Čtvrtá fáze vede do komory původu, k úkolům u tří modulů, volbě budoucnosti a výsledkům. Při shodě v závěrečném hlasování následuje druhé kolo. Shodu v soutěži řeší až dvě otázky a los. V sólové zkoušce lze v nabídce **Zkouška +** pozastavit čas nebo přeskočit dopředu na začátek další fáze bez přidělení bodů. Klepnutí na mapu spustí cestu k cíli, v dosahu otevře úkol. Test sólové verze spustíš příkazem `node scripts/festival.mjs` proti spuštěnému serveru.
 
 ## Odezva a pohyb
 

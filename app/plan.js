@@ -35,6 +35,8 @@ export function target(scene, i) {
 }
 // The renderer and the server use the same tile types.
 export function tile(x, y, opened = false) {
+  if (opened === "origin")
+    return x >= 1 && x <= 30 && y >= 1 && y <= 18 ? "floor" : "wall";
   if (opened === "archive")
     return x >= 1 && x <= 26 && y >= 1 && y <= 15 ? "floor" : "wall";
   if (opened === "service" && x >= 49 && x <= 50 && y === 25) return "locked";
@@ -124,6 +126,21 @@ export function inReach(player, d, scene) {
 }
 
 export const stations = {
+  11: [
+    [5, 29],
+    [45, 16],
+    [34, 28],
+  ],
+  13: [
+    [14, 6],
+    [25, 28],
+    [14, 29],
+  ],
+  17: [
+    [6, 12],
+    [16, 13],
+    [25, 12],
+  ],
   5: [
     [14, 6],
     [54, 6],
@@ -143,7 +160,8 @@ export const stations = {
   ],
 };
 export function access(scene) {
-  return scene === 8
+  if (scene >= 16) return "origin";
+  return scene === 8 || scene === 15
     ? "archive"
     : scene >= 9
       ? true

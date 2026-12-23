@@ -371,7 +371,7 @@ const Scene = memo(function Scene({ open }) {
     </>
   );
 });
-export default function FestivalMap({ s }) {
+export default function FestivalMap({ s, onTarget }) {
   const [ratio, set] = useState(16 / 9);
   useEffect(() => {
     const update = () => set(innerWidth / innerHeight);
@@ -382,6 +382,7 @@ export default function FestivalMap({ s }) {
   const me = s.players[s.me],
     d = s.story.destination;
   const zone = access(s.story.scene),
+    origin = zone === "origin",
     archive = zone === "archive";
   const tx = Math.floor(me?.x / 32),
     ty = Math.floor(me?.y / 32);
@@ -396,15 +397,22 @@ export default function FestivalMap({ s }) {
   );
   const h = me
     ? Math.max(410, Math.min(840, 740 / Math.sqrt(ratio * 1.6)))
-    : archive
-      ? Math.max(544, 896 / ratio)
-      : Math.max(1088, 1920 / ratio);
+    : origin
+      ? Math.max(640, 1024 / ratio)
+      : archive
+        ? Math.max(544, 896 / ratio)
+        : Math.max(1088, 1920 / ratio);
   const w = h * ratio;
   return (
     <svg
       className="map"
+      onClick={onTarget}
       viewBox={"0 0 " + w + " " + h}
-      aria-label="Metropolis Central Complex"
+      aria-label={
+        onTarget
+          ? "Klepnutím dojdi k cíli nebo ho použij"
+          : "Metropolis Central Complex"
+      }
     >
       <g className="lens">
         <g
@@ -412,13 +420,28 @@ export default function FestivalMap({ s }) {
           style={{
             transform:
               "translate(" +
-              (w / 2 - (me?.x ?? (archive ? 448 : 960))) +
+              (w / 2 - (me?.x ?? (origin ? 512 : archive ? 448 : 960))) +
               "px," +
-              (h * 0.5 - (me?.y ?? (archive ? 272 : 544))) +
+              (h * 0.5 - (me?.y ?? (origin ? 320 : archive ? 272 : 544))) +
               "px)",
           }}
         >
-          {archive ? <Archive /> : <Scene open={zone} />}
+          {origin ? <Origin /> : archive ? <Archive /> : <Scene open={zone} />}
+          {s.story.scene === 11 && (
+            <g transform="translate(432 112)">
+              <rect
+                x="-82"
+                y="-20"
+                width="164"
+                height="40"
+                fill="#12152e"
+                stroke="#eba865"
+              />
+              <text textAnchor="middle" y="6" fill="#ffda91" fontSize="14">
+                {s.story.offline ? "BEZ SIGNÁLU" : "HARMONY LIVE"}
+              </text>
+            </g>
+          )}
           {d && me && (
             <polyline
               points={points}
@@ -547,6 +570,66 @@ const Archive = memo(function Archive() {
           </text>
         </g>
       ))}
+    </g>
+  );
+});
+const Origin = memo(function Origin() {
+  return (
+    <g textAnchor="middle">
+      <rect
+        x="16"
+        y="16"
+        width="992"
+        height="608"
+        rx="50"
+        stroke="#674570"
+        strokeWidth="32"
+        fill="#17132b"
+      />
+      {[100, 160, 230].map((r) => (
+        <circle
+          key={r}
+          cx="512"
+          cy="320"
+          r={r}
+          strokeDasharray="3 12"
+          strokeWidth="5"
+          stroke="#8865ad"
+          fill="none"
+        />
+      ))}
+      {stations[17].map(([x, y], i) => (
+        <g
+          key={i}
+          transform={"translate(" + (x * 32 + 16) + " " + (y * 32 + 16) + ")"}
+        >
+          <path
+            d={"M0 0 L" + (512 - x * 32 - 16) + " " + (240 - y * 32 - 16)}
+            stroke="#b37cda"
+            strokeWidth="5"
+          />
+          <circle
+            r="50"
+            fill="#291d43"
+            stroke={["#89ebca", "#f8b457", "#76cffa"][i]}
+            strokeWidth="6"
+          />
+          <text y="-68" fill="white" fontSize="18">
+            {["ŽIVOT", "PAMĚŤ", "SÍŤ"][i]}
+          </text>
+        </g>
+      ))}
+      <circle
+        cx="512"
+        cy="240"
+        r="48"
+        stroke="#eacaff"
+        strokeWidth="3"
+        fill="#794892"
+      />
+      <text x="512" y="158" fill="#eacaff" fontSize="22">
+        KOMORA PŮVODU
+      </text>
     </g>
   );
 });

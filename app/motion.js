@@ -1,5 +1,5 @@
 // Inputs describe time spent moving, never a client-supplied position.
-export const speed = { festival: 235, studio: 215 };
+export const speed = { festival: 285, studio: 215 };
 export const backlogMs = 2200;
 
 export function integrate(player, input, story, move) {

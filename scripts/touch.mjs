@@ -1,0 +1,68 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+});
+try {
+  const p = await browser.newPage({
+    viewport: { width: 360, height: 740 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  p.setDefaultTimeout(7500);
+  await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
+  await p.waitForTimeout(500);
+  const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
+  await tap("Spustit zkoušku");
+  const pad = p.locator(".stick"),
+    actor = p.locator(".actor.local");
+  await pad.waitFor();
+  const box = await pad.boundingBox();
+  const read = () => actor.evaluate((el) => el.style.transform);
+  const initial = await read();
+  const touch = await p.context().newCDPSession(p);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: box.x + box.width - 22, y: box.y + box.height / 2 }],
+  });
+  await p.waitForTimeout(300);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  assert.notEqual(await read(), initial);
+  await p.waitForTimeout(100);
+  const stopped = await read();
+  await p.waitForTimeout(250);
+  assert.equal(await read(), stopped);
+  await p.locator(".map").tap({ position: { x: 177, y: 310 } });
+  await tap("Potvrdit · E");
+  await tap("K cíli");
+  await tap("Zahájit test · E");
+  await p.addInitScript(() => {
+    const original = Date.now;
+    Date.now = () => original() + 3600000;
+  });
+  await p.reload();
+  await tap("32");
+  await tap("K cíli");
+  await tap("Oslovit Miru · E");
+  await p.getByText(/modrý odznak/).waitFor();
+  await tap("Zkouška +");
+  await tap("Pozastavit");
+  await p.locator(".paused").waitFor();
+  await tap("Zkouška +");
+  await tap("Pokračovat");
+  await tap("Zkouška +");
+  await tap("Scéna 15");
+  await tap("Přijmout původ");
+  await tap("Přejít k modulům");
+  await tap("K cíli");
+  await tap("Prověřit · E");
+  await tap("Centrální donucení");
+  await tap("Kontinuita");
+  await p.getByText("Dárek získává Alex").waitFor();
+  console.log("PASS touch, stop, navigation and quiz after one-hour absence");
+} finally {
+  await browser.close();
+}

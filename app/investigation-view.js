@@ -1,12 +1,45 @@
 import { useState } from "react";
 import { offers } from "./investigation";
 
-export function Terminal({ task, send }) {
+export function Terminal({ task, send, s }) {
   const [picks, set] = useState([]);
   return (
     <div className="storyCard terminal">
       <small>OVĚŘENÍ ZÁZNAMU　 /　 {task.seconds} s</small>
       <p>{task.prompt}</p>
+      {task.retry && (
+        <blockquote>
+          Ochránce · První pokus nevyšel. Zkus to ještě jednou.
+        </blockquote>
+      )}
+      {task.hint && <blockquote>{task.hint}</blockquote>}
+      {task.relay && <blockquote>Spojovatel · {task.relay}</blockquote>}
+      {s.story.ability && [0, 3, 4].includes(s.me) && (
+        <button
+          disabled={s.me === 4 && picks.length !== 4}
+          className="outline"
+          onClick={() => send("ability", { picks })}
+        >
+          {s.story.ability}
+        </button>
+      )}
+      {s.story.ability && s.me === 5 && (
+        <details>
+          <summary>Předat nápovědu hráči u terminálu</summary>
+          {s.players.map(
+            (a, i) =>
+              i !== s.me &&
+              a.online && (
+                <button
+                  key={i}
+                  onClick={() => send("ability", { recipient: i })}
+                >
+                  {a.name}
+                </button>
+              ),
+          )}
+        </details>
+      )}
       {task.ordered && (
         <blockquote>
           {picks.map((i) => task.options[i]).join(" → ") ||
@@ -54,6 +87,11 @@ export function Briefing({ s, send }) {
       <div className="storyCard terminal">
         <small>OVĚŘENÉ DRUHY DŮKAZŮ　 /　 {f.verified}</small>
         <h2>Čtyři nabídky</h2>
+        {f.goal && (
+          <blockquote>
+            {f.role} · {f.goal}
+          </blockquote>
+        )}
         <p>
           {f.verified >= 2
             ? "Záznamy si odporují. Někdo je upravil."

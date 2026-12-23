@@ -1,3 +1,4 @@
+import { challenges } from "./campaign.js";
 import { point } from "./plan.js";
 
 const categories = ["camera", "registry", "buffer", "auth"];
@@ -52,7 +53,8 @@ const archive = [
     ["Test kontinuity osobnosti", "Veřejné vzdělávání", "Školení techniků"],
   ],
 ];
-function puzzle(scene, i) {
+function puzzle(scene, i, p) {
+  if (challenges[scene]) return challenges[scene][p.jobs[scene]];
   if (scene === 8) return archive[i % 4];
   if (scene === 7)
     return [
@@ -92,7 +94,7 @@ export function investigate(p, i, scene, b, time, near) {
     return;
   }
   if (!near) return;
-  const [, answers, ordered] = puzzle(scene, i);
+  const [, answers, ordered] = puzzle(scene, i, p);
   if (b.action === "interact" && !p.task) {
     const order = answers.map((_, j) => j);
     for (let j = order.length - 1; j > 0; j--) {
@@ -115,16 +117,24 @@ export function investigate(p, i, scene, b, time, near) {
   p.complete = true;
   p.investigations ??= {};
   p.investigations[scene] = b.picks.every((j, k) => p.task.order[j] === k);
+  if (i === 1 && !p.used && scene !== 17 && !p.investigations[scene]) {
+    p.used = true;
+    p.complete = false;
+    p.task.retry = true;
+  }
   if (scene === 5) p.evidenceCategory = categories[i % 4];
 }
 export function taskView(p, i, scene, time) {
   if (!p?.task || p.complete) return null;
-  const [prompt, answers, ordered] = puzzle(scene, i);
+  const [prompt, answers, ordered] = puzzle(scene, i, p);
   return {
+    hint: p.task.hint,
+    relay: p.task.relay,
+    retry: p.task.retry,
     prompt,
     ordered: !!ordered,
     options: p.task.order.map((j) => answers[j]),
-    seconds: Math.ceil(45 - (time - p.task.start) / 1000),
+    seconds: Math.ceil((scene >= 11 ? 60 : 45) - (time - p.task.start) / 1000),
   };
 }
 export function resolve(r) {

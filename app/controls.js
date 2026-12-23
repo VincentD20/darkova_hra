@@ -45,7 +45,13 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       access(view.story.scene),
     );
     if (path.length) {
-      g.path = path;
+      g.path = path.filter(
+        (p, i) =>
+          !i ||
+          i === path.length - 1 ||
+          2 * p.x !== path[i - 1].x + path[i + 1].x ||
+          2 * p.y !== path[i - 1].y + path[i + 1].y,
+      );
       follow(true);
     }
   }
@@ -58,7 +64,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     if (g.local)
       sessionStorage.setItem(
         localKey,
-        JSON.stringify({ room: g.local, actor: actor.current }),
+        JSON.stringify({
+          room: g.local,
+          actor: actor.current,
+          savedAt: Date.now(),
+        }),
       );
   }
   function render(view) {
@@ -67,7 +77,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
   }
   async function send(action, extra = {}) {
     const g = state.current;
-    if (["switch", "travel", "restart", "interact"].includes(action)) cancel();
+    if (["switch", "travel", "restart", "interact", "ability"].includes(action))
+      cancel();
     const background = action === "sync" || action === "move";
     if (g.busy) {
       if (!background && !g.queue.some((item) => item.action === action))
@@ -94,6 +105,20 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           sessionStorage.removeItem(storage);
         }
         if (action === "demo") g.local = rehearsal(newToken(), prologue);
+        if (prologue) {
+          const now = Date.now(),
+            f = g.local.festival;
+          const lost = Math.max(0, now - (g.clock ?? now) - 1000);
+          if (f && lost && !g.local.paused) {
+            f.started += lost;
+            if (f.offlineUntil) f.offlineUntil += lost;
+            for (const player of g.local.players) {
+              if (player.task) player.task.start += lost;
+              if (player.quizStart != null) player.quizStart += lost;
+            }
+          }
+          g.clock = now;
+        }
         data = preview(g.local, { ...request, token: g.local.host });
         if (!background || performance.now() - (g.saved ?? 0) > 600) {
           save();
@@ -173,6 +198,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     const local = demo && JSON.parse(sessionStorage.getItem(localKey));
     if (local) {
       g.local = local.room;
+      g.clock = local.savedAt ?? local.room.players[0]?.last;
       actor.current = local.actor;
       g.session = { scene: g.local.festival?.scene };
       send("sync");
@@ -209,7 +235,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       frame = requestAnimationFrame(tick);
       let dt = Math.min(80, now - last);
       last = now;
-      if (!g.session) return;
+      if (!g.session || document.hidden) return;
       let [x, y] = dir.current;
       if (!x && !y && tap.current) {
         [x, y] = tap.current;

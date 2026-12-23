@@ -189,10 +189,10 @@ export function Entrance({ demo, send, prologue }) {
         </form>
       ) : demo ? (
         <div className="menu">
-          <h2>{prologue ? "Harmony Live · Fáze I" : "Zkouška pro jednoho"}</h2>
+          <h2>{prologue ? "Harmony Live · 19 scén" : "Zkouška pro jednoho"}</h2>
           <p>
             {prologue
-              ? "Vstup na festival. Každou scénu můžeš projít za jednu postavu nebo přepnout pohled na TV."
+              ? "Klepni na mapu a postava dojde k cíli. Dalším klepnutím spustíš úkol. V nabídce Zkouška + můžeš pozastavit čas nebo přeskočit na další fázi."
               : "Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy doplní hra."}
           </p>
           <button onClick={() => send("demo")}>Spustit zkoušku</button>
@@ -201,7 +201,7 @@ export function Entrance({ demo, send, prologue }) {
       ) : (
         <div className="menu">
           <button onClick={() => send("create", { story: true })}>
-            ▷ Harmony Live <small>FÁZE I</small>
+            ▷ Harmony Live <small>4–6 HRÁČŮ</small>
           </button>
           <button className="outline" onClick={() => send("create")}>
             <span>＋</span> Vytvořit hru <small>HOSTITEL</small>

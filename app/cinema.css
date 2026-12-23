@@ -541,3 +541,19 @@
 .festival .terminal p {line-height:1.45;margin:10px 0}
 .festival .terminal small {color:#81ece5}
 .festival .hint {position:absolute;top:21%;right:3%;max-width:245px;background:var(--glass);padding:10px;border-radius:12px;cursor:pointer}
+.immersive .festival .controls[hidden]{display:none}
+.immersive .festival .terminal button{margin:4px; min-height:44px;white-space:normal}
+.festival .terminal details{padding:10px 0;line-height:1.45}
+.festival .terminal summary{color:#8fe8ff;cursor:pointer}
+.festival .ranking{display:flex;justify-content:space-between;border-top:1px solid #65ddd646;padding:8px}
+.festival .terminal{overscroll-behavior:contain;touch-action:pan-y}
+.festival .introShot{animation-duration:1.25s}
+.festival .map[aria-label^="Klepnutím"]{cursor:pointer;touch-action:manipulation}
+@media(max-width:600px){
+.immersive .festival .controls>div:last-child{max-width:52vw}
+.immersive .festival .controls button{padding:9px 10px;min-height:42px}
+.festival .caption{pointer-events:none;bottom:calc(var(--bottom) + 165px)}
+.festival .storyCard{max-height:68dvh;padding:14px}
+}
+.festival .personalGoal{color:#ffe0a2;font-size:12px;max-width:215px;line-height:1.3}
+.festival .controls p{margin:5px 0}
