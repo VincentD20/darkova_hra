@@ -126,10 +126,12 @@ export function Feedback() {
   return null;
 }
 export function Entrance({ demo, send, prologue }) {
+  const [ready, setReady] = useState(false);
   const [screen, show] = useState("home");
   const [code, C] = useState(""),
     [name, N] = useState("");
   useEffect(() => {
+    setReady(true);
     const q = new URLSearchParams(location.search).get("room");
     if (q && !demo) {
       C(q);
@@ -195,7 +197,9 @@ export function Entrance({ demo, send, prologue }) {
               ? "Klepni na mapu a postava dojde k cíli. Dalším klepnutím spustíš úkol. V nabídce Zkouška + můžeš pozastavit čas nebo přeskočit na další fázi."
               : "Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy doplní hra."}
           </p>
-          <button onClick={() => send("demo")}>Spustit zkoušku</button>
+          <button disabled={!ready} onClick={() => send("demo")}>
+            {ready ? "Spustit zkoušku" : "Načítám hru…"}
+          </button>
           <a href="/">← Hlavní menu</a>
         </div>
       ) : (

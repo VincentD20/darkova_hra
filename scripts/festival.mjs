@@ -9,7 +9,6 @@ try {
   p.on("pageerror", console.error);
   const button = (name) => p.getByRole("button", { name, exact: true });
   await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
-  await p.waitForTimeout(500);
   await button("Spustit zkoušku").click();
   await p.locator(".map").waitFor();
   if (process.env.CAPTURE) {

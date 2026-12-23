@@ -11,7 +11,6 @@ try {
   });
   p.setDefaultTimeout(7500);
   await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
-  await p.waitForTimeout(500);
   const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
   await tap("Spustit zkoušku");
   const pad = p.locator(".stick"),
