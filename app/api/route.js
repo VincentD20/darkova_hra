@@ -15,9 +15,10 @@ export async function POST(req) {
       b.token = randomBytes(24).toString("hex");
     const initial = create
       ? b.action === "demo"
-        ? rehearsal(b.token)
+        ? rehearsal(b.token, b.story === true)
         : room(b.token)
       : null;
+    if (initial) initial.story = b.story === true;
     if (initial && !initial.rehearsal)
       initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {

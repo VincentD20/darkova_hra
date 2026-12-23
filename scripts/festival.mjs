@@ -1,0 +1,46 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  p.setDefaultTimeout(7500);
+  p.on("pageerror", console.error);
+  const button = (name) => p.getByRole("button", { name, exact: true });
+  await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
+  await p.waitForTimeout(500);
+  await button("Spustit zkoušku").click();
+  await p.locator(".map").waitFor();
+  if (process.env.CAPTURE) {
+    await p.waitForTimeout(4500);
+    await p.screenshot({ path: "/tmp/festival.png" });
+    await p.setViewportSize({ width: 1366, height: 768 });
+    await p.locator(".drawer").click();
+    await button("TV").click();
+    await p.waitForTimeout(700);
+    await p.screenshot({ path: "/tmp/festival-tv.png" });
+    await p.locator(".drawer").click();
+    await button("Alex").click();
+    await p.setViewportSize({ width: 390, height: 844 });
+  }
+  for (const label of [
+    "Potvrdit · E",
+    "Zahájit test · E",
+    "Oslovit Miru · E",
+  ]) {
+    await button("K cíli").click();
+    await button(label).click();
+    if (label.startsWith("Zahájit")) await button("32").click();
+  }
+  await p.getByText(/modrý odznak/).waitFor();
+  await p.reload();
+  await button("Pátrat samostatně").click();
+  await p.getByText(/Cizinec otevřel/).waitFor();
+  assert.equal(await p.locator("table").count(), 0);
+  await button("Hrát znovu").click();
+  await button("K cíli").waitFor();
+  console.log("PASS Harmony Live");
+} finally {
+  await browser.close();
+}

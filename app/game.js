@@ -1,3 +1,4 @@
+import { festival } from "./festival.js";
 import { assign, station, privateMission, results } from "./chapter.js";
 // Shared geometry for the renderer and authoritative movement.
 export const partitions = [
@@ -87,11 +88,8 @@ const clues = [
 function check(ok, msg = "Akce není dostupná.") {
   if (!ok) throw new Error(msg);
 }
-export function play(
-  r,
-  { action, token, name, x, y, vote, answer },
-  now = Date.now(),
-) {
+export function play(r, b, now = Date.now()) {
+  const { action, token, name, x, y, vote, answer } = b;
   check(
     typeof token === "string" && /^[a-f0-9]{48}$/.test(token),
     "Neplatné přihlášení.",
@@ -144,9 +142,11 @@ export function play(
   }
   if (action === "reset") {
     check(admin);
+    delete r.festival;
     Object.assign(r, room(token));
     return play(r, { action: "sync", token }, now);
   }
+  if (r.story && r.phase === "play") return festival(r, b, p, admin, now);
   if (action === "meeting") {
     check(admin && r.phase === "play" && !r.paused);
     r.phase = "vote";

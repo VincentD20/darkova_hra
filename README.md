@@ -46,3 +46,11 @@ V lobby lze potvrdit připravenost. Ke startu potřebuješ čtyři hráče onlin
 Během pohybu zabírá mapa celou plochu prohlížeče. Tlačítko se čtyřmi rohy vpravo nahoře přepíná nativní režim celé obrazovky v podporovaných prohlížečích. Na TV vidíš celý komplex, na zařízení hráče sleduje kamera postavu. Malá mapa ukazuje všechny hráče a cíl. Vzpomínku otevřeš nahoře, ve zkoušce rozbalíš přepínání postav přes **Zkouška +**.
 
 V každé původní místnosti jsou průchody podél levé strany směrem na sever do Central Plaza a na jih k servisu, aréně a jádru. Nové zóny jsou zatím průchozí prostředí bez dalších misí. Animace kamery lze omezit v nastavení hlavního menu.
+
+## Harmony Live · příběhová fáze I
+
+V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojení hráčů, QR i oddělená TV fungují stejně jako v původním režimu. **Vytvořit hru** nadále spouští původní prototyp.
+
+Sólový náhled na /pribeh používá samostatnou relaci. Vyber **Spustit zkoušku**, sleduj trasu nebo klikni na **K cíli**. Interakci potvrdíš tlačítkem nebo E. Přes **Zkouška +** můžeš měnit pohled. Ke změně scény tu stačí jeden hráč. Na TV i ve zkoušce lze zapnout hudbu.
+
+Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hostitele. Hlasování při shodě či neúčasti vede k nahlášení AI. Ukázka končí pozvánkou do servisu. Další fáze a finální vyhodnocení S19 zatím nejsou součástí tohoto režimu. Test sólové verze spustíš příkazem `node scripts/festival.mjs` proti spuštěnému serveru.

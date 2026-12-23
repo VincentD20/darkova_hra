@@ -1,0 +1,470 @@
+import { memo, useEffect, useState } from "react";
+import { tile, rooms, route } from "./plan";
+import { Avatar } from "./crew";
+import { colors } from "./game";
+const tones = [
+  "#83547f",
+  "#49759f",
+  "#357f9d",
+  "#6859a0",
+  "#86bfd6",
+  "#347b7e",
+  "#995634",
+  "#415578",
+  "#433955",
+];
+function ground(open) {
+  const paths = {};
+  for (let y = 2; y < 33; y++)
+    for (let x = 2; x < 58; x++) {
+      const type = tile(x, y, open);
+      paths[type] =
+        (paths[type] || "") + "M" + x * 32 + " " + y * 32 + "h32v32h-32Z";
+    }
+  return paths;
+}
+const maps = [ground(false), ground(true)];
+function Plant({ x, y }) {
+  return (
+    <g transform={"translate(" + x + " " + y + ")"}>
+      <ellipse cy="9" rx="18" ry="12" fill="#163a51" />
+      <ellipse rx="18" ry="11" fill="#ffeeba" />
+      {[-55, -26, 0, 26, 55].map((a) => (
+        <path
+          key={a}
+          transform={"rotate(" + a + ")"}
+          d="M0 0Q-16 -23 0 -35Q14 -15 0 0"
+          fill={a % 2 ? "#218a7b" : "#55e1ad"}
+          stroke="#24665c"
+        />
+      ))}
+    </g>
+  );
+}
+function Device({ x, y, title }) {
+  return (
+    <g transform={"translate(" + x + " " + y + ")"}>
+      <ellipse rx="34" ry="10" cy="12" fill="#142234" opacity=".42" />
+      <rect
+        x="-25"
+        y="-25"
+        width="50"
+        height="38"
+        rx="5"
+        fill="#102442"
+        stroke="#88eeff"
+        strokeWidth="3"
+      />
+      <path
+        d="M-19 4H19"
+        stroke="#ffdf91"
+        strokeWidth="3"
+        strokeDasharray="9 3"
+      />
+      <text y="-6" fontSize="12" fill="#a8f4ff">
+        {title}
+      </text>
+    </g>
+  );
+}
+function Interior({ i }) {
+  if (i === 4) return null;
+  if (i === 0)
+    return (
+      <g>
+        <path
+          d="M140 107H372L345 165H167Z"
+          fill="#341b42"
+          stroke="#ffb5d3"
+          strokeWidth="4"
+        />
+        <path d="M150 154H362M148 161H364" stroke="#ffa4c3" />
+        <text x="256" y="185" fill="#ffe2f8" letterSpacing="4">
+          HARMONY
+        </text>
+      </g>
+    );
+  if (i === 3)
+    return (
+      <g>
+        {[80, 100, 120].map((r) => (
+          <ellipse
+            key={r}
+            cx="256"
+            cy="145"
+            rx={r}
+            ry={r * 0.66}
+            fill="none"
+            stroke="#9efcff"
+            strokeDasharray="4 5"
+          />
+        ))}
+        <path
+          d="M226 145L256 115L286 145L256 175Z"
+          stroke="#ffc676"
+          fill="#5c5b95"
+          strokeWidth="4"
+        />
+      </g>
+    );
+  if (i === 6)
+    return (
+      <g className="signal">
+        <circle
+          cx="256"
+          cy="128"
+          r="52"
+          fill="#502733"
+          stroke="#ffd889"
+          strokeWidth="4"
+        />
+        <path d="M264 82L225 140H252L244 174L287 115H258Z" fill="#ffdb6a" />
+      </g>
+    );
+  if (i === 8)
+    return (
+      <g>
+        <rect
+          x="202"
+          y="62"
+          width="108"
+          height="143"
+          rx="5"
+          fill="#1e2339"
+          stroke="#ff8c90"
+          strokeWidth="4"
+        />
+        <path d="M256 64V202M213 74H299" stroke="#dc7894" strokeWidth="3" />
+        <text x="256" y="135" fill="#ffaeba">
+          ▼ 01
+        </text>
+      </g>
+    );
+  return (
+    <g>
+      {[0, 1, 2].map((n) => (
+        <g
+          key={n}
+          transform={
+            "translate(" +
+            (i === 5 ? 95 : 165 + n * 74) +
+            " " +
+            (i === 5 ? 80 + n * 60 : i === 1 ? 184 : 163) +
+            ")"
+          }
+        >
+          <rect x="-32" y="-18" width="64" height="42" rx="6" fill="#102037" />
+          <rect
+            x="-32"
+            y="-22"
+            width="64"
+            height="39"
+            rx="6"
+            fill={i === 1 ? "#e1ddc2" : "#375574"}
+            stroke="#a9d8ea"
+            strokeWidth="2"
+          />
+          <path
+            d="M-23 -10H16M-23 -2H23M-23 6H5"
+            stroke={i === 1 ? "#807447" : "#73edff"}
+            strokeWidth="3"
+          />
+        </g>
+      ))}
+    </g>
+  );
+}
+const Scene = memo(function Scene({ open }) {
+  const paths = maps[+open];
+  return (
+    <>
+      <defs>
+        <pattern
+          id="marble"
+          width="64"
+          height="64"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M0 1H64V64H0Z" fill="none" stroke="#e0fcff" opacity=".18" />
+          <circle cx="3" cy="3" r="2" fill="#dcfaff" opacity=".45" />
+        </pattern>
+        <linearGradient id="glass" x2="0" y2="1">
+          <stop stopColor="#d0f9ff" />
+          <stop offset=".18" stopColor="#8baec8" />
+          <stop offset=".2" stopColor="#466583" />
+          <stop offset=".8" stopColor="#19304b" />
+          <stop offset="1" stopColor="#071832" />
+        </linearGradient>
+        <radialGradient id="halo">
+          <stop stopColor="#ffe99e" stopOpacity=".7" />
+          <stop offset="1" stopColor="#fffcbe" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="beam" x2="0" y2="1">
+          <stop stopColor="white" stopOpacity=".45" />
+          <stop offset="1" stopColor="#9bffff" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <rect x="-2200" y="-2500" width="6500" height="6400" fill="#09192c" />
+      <path d={paths.hall} fill="#607f99" />
+      <path d={paths.door} fill="#69d6cc" />
+      {rooms.map((name, i) => {
+        const h = i >= 3 && i < 6 ? 288 : 256;
+        return (
+          <g
+            key={name}
+            transform={
+              "translate(" +
+              (64 + 640 * (i % 3)) +
+              " " +
+              (64 + [0, 352, 736][Math.floor(i / 3)]) +
+              ")"
+            }
+          >
+            <rect x="32" y="32" width="448" height={h - 64} fill={tones[i]} />
+            <rect
+              x="42"
+              y="42"
+              width="428"
+              height={h - 84}
+              fill="none"
+              stroke="#ffe8aa"
+              strokeWidth="2"
+              opacity=".54"
+              rx="19"
+            />
+            {[0, 1, 2].map((n) => (
+              <ellipse
+                key={n}
+                cx="256"
+                cy={h / 2}
+                rx={56 + n * 18}
+                ry={35 + n * 12}
+                fill="none"
+                stroke="#dbfaff"
+                strokeWidth="2"
+                opacity=".46"
+                strokeDasharray={n === 1 ? "6 8" : "none"}
+              />
+            ))}
+            <path
+              d="M71 32H89L238 232H95ZM423 32H441L415 232H274Z"
+              fill="url(#beam)"
+            />
+            <Interior i={i} />
+            {i === 4 ? (
+              <>
+                <Plant x={160} y={65} />
+                <Plant x={410} y={224} />
+                {["#ffe889", "#c288ff", "#ff697c", "#54f6b6"].map((c, k) => (
+                  <path
+                    key={c}
+                    d={"M" + (180 + k * 40) + " 32h24v30l-12 -6 -12 6Z"}
+                    fill={c}
+                  />
+                ))}
+              </>
+            ) : (
+              <>
+                <Plant x={60} y={h - 56} />
+                <Plant x={452} y={h - 56} />
+                <Device
+                  x={380}
+                  y={86}
+                  title={
+                    [
+                      "LIVE",
+                      "A01",
+                      "INFO",
+                      "B",
+                      "P01",
+                      "HUB",
+                      "MW",
+                      "CAM",
+                      "R01",
+                    ][i]
+                  }
+                />
+              </>
+            )}
+          </g>
+        );
+      })}
+      <rect x="64" y="64" width="1792" height="992" fill="url(#marble)" />
+      <path d={paths.void} fill="#09192c" />
+      <path
+        d={paths.wall}
+        fill="url(#glass)"
+        stroke="#0a213c"
+        strokeWidth="2"
+      />
+      <path d={paths.locked} fill="#612c49" stroke="#ff9a88" strokeWidth="4" />
+      {rooms.map((name, i) => (
+        <g
+          key={i}
+          transform={
+            "translate(" +
+            (320 + 640 * (i % 3)) +
+            " " +
+            [80, 464, 896][Math.floor(i / 3)] +
+            ")"
+          }
+        >
+          <rect
+            x="-115"
+            y="-14"
+            width="230"
+            height="28"
+            rx="7"
+            fill="#0c2036"
+            stroke="#8ad9f0"
+          />
+          <text y="6" fill="#efffff" fontSize="17" letterSpacing="2">
+            {name.toUpperCase()}
+          </text>
+        </g>
+      ))}
+      <ellipse cx="944" cy="535" rx="106" ry="59" fill="url(#halo)" />
+      <g transform="translate(944 532)">
+        <ellipse
+          rx="44"
+          ry="20"
+          stroke="#ffedb9"
+          strokeWidth="6"
+          fill="#4886ad"
+        />
+        <g className="hologram">
+          <path
+            d="M0 -63L26 -34L0 0L-26 -34Z"
+            fill="#9ffcff"
+            stroke="#efffff"
+            strokeWidth="3"
+          />
+          <path d="M0 -63V0L26 -34Z" fill="#57b9e8" />
+          <ellipse
+            cy="-24"
+            rx="39"
+            ry="11"
+            stroke="white"
+            strokeWidth="2"
+            fill="none"
+          />
+        </g>
+      </g>
+      <Device x={784} y={496} title="INFO" />
+      <Device x={784} y={624} title="SHOP" />
+      <Device x={176} y={528} title="A" />
+      <Device x={464} y={528} title="B" />
+      <Device x={816} y={240} title="RECEP" />
+      <Device x={1424} y={240} title="MAP" />
+      <g transform="translate(320 171) scale(1.7)">
+        <Avatar i={1} />
+      </g>
+      <g transform="translate(845 502) scale(1.45)">
+        <Avatar i={3} />
+      </g>
+      <text x="845" y="466" fill="#17344d" fontSize="12">
+        THE FOOL
+      </text>
+      <text x="955" y="375" fill="#dafbff" fontSize="19" letterSpacing="5">
+        HARMONY　 LIVE　 ◆　 FESTIVAL
+      </text>
+    </>
+  );
+});
+export default function FestivalMap({ s }) {
+  const [ratio, set] = useState(16 / 9);
+  useEffect(() => {
+    const update = () => set(innerWidth / innerHeight);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+  const me = s.players[s.me],
+    d = s.story.destination;
+  const h = me
+    ? Math.max(410, Math.min(840, 740 / Math.sqrt(ratio * 1.6)))
+    : Math.max(1088, 1920 / ratio);
+  const w = h * ratio;
+  return (
+    <svg
+      className="map"
+      viewBox={"0 0 " + w + " " + h}
+      aria-label="Metropolis Central Complex"
+    >
+      <g className="lens">
+        <g
+          className="follow"
+          style={{
+            transform:
+              "translate(" +
+              (w / 2 - (me?.x ?? 960)) +
+              "px," +
+              (h * 0.5 - (me?.y ?? 544)) +
+              "px)",
+          }}
+        >
+          <Scene open={s.story.scene === 5} />
+          {d && me && (
+            <polyline
+              points={route(me, d)
+                .map((v) => v.x + "," + v.y)
+                .join(" ")}
+              stroke="#ffe372"
+              strokeDasharray="6 11"
+              strokeLinecap="round"
+              fill="none"
+              strokeWidth="5"
+            />
+          )}
+          {d && (
+            <g transform={"translate(" + d.x + " " + d.y + ")"}>
+              <circle
+                r="50"
+                fill="#ffca5833"
+                stroke="#ffea82"
+                strokeWidth="4"
+                strokeDasharray="8 5"
+              />
+              <path
+                className="hologram"
+                d="M-13 -67H13L0 -47Z"
+                fill="#fff878"
+                stroke="#694421"
+                strokeWidth="2"
+              />
+            </g>
+          )}
+          {s.players.map((a, i) => (
+            <g
+              key={i}
+              className="actor"
+              style={{ transform: "translate(" + a.x + "px," + a.y + "px)" }}
+              opacity={a.online ? 1 : 0.45}
+            >
+              <ellipse
+                rx="23"
+                ry="10"
+                fill="#10183299"
+                stroke={i === s.me ? "white" : colors[i]}
+                strokeWidth="3"
+              />
+              <g transform="translate(0 -23) scale(1.55)">
+                <Avatar i={i} />
+              </g>
+              <text
+                y="-62"
+                fontSize="15"
+                stroke="#0a1526"
+                strokeWidth="5"
+                paintOrder="stroke"
+                fill={colors[i]}
+              >
+                {i === s.me ? "TY" : a.name.slice(0, 8)}
+              </text>
+            </g>
+          ))}
+        </g>
+      </g>
+    </svg>
+  );
+}

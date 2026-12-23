@@ -1,9 +1,10 @@
 import { randomBytes } from "node:crypto";
 import { room, play } from "../game.js";
 
-export function rehearsal(host) {
+export function rehearsal(host, story = false) {
   const r = room(host);
   r.rehearsal = true;
+  r.story = story;
   for (const name of ["Alex", "Nela", "Max", "Ema"]) {
     play(r, { action: "join", name, token: randomBytes(24).toString("hex") });
   }
@@ -15,8 +16,9 @@ export function preview(r, b) {
   if (b.token !== r.host) throw Error("Soukromá zkouška.");
   const actor = Number.isInteger(b.actor) ? r.players[b.actor] : null;
   for (const a of r.players) a.last = Date.now();
-  if (b.action === "restart") Object.assign(r, rehearsal(r.host));
+  if (b.action === "restart") Object.assign(r, rehearsal(r.host, r.story));
   if (
+    !r.story &&
     b.action === "warp" &&
     actor &&
     r.phase === "play" &&

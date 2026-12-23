@@ -432,3 +432,106 @@
     letter-spacing: 0.13em;
   }
 }
+.festival .storyCard,
+.festival .caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--glass);
+  box-shadow: 0 12px 55px #03102280;
+  border: 1px solid #6abfdf88;
+  border-radius: 16px;
+  padding: 18px;
+  width: min(94vw, 560px);
+}
+.festival .storyCard {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-height: 70dvh;
+  overflow: auto;
+}
+.festival .storyCard button {
+  margin: 8px;
+}
+.storyCard blockquote {
+  margin: 10px 0;
+  color: #ffdf9c;
+}
+.festival .caption {
+  bottom: var(--bottom);
+  margin: 0;
+  width: min(42vw, 450px);
+}
+.festival .scoreMusic {
+  position: absolute;
+  left: var(--edge);
+  top: calc(var(--top) + 96px);
+  color: white;
+  background: var(--glass);
+}
+.festival .introShot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(transparent, #080e21bb);
+  animation: fadeShot 4.2s forwards;
+  z-index: 3;
+  opacity: 0;
+}
+.festival .introShot .city {
+  position: absolute;
+  opacity: 0.92;
+}
+.introShot > div {
+  max-width: 90vw;
+  text-shadow: 0 4px 18px #011525;
+}
+.introShot h2 {
+  font-size: clamp(34px, 6vw, 90px);
+  margin: 8px;
+}
+.introShot p {
+  font-size: clamp(16px, 1.7vw, 24px);
+  color: white;
+}
+@keyframes fadeShot {
+  0%,
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (max-width: 850px) {
+  .festival .caption {
+    bottom: 155px;
+    width: 90vw;
+    padding: 9px;
+  }
+  .festival .scoreMusic {
+    top: calc(var(--top) + 48px);
+    left: auto;
+    right: var(--edge);
+  }
+  .festival .controls > div:last-child {
+    max-width: 48vw;
+  }
+}
+@media (max-height: 500px) {
+  .festival .caption {
+    display: none;
+  }
+  .festival .storyCard {
+    max-height: 62dvh;
+  }
+  .festival .scoreMusic {
+    top: auto;
+    bottom: 8px;
+    left: auto;
+    right: 8px;
+  }
+}

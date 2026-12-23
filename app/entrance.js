@@ -125,7 +125,7 @@ export function Feedback() {
   }, []);
   return null;
 }
-export function Entrance({ demo, send }) {
+export function Entrance({ demo, send, prologue }) {
   const [screen, show] = useState("home");
   const [code, C] = useState(""),
     [name, N] = useState("");
@@ -189,17 +189,21 @@ export function Entrance({ demo, send }) {
         </form>
       ) : demo ? (
         <div className="menu">
-          <h2>Zkouška pro jednoho</h2>
+          <h2>{prologue ? "Harmony Live · Fáze I" : "Zkouška pro jednoho"}</h2>
           <p>
-            Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy
-            doplní hra.
+            {prologue
+              ? "Vstup na festival. Každou scénu můžeš projít za jednu postavu nebo přepnout pohled na TV."
+              : "Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy doplní hra."}
           </p>
           <button onClick={() => send("demo")}>Spustit zkoušku</button>
           <a href="/">← Hlavní menu</a>
         </div>
       ) : (
         <div className="menu">
-          <button onClick={() => send("create")}>
+          <button onClick={() => send("create", { story: true })}>
+            ▷ Harmony Live <small>FÁZE I</small>
+          </button>
+          <button className="outline" onClick={() => send("create")}>
             <span>＋</span> Vytvořit hru <small>HOSTITEL</small>
           </button>
           <button className="outline" onClick={() => show("join")}>
@@ -208,7 +212,8 @@ export function Entrance({ demo, send }) {
           <button className="outline" onClick={() => show("settings")}>
             <span>⚙</span> Nastavení
           </button>
-          <a href="/zkouska">▷　Vyzkoušet hru sólo</a>
+          <a href="/pribeh">Harmony Live · Sólo →</a>
+          <a href="/zkouska">Původní zkouška →</a>
         </div>
       )}
     </section>

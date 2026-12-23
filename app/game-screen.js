@@ -3,13 +3,24 @@ import { useEffect, useRef, useState } from "react";
 import { Feedback, Entrance, Lobby, SymbolMark } from "./entrance";
 import { colors } from "./game";
 import { ViewTools, Radar, locationName } from "./hud";
+import FestivalView from "./festival-view";
 import City from "./city";
 
 import MapView from "./studio";
 import { Tasks, Final, Missing } from "./tasks";
-export default function GameScreen({ tv = false, demo = false }) {
+export default function GameScreen({
+  tv = false,
+  demo = false,
+  prologue = false,
+}) {
   const [drawer, openDrawer] = useState(false);
-  const storage = tv ? "tv" : demo ? "rehearsal" : "game";
+  const storage = prologue
+    ? "festivalDemo"
+    : tv
+      ? "tv"
+      : demo
+        ? "rehearsal"
+        : "game";
   const actor = useRef(0);
 
   const [s, set] = useState(null),
@@ -31,6 +42,7 @@ export default function GameScreen({ tv = false, demo = false }) {
         body: JSON.stringify({
           ...session.current,
           actor: actor.current,
+          story: prologue,
           action,
           x,
           y,
@@ -48,7 +60,11 @@ export default function GameScreen({ tv = false, demo = false }) {
         fail(data.error);
         return;
       }
-      session.current = { code: data.code, token: data.token };
+      session.current = {
+        code: data.code,
+        token: data.token,
+        scene: data.story?.scene,
+      };
       sessionStorage.setItem(storage, JSON.stringify(session.current));
       set(data);
       fail("");
@@ -73,6 +89,8 @@ export default function GameScreen({ tv = false, demo = false }) {
     }
     const keys = new Set();
     function key(e) {
+      if (e.type === "keydown" && e.code === "KeyE" && !e.repeat)
+        document.querySelector(".interact")?.click();
       if (e.type === "keydown") keys.add(e.code);
       else keys.delete(e.code);
       const has = (a, b) => Number(keys.has(a) || keys.has(b));
@@ -149,8 +167,17 @@ export default function GameScreen({ tv = false, demo = false }) {
         tv ? (
           <p>TV · Připojování…</p>
         ) : (
-          <Entrance demo={demo} send={send} />
+          <Entrance prologue={prologue} demo={demo} send={send} />
         )
+      ) : s.story ? (
+        <FestivalView
+          s={s}
+          send={send}
+          demo={demo}
+          stick={stick}
+          dir={dir}
+          actor={actor}
+        />
       ) : (
         <section
           className={
