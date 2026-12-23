@@ -126,6 +126,16 @@ export function Campaign({ s, send, restart }) {
         {n < 15 ? "THE GREAT COLLAPSE" : "THE TRUTH BEYOND"}　 /　 S{n}
       </small>
       <h2>{title}</h2>
+      {f.previousSuccess != null && (
+        <p
+          role="status"
+          className={f.previousSuccess ? "outcome" : "outcome failed"}
+        >
+          {f.previousSuccess
+            ? "Terminál přijal tvé řešení."
+            : "Kontrola neprošla. Ostatní stanice pokračují."}
+        </p>
+      )}
       {f.goal && (
         <blockquote>
           {f.role} · {f.goal}

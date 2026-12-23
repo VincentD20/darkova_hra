@@ -1,3 +1,4 @@
+import Sequence from "./sequence";
 import { Campaign } from "./campaign-view";
 import { jobs } from "./campaign";
 import { inReach } from "./plan";
@@ -116,14 +117,23 @@ export default function FestivalView({
     String(f.remaining % 60).padStart(2, "0");
   return (
     <section className="panel festival">
-      <FestivalMap
-        s={s}
-        onTarget={
-          d && me && !s.paused && !f.quiz
-            ? () => (near ? send("interact") : !following && navigate())
-            : undefined
-        }
-      />
+      {[10, 15, 18].includes(n) ? (
+        <Sequence
+          key={n}
+          scene={n}
+          count={s.players.length}
+          publish={f.publish}
+        />
+      ) : (
+        <FestivalMap
+          s={s}
+          onTarget={
+            d && me && !s.paused && !f.quiz
+              ? () => (near ? send("interact") : !following && navigate())
+              : undefined
+          }
+        />
+      )}
       <ViewTools s={s} />
       <small className="identity">
         S{String(n).padStart(2, "0")} ·{" "}

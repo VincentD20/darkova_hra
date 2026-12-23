@@ -54,11 +54,21 @@ try {
   await tap("Pokračovat");
   await tap("Zkouška +");
   await tap("Scéna 15");
+  await p.locator(".sequence").waitFor();
+  if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/seq.png" });
   await tap("Přijmout původ");
   await tap("Přejít k modulům");
   await tap("K cíli");
   await tap("Prověřit · E");
-  await tap("Centrální donucení");
+  if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/modules.png" });
+  for (const name of [
+    "Čerpadla · Zachovat",
+    "Rozvod tepla · Zachovat",
+    "Nemocnice · Zachovat",
+    "Centrální donucení · Izolovat",
+    "Potvrdit zapojení",
+  ])
+    await tap(name);
   await tap("Kontinuita");
   await p.getByText("Dárek získává Alex").waitFor();
   console.log("PASS touch, stop, navigation and quiz after one-hour absence");

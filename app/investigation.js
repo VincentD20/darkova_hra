@@ -1,3 +1,4 @@
+import { consoleSpec, displayConsole, evaluateConsole } from "./consoles.js";
 import { challenges } from "./campaign.js";
 import { point } from "./plan.js";
 
@@ -94,29 +95,37 @@ export function investigate(p, i, scene, b, time, near) {
     return;
   }
   if (!near) return;
+  if (b.action !== "interact" && b.action !== "submit") return;
+  const spec = consoleSpec(scene, p.jobs?.[scene], i);
   const [, answers, ordered] = puzzle(scene, i, p);
   if (b.action === "interact" && !p.task) {
-    const order = answers.map((_, j) => j);
+    const order = (spec?.labels ?? answers).map((_, j) => j);
     for (let j = order.length - 1; j > 0; j--) {
       const k = Math.floor(Math.random() * (j + 1));
       [order[j], order[k]] = [order[k], order[j]];
     }
-    p.task = { start: time, order };
+    p.task = { start: time, order, panel: !!spec };
   }
-  if (
-    b.action !== "submit" ||
-    !p.task ||
-    !Array.isArray(b.picks) ||
-    b.picks.length !== (ordered ? answers.length : 1) ||
-    !b.picks.every(
-      (j) => Number.isInteger(j) && j >= 0 && j < answers.length,
-    ) ||
-    new Set(b.picks).size !== b.picks.length
-  )
-    return;
+  if (b.action !== "submit" || !p.task) return;
+  let success;
+  if (p.task.panel) {
+    success = evaluateConsole(spec, p.task.order, b.settings);
+    if (success === null) return;
+  } else {
+    if (
+      !Array.isArray(b.picks) ||
+      b.picks.length !== (ordered ? answers.length : 1) ||
+      !b.picks.every(
+        (j) => Number.isInteger(j) && j >= 0 && j < answers.length,
+      ) ||
+      new Set(b.picks).size !== b.picks.length
+    )
+      return;
+    success = b.picks.every((j, k) => p.task.order[j] === k);
+  }
   p.complete = true;
   p.investigations ??= {};
-  p.investigations[scene] = b.picks.every((j, k) => p.task.order[j] === k);
+  p.investigations[scene] = success;
   if (i === 1 && !p.used && scene !== 17 && !p.investigations[scene]) {
     p.used = true;
     p.complete = false;
@@ -131,9 +140,13 @@ export function taskView(p, i, scene, time) {
     hint: p.task.hint,
     relay: p.task.relay,
     retry: p.task.retry,
-    prompt,
-    ordered: !!ordered,
-    options: p.task.order.map((j) => answers[j]),
+    ...(p.task.panel
+      ? displayConsole(consoleSpec(scene, p.jobs[scene], i), p.task.order)
+      : {
+          prompt,
+          ordered: !!ordered,
+          options: p.task.order.map((j) => answers[j]),
+        }),
     seconds: Math.ceil((scene >= 11 ? 60 : 45) - (time - p.task.start) / 1000),
   };
 }

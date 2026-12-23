@@ -68,10 +68,18 @@ try {
   const choose = async (...labels) => {
     for (const text of labels) await button(text).click();
   };
+  if (process.env.SHOTS) await p.screenshot({ path: "/tmp/sky.png" });
   await choose("Vyrazit na pomoc", "Ochrana služeb");
   await station();
+  if (process.env.SHOTS) await p.screenshot({ path: "/tmp/grid.png" });
   await choose(
-    "3 / 2 / 1",
+    "Přidat · Nemocnice",
+    "Přidat · Nemocnice",
+    "Přidat · Nemocnice",
+    "Přidat · Spojení",
+    "Přidat · Spojení",
+    "Přidat · Rezerva",
+    "Zapojit okruhy",
     "Anonymně potvrdit svědectví",
     "Nabídnout podporu",
     "Přenos",
@@ -84,7 +92,14 @@ try {
     "Přejít k modulům",
   );
   await station();
-  await choose("Centrální donucení", "Nová dohoda");
+  await choose(
+    "Čerpadla · Zachovat",
+    "Rozvod tepla · Zachovat",
+    "Nemocnice · Zachovat",
+    "Centrální donucení · Izolovat",
+    "Potvrdit zapojení",
+    "Nová dohoda",
+  );
   await p.getByText("Dárek získává Alex").waitFor();
   await p.reload();
   await p.getByText("Dárek získává Alex").waitFor();

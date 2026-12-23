@@ -11,6 +11,14 @@ const memories = [
   "Podržte mi obrazovku. Vidíte ten záložní snímek? Když přepnu zpátky, už tam není.",
   "Papírový pták pro štěstí. Kdyby se něco ztratilo ze záznamu, aspoň něco zůstane.",
 ];
+const goalScenes = [
+  [5, 12],
+  [11, 12],
+  [6, 13],
+  [6, 12],
+  [7, 13],
+  [8, 13],
+];
 const goals = [
   ["Ověř důkaz o Miře.", "Potvrď anonymní svědectví."],
   ["Ochraň základní služby.", "Nabídni Miře podporu."],
@@ -195,8 +203,8 @@ export function festival(r, b, p, admin, now) {
         inReach(p, feed, current),
       role: p ? roles[i] : null,
       goal:
-        p && current >= 5 && current <= 13
-          ? goals[i][current >= [12, 12, 13, 12, 13, 13][i] ? 1 : 0]
+        p && !p.complete && goalScenes[i].includes(current)
+          ? goals[i][goalScenes[i].indexOf(current)]
           : null,
       memory:
         p && (current >= 4 || (current === 3 && p.complete))
@@ -214,6 +222,9 @@ export function festival(r, b, p, admin, now) {
         !quiz,
       task: taskView(p, i, current, time),
       success: p?.investigations?.[current],
+      previousSuccess: [12, 14, 18].includes(current)
+        ? p?.investigations?.[current - 1]
+        : undefined,
       faction: p?.factionChoice,
       verified: f.verified,
       fool: f.fool,

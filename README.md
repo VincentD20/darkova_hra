@@ -60,3 +60,9 @@ Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hos
 Nové sólové relace /pribeh a /zkouska běží po načtení přímo v prohlížeči a ukládají se v aktuální kartě. Dříve vytvořená síťová zkouška zůstane dostupná do restartu. Pro přechod na místní simulaci použij **Od začátku**. V Harmony Live tlačítko **Jít k cíli** vede po žluté trase, ruční pohyb automatickou chůzi zruší. E potvrdí dostupnou interakci. V sólu lze také přeskočit přesun pomocí **K cíli**.
 
 Multiplayer zobrazuje pohyb ihned a posílá časované vstupy po dávkách. Server kontroluje rychlost i zdi a vrací potvrzenou polohu. Při dlouhém výpadku se pohyb může zastavit nebo opravit podle serveru. Test `node scripts/responsiveness.mjs` ověřuje sólovou navigaci bez herního API, `npm run smoke` zahrnuje zadrženou síťovou odpověď. Oba potřebují spuštěný server na portu 3000 nebo PORT.
+
+### Herní terminály a přechody
+
+V S11 přiděluješ energii pomocí tlačítek + a −. V S13 a S17 nastavuješ každý okruh zvlášť. Změny zůstávají na zařízení do potvrzení, kdy server ověří celé zapojení. Obnovení stránky před potvrzením vrátí ovladače do výchozí polohy. Už otevřené úkoly z předchozí verze lze dokončit původní volbou.
+
+Animované záběry S10, S15 a S18 používají SVG a respektují omezení pohybu. Ovládání je dostupné i během záběru. Pro kontrolu mobilních obrazovek lze spustit `SHOTS=1 node scripts/festival.mjs` a `CAPTURE=1 node scripts/touch.mjs` proti lokálnímu serveru.

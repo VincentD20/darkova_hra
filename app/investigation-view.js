@@ -1,3 +1,4 @@
+import Switchboard from "./switchboard";
 import { useState } from "react";
 import { offers } from "./investigation";
 
@@ -46,7 +47,8 @@ export function Terminal({ task, send, s }) {
             "Vyber karty ve správném pořadí."}
         </blockquote>
       )}
-      {task.options.map((label, i) => (
+      {task.kind && <Switchboard task={task} send={send} />}
+      {task.options?.map((label, i) => (
         <button
           key={i}
           disabled={picks.includes(i)}

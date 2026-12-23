@@ -223,11 +223,30 @@ for (const count of [4, 5, 6])
           assert.ok(route(p, d, access(n)).length);
           Object.assign(p, d);
           const task = act(i + 1, "interact", {}, time).story.task;
+          const expected = {
+            "Přepis paměti": "Izolovat",
+            Nemocnice: "Zachovat",
+            "Veřejné informace": "Auditovat",
+            Čerpadla: "Zachovat",
+            "Rozvod tepla": "Zachovat",
+            "Centrální donucení": "Izolovat",
+            "Dobrovolný přístup": "Zachovat",
+            "Nucený přepis": "Izolovat",
+            "Veřejný audit": "Zachovat",
+          };
           const picks = p.task.order.map((_, k) => p.task.order.indexOf(k));
           act(
             i + 1,
             "submit",
-            { picks: task.ordered ? picks : picks.slice(0, 1) },
+            task.kind
+              ? {
+                  settings:
+                    task.needs ??
+                    task.labels.map((label) =>
+                      task.modes.indexOf(expected[label]),
+                    ),
+                }
+              : { picks: task.ordered ? picks : picks.slice(0, 1) },
             time,
           );
           assert.ok(p.investigations[n]);
@@ -280,4 +299,43 @@ test("Výpadek vysílání neblokuje úkol ani druhého hráče", () => {
   act(2, "blackout", {}, 10101);
   assert.equal(r.festival.autonomy, 2);
   assert.ok(act(2, "sync", {}, 10102).story.destination);
+});
+test("Rozvodna odmítá staré volby, záporné hodnoty i výrobu energie navíc", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n < 11; n++) act(0, "advance");
+  act(1, "job", { choice: 0 });
+  Object.assign(r.players[0], target(11, 0));
+  const task = act(1, "interact").story.task;
+  assert.equal(task.kind, "power");
+  for (const payload of [
+    { picks: [0] },
+    { settings: [-1, 4, 3] },
+    { settings: [3, 3, 3] },
+    { settings: [1.5, 2.5, 2] },
+    { settings: [6] },
+  ])
+    assert.equal(act(1, "submit", payload).story.complete, false);
+  assert.equal(act(1, "submit", { settings: [2, 2, 2] }).story.success, false);
+  assert.equal(act(1, "submit", { settings: task.needs }).story.success, false);
+});
+test("Moduly nelze přepnout mimo stanici a Ochránce může jednou opravit zapojení", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n < 13; n++) act(0, "advance");
+  act(2, "job", { choice: 2 });
+  assert.equal(act(2, "interact").story.task, null);
+  Object.assign(r.players[1], target(13, 2));
+  const task = act(2, "interact").story.task;
+  assert.equal(task.kind, "routing");
+  assert.equal(
+    act(2, "submit", { settings: [0, 1, 7] }).story.task.retry,
+    undefined,
+  );
+  assert.equal(
+    act(2, "submit", { settings: [0, 0, 0] }).story.task.retry,
+    true,
+  );
+  const settings = task.labels.map((label) =>
+    ["Přepis paměti", "Nemocnice", "Veřejné informace"].indexOf(label),
+  );
+  assert.equal(act(2, "submit", { settings }).story.success, true);
 });
