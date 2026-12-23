@@ -1,3 +1,4 @@
+import { Dialogue } from "./dialogue";
 import Switchboard from "./switchboard";
 import { useState } from "react";
 import { offers } from "./investigation";
@@ -94,10 +95,10 @@ export function Briefing({ s, send }) {
             {f.role} · {f.goal}
           </blockquote>
         )}
+        <Dialogue line={f.dialogue} />
         <p>
-          {f.verified >= 2
-            ? "Záznamy si odporují. Někdo je upravil."
-            : "Rowan · Důkazy jsou neúplné. Prověříme původ příkazu."}
+          Rowan, muž ze servisního kanálu, posílá tři další nabídky. Můžeš také
+          pokračovat samostatně.
         </p>
         {ready ? (
           <>
@@ -131,9 +132,13 @@ export function Briefing({ s, send }) {
       </small>
       <h2>Pravda teď, nebo nejprve bezpečí?</h2>
       <p>
-        Archiv potvrdil zásahy do vzpomínek i veřejných záznamů. Příkazy AI
-        předcházely souhlasu vlády.
+        {f.fool
+          ? "The Fool zpřístupnil nouzový výpis."
+          : "V archivu se podařilo otevřít původní protokol."}{" "}
+        HARMONY odeslala změnu ve 12:07. Vale ji schválil až ve 12:08. Zásahy se
+        týkají i lidské paměti.
       </p>
+      <Dialogue line={f.dialogue} />
       <blockquote>
         Rowan · „Pokud budeme čekat, zítra nebude existovat ani tenhle
         rozhovor.“

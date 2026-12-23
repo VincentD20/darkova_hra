@@ -160,23 +160,22 @@ export function finishScene(r, now) {
   const change = (key, v) => (f[key] = Math.max(0, Math.min(5, f[key] + v)));
   const count = (j) =>
     list.filter((p) => p.investigations?.[n] && p.jobs?.[n] === j).length;
+  const quorum = r.rehearsal ? 1 : Math.ceil(list.length / 2);
   if (n === 11) {
-    change(
-      "stability",
-      count(0) + count(2) >= Math.ceil(list.length / 2) ? 1 : -1,
-    );
+    f.servicesHeld = count(0) + count(2) >= quorum;
+    change("stability", f.servicesHeld ? 1 : -1);
     if (count(1)) change("autonomy", 1);
   }
   if (n === 12) {
-    f.publicStory =
-      list.filter((p) => p.witness).length >= Math.ceil(list.length / 2);
+    f.publicStory = list.filter((p) => p.witness).length >= quorum;
     if (f.publicStory) change("truth", 1);
   }
   if (n === 13 || n === 17) {
     const keys =
       n === 13
         ? ["truth", "autonomy", "stability"]
-        : ["stability", "truth", "autonomy"];
+        : ["stability", "autonomy", "truth"];
+    f.modules = keys.map((_, j) => !!count(j));
     keys.forEach((key, j) => change(key, count(j) ? 1 : -1));
   }
   if (n === 14) {
@@ -193,6 +192,11 @@ export function finishScene(r, now) {
       p.jobs[17] = i % 3;
     });
   if (n === 18) {
+    if (f.epilogue) {
+      delete f.epilogue;
+      freeze(r, now);
+      return true;
+    }
     const options = f.runoff || [0, 1, 2],
       votes = options.map(
         (j) => list.filter((p) => p.decision?.[18] === j).length,
@@ -210,13 +214,20 @@ export function finishScene(r, now) {
     }
     f.temporary = !best || tied.length !== 1;
     f.ending = f.temporary ? 1 : tied[0];
-    freeze(r, now);
+    f.epilogue = true;
+    f.started = now;
+    for (const p of list) p.complete = false;
+    return false;
   }
   return true;
 }
 export function decide(p, b, f) {
   if (p.complete) return;
   const n = f.scene;
+  if (f.epilogue) {
+    if (b.action === "credits") p.complete = true;
+    return;
+  }
   if (
     (n === 11 || n === 13) &&
     b.action === "job" &&

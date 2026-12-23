@@ -632,3 +632,44 @@
 @keyframes courierPass {from{transform:translateX(100px)}to{transform:translateX(1790px)}}
 .performer[data-ready]:not(.walking) .swing:not(.opposite){animation:signalReady .55s ease-out both}
 @keyframes signalReady{0%{transform:rotate(0)}50%{transform:rotate(-102deg)}100%{transform:rotate(-50deg)}}
+
+.festival .transmission {
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  margin:12px 0;
+  padding:12px;
+  text-align:left;
+  border-left:3px solid var(--accent);
+  background:#040d1d99;
+  font-size:clamp(14px,1.3vw,17px);
+  color:#f5f8ff;
+  line-height:1.45;
+}
+.transmission svg {width:clamp(44px,12vw,68px);flex:none;border-radius:12px}
+.festival .transmission strong {display:block;color:var(--accent);font-size:13px;letter-spacing:.06em;margin-bottom:3px}
+.moduleReport {display:flex;flex-wrap:wrap;gap:6px;margin-block:12px}
+.moduleReport span {background:#0b1528;color:#ffc989;border-bottom:2px solid currentColor;font-size:12px;padding:6px}
+.moduleReport [data-online=true]{color:#87efdc}
+.warningLight {animation:emergency 2.8s ease-in-out infinite alternate}
+@keyframes emergency{to{opacity:.52}}
+.festival .sequence~.storyCard.aftermath {max-height:68dvh;bottom:9dvh}
+.festival .storyCard.terminal h2{font-size:clamp(22px,3vw,32px);line-height:1.15;margin:10px 0}
+@media(max-height:500px){
+.festival .sequence~.storyCard.aftermath {max-height:60dvh;bottom:14dvh}
+}
+.festival .footage {width:min(100%,400px);display:block;margin:auto;border-radius:10px}
+.footage .erased,.footage .frameOne {opacity:0;animation:recordCut 2s both}
+.footage .frameTwo {animation:recordLabel 2s both}
+.footage .fallenBird {transform:translateY(25px);animation:paperFall 2s both}
+@keyframes recordCut{0%,52%{opacity:1}56%,100%{opacity:0}}
+@keyframes recordLabel{0%,55%{opacity:0}56%,100%{opacity:1}}
+@keyframes paperFall{0%,54%{opacity:0;transform:translateY(0)}55%{opacity:1;transform:translateY(0)}84%{transform:translate(-3px,25px)}100%{transform:translateY(25px)}}
+.festival .storyCard.broadcastCut {text-align:left}
+.festival .broadcastCut p {text-align:left;margin:6px 0}
+.festival .broadcastCut h2{margin:6px 0;font-size:23px}
+.festival .broadcastCut blockquote{margin:5px 0}
+.festival .broadcastCut .transmission{margin:6px 0;padding:8px}
+.footage .erased text{display:none}
+.festival .storyCard .transmission strong {font-weight:700}
+.festival .broadcastCut .footage {max-height:17dvh}

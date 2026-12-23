@@ -70,6 +70,8 @@ try {
   ])
     await tap(name);
   await tap("Kontinuita");
+  await p.getByText(/Kamera zůstala vypnutá/).waitFor();
+  await tap("Přejít k výsledkům");
   await p.getByText("Dárek získává Alex").waitFor();
   console.log("PASS touch, stop, navigation and quiz after one-hour absence");
 } finally {

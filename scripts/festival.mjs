@@ -34,8 +34,9 @@ try {
   }
   await p.getByText(/modrý odznak/).waitFor();
   await p.reload();
+  if (process.env.SHOTS) await p.screenshot({ path: "/tmp/footage.png" });
   await button("Pátrat samostatně").click();
-  await p.getByText(/Cizinec otevřel/).waitFor();
+  await p.getByText(/Rowan posílá souřadnice/).waitFor();
   assert.equal(await p.locator("table").count(), 0);
   const station = async () => {
     await button("Jít k cíli").click();
@@ -69,7 +70,9 @@ try {
     for (const text of labels) await button(text).click();
   };
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/sky.png" });
-  await choose("Vyrazit na pomoc", "Ochrana služeb");
+  await choose("Vyrazit na pomoc");
+  await p.getByText(/Slíbili jsme vám vlastní kanál/).waitFor();
+  await choose("Ochrana služeb");
   await station();
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/grid.png" });
   await choose(
@@ -80,10 +83,11 @@ try {
     "Přidat · Spojení",
     "Přidat · Rezerva",
     "Zapojit okruhy",
-    "Anonymně potvrdit svědectví",
-    "Nabídnout podporu",
-    "Přenos",
   );
+  if (process.env.SHOTS) await p.screenshot({ path: "/tmp/lina.png" });
+  await choose("Anonymně potvrdit svědectví", "Nabídnout podporu");
+  await p.getByText(/Díky za nabídku/).waitFor();
+  await choose("Přenos");
   await station();
   await choose(
     "Záznam kamery i analogového čidla",
@@ -100,6 +104,11 @@ try {
     "Potvrdit zapojení",
     "Nová dohoda",
   );
+  await p.getByText(/Kameru jsem zapnula sama/).waitFor();
+  if (process.env.SHOTS) await p.screenshot({ path: "/tmp/epilog.png" });
+  assert.equal(await p.locator(".ranking").count(), 0);
+  await p.reload();
+  await button("Přejít k výsledkům").click();
   await p.getByText("Dárek získává Alex").waitFor();
   await p.reload();
   await p.getByText("Dárek získává Alex").waitFor();

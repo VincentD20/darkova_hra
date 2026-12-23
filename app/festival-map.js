@@ -174,7 +174,7 @@ function Interior({ i }) {
     </g>
   );
 }
-const Scene = memo(function Scene({ open, encounter }) {
+const Scene = memo(function Scene({ open, encounter, crisis, power, publish }) {
   const paths = maps[open === "service" ? 2 : +open];
   return (
     <>
@@ -205,7 +205,7 @@ const Scene = memo(function Scene({ open, encounter }) {
         </linearGradient>
       </defs>
       <rect x="-2200" y="-2500" width="6500" height="6400" fill="#09192c" />
-      <path d={paths.hall} fill="#607f99" />
+      <path d={paths.hall} fill={crisis ? "#333748" : "#607f99"} />
       <path d={paths.door} fill="#69d6cc" />
       {rooms.map((name, i) => {
         const h = i >= 3 && i < 6 ? 288 : 256;
@@ -220,7 +220,34 @@ const Scene = memo(function Scene({ open, encounter }) {
               ")"
             }
           >
-            <rect x="32" y="32" width="448" height={h - 64} fill={tones[i]} />
+            <rect
+              x="32"
+              y="32"
+              width="448"
+              height={h - 64}
+              fill={crisis ? "#343455" : tones[i]}
+            />
+            {crisis && (
+              <g>
+                <path
+                  d={`M42 52H470M42 ${h - 52}H470`}
+                  stroke={power ? "#6ae7ce" : "#ff935a"}
+                  strokeWidth="5"
+                  strokeDasharray="22 9"
+                />
+                {[60, 452].map((x) => (
+                  <g key={x} transform={"translate(" + x + " 47)"}>
+                    <circle
+                      r="26"
+                      fill={power ? "#1aeab9" : "#ff622a"}
+                      opacity=".22"
+                      className="warningLight"
+                    />
+                    <circle r="7" fill={power ? "#afffee" : "#ffe6ad"} />
+                  </g>
+                ))}
+              </g>
+            )}
             <rect
               x="42"
               y="42"
@@ -360,7 +387,15 @@ const Scene = memo(function Scene({ open, encounter }) {
         <Avatar i={1} />
       </g>
       <text x="955" y="375" fill="#dafbff" fontSize="19" letterSpacing="5">
-        HARMONY　 LIVE　 ◆　 FESTIVAL
+        {crisis
+          ? power
+            ? "SLUŽBY　 ◆　 OBNOVENY"
+            : publish
+              ? "NOUZOVÝ STAV　 ◆　 VÝPADEK"
+              : "NOUZOVÝ STAV　 ◆　 ZÁLOHA"
+          : open
+            ? "SERVIS　 ◆　 PROBÍHÁ AUDIT"
+            : "HARMONY　 LIVE　 ◆　 FESTIVAL"}
       </text>
     </>
   );
@@ -425,7 +460,13 @@ export default function FestivalMap({ s, onTarget, near }) {
           ) : archive ? (
             <Archive />
           ) : (
-            <Scene open={zone} encounter={s.story.scene === 3} />
+            <Scene
+              open={zone}
+              encounter={s.story.scene === 3}
+              crisis={s.story.scene >= 10}
+              power={s.story.servicesHeld}
+              publish={s.story.publish}
+            />
           )}
           {s.story.scene === 11 && (
             <g transform="translate(432 112)">

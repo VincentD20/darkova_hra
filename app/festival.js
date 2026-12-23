@@ -1,3 +1,4 @@
+import { dialogue, epilogue } from "./story.js";
 import { special, abilityView, alternate, feed } from "./abilities.js";
 import { finishScene, decide, duel, jobs, questions } from "./campaign.js";
 import { consume } from "./motion.js";
@@ -40,6 +41,7 @@ const durations = [
   180, 240, 55,
 ];
 function limit(f) {
+  if (f.epilogue) return 35;
   return f.scene === 18 && f.runoff ? 20 : durations[f.scene];
 }
 function next(r, now) {
@@ -85,7 +87,10 @@ export function festival(r, b, p, admin, now) {
     next(r, f.started + limit(f) * 1000);
   const scene = f.scene;
   const discussion =
-    [9, 14, 18].includes(scene) && !(scene === 18 && f.runoff) && !r.rehearsal
+    [9, 14, 18].includes(scene) &&
+    !f.epilogue &&
+    !(scene === 18 && f.runoff) &&
+    !r.rehearsal
       ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))
       : 0;
   for (const a of list)
@@ -126,7 +131,10 @@ export function festival(r, b, p, admin, now) {
         else if (near()) {
           if (b.action === "interact") {
             if (scene === 2) p.quizStart ??= time;
-            else p.complete = true;
+            else {
+              p.complete = true;
+              if (scene === 3) p.metMira = true;
+            }
           }
           if (
             scene === 2 &&
@@ -206,6 +214,11 @@ export function festival(r, b, p, admin, now) {
         p && !p.complete && goalScenes[i].includes(current)
           ? goals[i][goalScenes[i].indexOf(current)]
           : null,
+      dialogue: f.epilogue ? null : dialogue(f, p),
+      recording: current === 4 && !!p && !p.metMira,
+      epilogue: f.epilogue ? epilogue(f) : null,
+      servicesHeld: current >= 12 ? f.servicesHeld : undefined,
+      modules: [14, 18].includes(current) ? f.modules : undefined,
       memory:
         p && (current >= 4 || (current === 3 && p.complete))
           ? memories[i]
@@ -232,6 +245,7 @@ export function festival(r, b, p, admin, now) {
       reason: f.reason,
       discussion:
         [9, 14, 18].includes(current) &&
+        !f.epilogue &&
         !(current === 18 && f.runoff) &&
         !r.rehearsal
           ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))

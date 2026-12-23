@@ -1,3 +1,4 @@
+import { Dialogue } from "./dialogue";
 import Sequence from "./sequence";
 import { Campaign } from "./campaign-view";
 import { jobs } from "./campaign";
@@ -5,7 +6,7 @@ import { inReach } from "./plan";
 import { useEffect, useRef, useState } from "react";
 import FestivalMap from "./festival-map";
 import { ViewTools } from "./hud";
-import { Missing } from "./tasks";
+import Footage from "./footage";
 import { Terminal, Briefing } from "./investigation-view";
 import { offers } from "./investigation";
 import City from "./city";
@@ -111,15 +112,21 @@ export default function FestivalView({
   const line =
     n === 5
       ? f.independent
-        ? "Cizinec otevřel utajenou trasu."
-        : "Companion povolil servisní kontrolu."
+        ? "Rowan posílá souřadnice servisního vchodu."
+        : "HARMONY přijala hlášení a povolila servisní kontrolu."
       : n === 7
-        ? "HARMONY odeslala změnu před schválením vlády."
+        ? "Kdo stiskl první tlačítko? Seřaď podpisy podle času."
         : n === 8
           ? f.fool
             ? "The Fool · Moje vstupenka otevřela archiv!"
             : "Přístup ověřen. Archiv je otevřený."
-          : quotes[n];
+          : n === 17
+            ? "HARMONY · Oddělte paměť, síť a životní služby. Kde se to nepodaří, nastoupí ruční řízení."
+            : n === 11
+              ? "Vale · Kdo ještě slyší vysílání, ozvěte se rozvodně."
+              : n === 13
+                ? "Rowan · Vysílač ještě běží. Držte ho, dokud nepřijde potvrzení."
+                : quotes[n];
   const near = d && inReach(me, d, n);
   const clock =
     Math.floor(f.remaining / 60) +
@@ -225,15 +232,21 @@ export default function FestivalView({
         </>
       )}
       {n === 4 && (
-        <div className="storyCard">
-          <Missing />
+        <div className="storyCard broadcastCut">
+          <Footage />
           <small>ERROR　 /　 MIRA 417</small>
           <h2>Záznam neexistuje</h2>
-          <p>Companion · „Možná jste si ji s někým spletli.“</p>
-          {f.memory && <blockquote>Mira · „{f.memory}“</blockquote>}
-          {me && (
-            <p>Cizinec · Porovnejte vzpomínky. Sejdeme se v servisní chodbě.</p>
+          <p>
+            Na obrazovce zůstane po Miře jen papírový pták. HARMONY · „Možná
+            jste si ji s někým spletli.“
+          </p>
+          {f.memory && (
+            <blockquote>
+              {f.recording ? "Záložní zvuková stopa" : "Vzpomínka na Miru"} · „
+              {f.memory}“
+            </blockquote>
           )}
+          <Dialogue line={f.dialogue} />
           <p>
             Hlasovalo {f.count} / {s.players.length}
           </p>
@@ -262,7 +275,7 @@ export default function FestivalView({
       )}
       {n >= 10 && !roaming && !s.paused && (
         <Campaign
-          key={n + "-" + s.me}
+          key={n + "-" + s.me + "-" + !!f.epilogue + "-" + !!f.runoff}
           s={s}
           send={send}
           restart={
@@ -357,10 +370,30 @@ export default function FestivalView({
                 : "Companion · Klepni na mapu, nebo použij joystick či WASD."}
             </p>
           )}
+          {!f.complete && !f.quiz && [2, 5, 7, 8].includes(n) && (
+            <p className="caption">
+              {
+                {
+                  2: "Vale · „Moji rodiče stáli ve frontě na vodu. Vy dnes stojíte ve frontě na hru. To je pro mě pokrok.“",
+                  5: f.independent
+                    ? "Rowan · „Dveře se otevřely dřív, než jsem zadal kód. Někdo nás čekal.“"
+                    : "HARMONY · „Hlášení 417 přijato. Servisní vstup povolen.“",
+                  7: "Vale · „Bez mého podpisu nemůže odejít jediný rozkaz.“",
+                  8: "Archiv · „Začali jsme opravou chybných údajů. Pak někdo za chybu označil vzpomínku.“",
+                }[n]
+              }
+            </p>
+          )}
           {n === 2 && f.complete && (
             <p className="caption">
               {f.testPassed ? "Správně!" : "Test uzavřen."} Zatím můžeš
               prozkoumat festival.
+            </p>
+          )}
+          {n === 3 && near && !f.complete && (
+            <p className="caption">
+              Mira · „Můžete mi na chvilku pomoct? Jen než se znovu rozsvítí
+              červené světlo.“
             </p>
           )}
           {n === 3 && f.memory && (
@@ -402,9 +435,11 @@ export default function FestivalView({
                 {s.paused ? "Pokračovat" : "Pauza"}
               </button>
               <button disabled={s.paused} onClick={() => send("advance")}>
-                {[4, 9, 14, 18].includes(n)
-                  ? "Uzavřít hlasování"
-                  : "Další scéna"}
+                {f.epilogue
+                  ? "Zobrazit výsledky"
+                  : [4, 9, 14, 18].includes(n)
+                    ? "Uzavřít hlasování"
+                    : "Další scéna"}
               </button>
             </>
           )}

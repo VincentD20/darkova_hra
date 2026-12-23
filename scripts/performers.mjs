@@ -61,7 +61,8 @@ try {
     return window.tones;
   });
   await click("Oslovit Miru · E");
-  await p.locator(".paperBird").waitFor({ state: "detached" });
+  await p.locator(".map .paperBird").waitFor({ state: "detached" });
+  await p.locator(".footage").waitFor();
   assert.equal(await p.evaluate(() => window.tones), muted);
   assert.deepEqual(errors, []);
   console.log(

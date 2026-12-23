@@ -70,3 +70,9 @@ Animované záběry S10, S15 a S18 používají SVG a respektují omezení pohyb
 ### Postavy a zvuk v Harmony Live
 
 Chůze vychází ze změny souřadnic hráče. V nastavení hlavního menu lze omezit pohyb a nastavit hlasitost efektů včetně nulové hodnoty. Hudba se spouští samostatně v sólové zkoušce a na veřejném displeji. Zvukové efekty vyžadují první interakci v prohlížeči. Test `node scripts/performers.mjs` kontroluje směry, zastavení, omezení animací, setkání s Mirou, generování tónů a ztlumení. Používá `PORT` nebo `BASE_URL`.
+
+### Dějové větve
+
+Ve scéně S04 dostane hráč, který Miru minul, soukromou záložní nahrávku. Nabídka ze S06 ovlivní jeho zprávu v S11. Odpovědi ze S12 a S15 se vrátí v následujících rozhovorech. TV dostává veřejnou verzi. V sólové zkoušce stačí pro ochranu služeb v S11 a svědectví v S12 jeden hráč. Ve skupině je potřeba alespoň polovina hráčů zaokrouhlená nahoru.
+
+Po S18 má skupina 35 sekund na epilog. Pokud všichni potvrdí dočtení, výsledky se otevřou dřív. Hostitel může scénu ukončit. Opakovaná remíza nebo hlasování bez hlasů vede k dočasné dohodě. Rozstřel o dárek začíná až po epilogu.

@@ -188,6 +188,10 @@ test("S18 opakovaná remíza, S19 stejná otázka a jediný vítěz", () => {
   }
   assert.equal(r.festival.ending, 1);
   assert.equal(r.festival.temporary, true);
+  const closing = act(0, "sync", {}, 30101).story;
+  assert.equal(closing.results, null);
+  assert.match(closing.epilogue.ending, /mandát/);
+  for (let i = 1; i <= 4; i++) act(i, "credits", {}, 30101);
   assert.equal(act(0, "sync", {}, 30101).story.results.question, null);
   for (let i = 1; i <= 4; i++)
     act(i, "duel", { answer: i === 2 ? 35 : 34, round: 0 }, 30102);
@@ -254,6 +258,8 @@ for (const count of [4, 5, 6])
           act(i + 1, "decide", { choice: 0, witness: true, round: 0 }, time);
       }
     }
+    assert.equal(r.festival.epilogue, true);
+    for (let i = 1; i <= count; i++) act(i, "credits", {}, time);
     assert.equal(r.festival.scene, 19);
     assert.equal(r.festival.ending, 0);
     assert.equal(r.festival.publicStory, true);
@@ -338,4 +344,111 @@ test("Moduly nelze přepnout mimo stanici a Ochránce může jednou opravit zapo
     ["Přepis paměti", "Nemocnice", "Veřejné informace"].indexOf(label),
   );
   assert.equal(act(2, "submit", { settings }).story.success, true);
+});
+
+test("Kdo minul Miru, získá pouze záložní záznam. TV nevidí soukromé stopy.", () => {
+  const { act, r } = game(4);
+  act(0, "advance");
+  act(0, "advance");
+  Object.assign(r.players[0], target(3, 0));
+  act(1, "interact");
+  act(0, "advance");
+  assert.equal(act(1, "sync").story.recording, false);
+  assert.equal(act(2, "sync").story.recording, true);
+  assert.equal(act("a", "sync").story.memory, null);
+});
+test("Odpovědi Liny a The Fool zůstávají osobní a původ je skrytý až do S15", () => {
+  const { act } = game(4);
+  for (let n = 1; n < 12; n++) {
+    const view = act(0, "sync").story;
+    assert.doesNotMatch(JSON.stringify(view), /Eiren|Vyvolen|kopie/i);
+    act(0, "advance");
+  }
+  for (let i = 1; i <= 4; i++)
+    act(i, "decide", { choice: (i - 1) % 3, witness: i === 1 });
+  const texts = [1, 2, 3, "a"].map((i) => act(i, "sync").story.dialogue[1]);
+  assert.equal(new Set(texts).size, 4);
+  assert.match(texts[1], /Díky za nabídku/);
+  assert.doesNotMatch(texts[3], /nabídku/);
+  act(0, "advance");
+  assert.doesNotMatch(
+    JSON.stringify(act(1, "sync").story),
+    /Eiren|Vyvolen|kopie/i,
+  );
+  act(0, "advance");
+  for (let i = 1; i <= 4; i++) act(i, "decide", { choice: (i - 1) % 3 });
+  assert.equal(act(3, "sync").story.dialogue[0], "Eiren");
+  assert.equal(act(1, "sync").story.dialogue[0], "The Fool");
+  assert.notDeepEqual(
+    act(3, "sync").story.dialogue,
+    act("a", "sync").story.dialogue,
+  );
+});
+test("S17 každá kombinace modulů má správné důsledky i při ručním režimu", () => {
+  for (let mask = 0; mask < 8; mask++) {
+    const { act, r } = game(4);
+    for (let i = 1; i < 17; i++) act(0, "advance");
+    Object.assign(r.festival, { truth: 2, stability: 2, autonomy: 2 });
+    const passed = [1, 2, 4].map((bit) => !!(mask & bit));
+    passed.forEach((value, i) => (r.players[i].investigations = { 17: value }));
+    const story = act(0, "advance").story;
+    assert.deepEqual(story.modules, passed);
+    assert.deepEqual(
+      ["stability", "autonomy", "truth"].map((k) => r.festival[k]),
+      passed.map((v) => (v ? 3 : 1)),
+    );
+  }
+});
+test("Tři konce a nouzová dohoda. Epilog nezveřejní skóre, nepřijme další hlas a po limitu se uzavře.", () => {
+  const variants = new Set();
+  for (const choice of [0, 1, 2, null]) {
+    const { act, r } = game(4);
+    for (let i = 1; i < 18; i++) act(0, "advance");
+    if (choice != null)
+      for (let i = 1; i <= 4; i++)
+        act(i, "decide", { choice, round: 0 }, 30100);
+    else act(0, "sync", {}, 55100);
+    const t = r.festival.started;
+    const view = act(1, "sync", {}, t).story;
+    variants.add(view.epilogue.ending);
+    assert.equal(view.results, null);
+    assert.equal(r.festival.rows, undefined);
+    assert.equal(view.epilogue.temporary, choice == null);
+    act(1, "decide", { choice: 0, round: 0 }, t + 1);
+    assert.equal(r.festival.ending, choice ?? 1);
+    assert.equal(act(1, "sync", {}, t + 34999).story.results, null);
+    assert.equal(act(1, "sync", {}, t + 35000).story.results.rows.length, 4);
+  }
+  assert.equal(variants.size, 4);
+});
+
+test("Soukromá nabídka se vrátí ve vysílání jen příjemci. TV nedostane soukromé zprávy.", () => {
+  const { act } = game(4);
+  for (let n = 1; n < 4; n++) act(0, "advance");
+  assert.equal(act("a", "sync").story.dialogue, null);
+  act(0, "advance");
+  act(0, "advance");
+  const offers = ["free_ports", "public_oversight", "rowan", "unknown"];
+  offers.forEach((faction, i) => act(i + 1, "pledge", { faction }));
+  for (let n = 7; n < 11; n++) act(0, "advance");
+  const speakers = [1, 2, 3, 4, "a"].map(
+    (i) => act(i, "sync").story.dialogue[0],
+  );
+  assert.deepEqual(speakers, [
+    "Free Ports",
+    "Vale",
+    "Rowan",
+    "Neznámý kontakt",
+    "HARMONY",
+  ]);
+});
+
+test("Při nulové účasti se příběh uzavře i bez ověřených důkazů", () => {
+  const { act, r } = game(4);
+  const end = act(0, "sync", {}, 4000100);
+  assert.equal(end.story.scene, 19);
+  assert.equal(r.festival.temporary, true);
+  assert.equal(r.festival.publicStory, false);
+  assert.equal(r.festival.servicesHeld, false);
+  assert.ok(end.story.results.rows.every((x) => x.units === 0));
 });

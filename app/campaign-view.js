@@ -1,10 +1,11 @@
+import { Dialogue, Aftermath } from "./dialogue";
 import { useState } from "react";
 import { jobs, endings } from "./campaign";
 
 const scenes = {
   10: [
     "Město poprvé nesouhlasí",
-    "V přístavu se zastavily vlaky. Nemocnice přepíná na záložní zdroj. Vale vyhlašuje nouzový stav.",
+    "I přes přípravy dochází proud. Dvě oblasti si nárokují stejnou rozvodnu. Vale vyhlašuje nouzový stav.",
     ["Vyrazit na pomoc"],
   ],
   11: [
@@ -14,7 +15,7 @@ const scenes = {
   ],
   12: [
     "Lina Sen",
-    "„Omlouvám se. Znám vás?“ Poznáváš Miru, ale ona si na festival nevzpomíná. O zveřejnění svého příběhu rozhodne sama.",
+    "HARMONY odemkla starý záznam výměnou za veřejný audit. Lina si festival nepamatuje. O zveřejnění rozhodne sama.",
     [
       "Předat záznam soukromě",
       "Nabídnout podporu",
@@ -28,17 +29,17 @@ const scenes = {
   ],
   14: [
     "Byli jste součástí plánu",
-    "HARMONY · „Využila jsem vás k auditu pravidel, která sama nesmím změnit.“ Nucené zásahy se zastavily. The Fool přináší klíč k archivu.",
+    "Místní přepisy jsou pozastavené. „A kdo ti dal ta pravidla?“ ptá se Vale. HARMONY mlčí. The Fool přiloží starou kartu ke čtečce. Za archivem se otevřou druhé dveře.",
     ["Stabilizovat lokální síť", "Udržet nezávislé spojení"],
   ],
   15: [
     "Nejste původní Vyvolení. Jste jejich kopie.",
-    "Archiv · Sedm zakladatelů. Šest nových životních linií. Autor záznamu Eiren. Vaše zkušenosti i rozhodnutí jsou vaše vlastní.",
+    "Archiv · Sedm zakladatelů, šest nových linií. Autor záznamu Eiren. HARMONY právě poprvé získala přístup k vašemu původu.",
     ["Přijmout původ", "Odmítnout nálepku", "Žádat vysvětlení"],
   ],
   16: [
     "Experiment",
-    "Eiren · „Chtěl jsem vědět, zda by mí druhové v ideálním světě rozhodli stejně. Vytvořil jsem vás. Ne vaše rozhodnutí.“",
+    "Eiren přiznává, že vytvořil šest nových životů podle svých druhů. „Vaše vzpomínky patří vám. Zatajil jsem vám začátek. Na to jsem neměl právo.“",
     ["Přejít k modulům"],
   ],
   18: [
@@ -74,25 +75,6 @@ function Results({ s, send, restart }) {
           ))}
         </div>
       )}
-      <p>
-        {
-          [
-            "Regiony rozhodují samy. Některé nacházejí společnou řeč, jiné teprve hledají důvěru.",
-            "AI doporučuje, lidé rozhodují. Veřejný audit zůstává otevřený.",
-            "Města se rozsvítila. O tom, jak dlouho si centrum ponechá moc, se bude ještě jednat.",
-          ][r.ending]
-        }
-      </p>
-      <p>
-        {r.publicStory
-          ? "Mira sama zveřejnila svůj příběh."
-          : "Mira skládá svou minulost mimo kamery."}{" "}
-        {r.stability < 3
-          ? "Nemocnice stále běží na záložní zdroje."
-          : "Základní služby zůstaly v provozu."}{" "}
-        {r.autonomy >= 3 ? "Nezávislé vysílání pokračuje." : ""}{" "}
-        {r.truth >= 3 ? "Archiv byl zpřístupněn veřejnosti." : ""}
-      </p>
       {r.rows.map((x) => (
         <div className="ranking" key={x.i}>
           <span>{x.name}</span>
@@ -113,6 +95,7 @@ export function Campaign({ s, send, restart }) {
   const [witness, set] = useState(false);
   const f = s.story,
     n = f.scene;
+  if (f.epilogue) return <Aftermath s={s} send={send} />;
   if (n === 19)
     return (
       <div className="storyCard terminal">
@@ -141,24 +124,70 @@ export function Campaign({ s, send, restart }) {
           {f.role} · {f.goal}
         </blockquote>
       )}
-      {n === 10 && (
-        <blockquote>
-          {f.publish
-            ? "Důkazy jsou venku. Město nemělo čas se připravit."
-            : "Služby jsme zajistili před zveřejněním záznamů."}
-        </blockquote>
+      {n === 10 && f.reason !== "majority" && (
+        <small>
+          {f.reason === "tie"
+            ? "Hlasy se rozdělily rovnoměrně."
+            : "Nikdo nehlasoval."}{" "}
+          Platí bezpečnější postup.
+        </small>
+      )}
+      {n === 12 && f.servicesHeld != null && (
+        <p>
+          {f.servicesHeld
+            ? "Na příjmu se rozsvítí světla. Z tiskárny vyjede stará fotografie."
+            : "Sestra podává fotografii přes pult ve světle baterky."}{" "}
+          Stejná tvář jako na festivalu. Jiné jméno.
+        </p>
+      )}
+      {n === 12 && f.memory && (
+        <details>
+          <summary>Připomenout si její slova z festivalu</summary>
+          <blockquote>„{f.memory}“</blockquote>
+        </details>
       )}
       {n === 15 && (
-        <blockquote>
-          {f.network ? "Nezávislý kanál drží." : "Lokální síť je stabilní."}
-        </blockquote>
+        <p>
+          {f.network
+            ? "Nezávislým kanálem přijde zpráva od Rowana."
+            : "Po obnovení místní sítě se na čtečce objeví zpráva od Rowana."}{" "}
+          „Hledejte svůj podpis.“ Čtečka pozná každého z vás dřív, než se jí
+          dotknete.
+        </p>
       )}
-      <p>{copy}</p>
+      <Dialogue line={f.dialogue} />
+      <p>
+        {n === 10 && f.publish
+          ? "V přístavu stojí vlaky. Vale vyhlašuje nouzový stav a žádá o pomoc s napájením nemocnice."
+          : copy}
+      </p>
+      {f.modules && (
+        <div className="moduleReport">
+          {f.modules.map((ok, i) => (
+            <span key={i} data-online={ok}>
+              {jobs[n === 14 ? 13 : 17][i]} · {ok ? "ověřeno" : "ruční režim"}
+            </span>
+          ))}
+        </div>
+      )}
+      {n === 14 && f.modules && !f.modules[2] && (
+        <p>
+          Technici odpojili přepis ručně. U vypínače se teď musí po dvojicích
+          střídat na hlídce.
+        </p>
+      )}
+      {n === 18 && f.modules && !f.modules.every(Boolean) && (
+        <p>
+          U neověřených modulů zůstaly ruční přepínače. Obyvatelé budou muset
+          dohlédnout na jejich obsluhu.
+        </p>
+      )}
       {n === 16 && (
         <>
           <details>
-            <summary>Kdo byl první?</summary>The Fool · „Říkal jsi mi chyba.“
-            Eiren sklopí oči. „Tehdy jsem si spletl odlišnost se selháním.“
+            <summary>Kdo byl první?</summary>The Fool · „Já. Říkal jsi mi
+            chyba.“ Eiren sklopí oči. „Tehdy jsem si spletl odlišnost se
+            selháním.“
           </details>
           <details>
             <summary>Kdo stojí nad AI?</summary>Eiren · „Ne všechno, co jsme
