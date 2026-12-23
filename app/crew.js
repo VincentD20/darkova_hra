@@ -29,8 +29,10 @@ export function Avatar({ i }) {
             <path d="M1 12H7L8 16H1Z" fill="#101d32" />
             <path d="M2 14H7" stroke={c} />
           </g>
-          <path d="M5 0Q12 -1 11 8L7 9Z" fill={i === 5 ? "#596579" : c} />
-          <circle cx="9" cy="9" r="2" fill={skin[i]} />
+          <g className={side === 1 ? "swing" : "swing opposite"}>
+            <path d="M5 0Q12 -1 11 8L7 9Z" fill={i === 5 ? "#596579" : c} />
+            <circle cx="9" cy="9" r="2" fill={skin[i]} />
+          </g>
         </g>
       ))}
       <g className="body">
@@ -41,7 +43,13 @@ export function Avatar({ i }) {
           fill={i === 3 ? "#fff5dc" : c}
         />
         <path d="M-6 1L0 5L6 1V9H-4Z" fill="#14243e" stroke="none" />
-        <path d={badge[i]} transform="translate(0 6)" fill={c} stroke="none" />
+        <path
+          className="insignia"
+          d={badge[i]}
+          transform="translate(0 6)"
+          fill={c}
+          stroke="none"
+        />
         <path d="M7 6H11" stroke="white" strokeWidth="2" />
         <rect x="-10" y="-15" width="20" height="17" rx="8" fill={skin[i]} />
         <path d={cut[i]} fill={hair[i]} />
@@ -51,13 +59,26 @@ export function Avatar({ i }) {
         {i === 3 && (
           <path d="M-8 1L0 4L8 1" stroke={c} strokeWidth="3" fill="none" />
         )}
-        <path d="M-4 -5v2M4 -5v2" strokeWidth="2.4" strokeLinecap="round" />
-        <path
-          d="M-1 -1Q0 0 2 -1"
-          stroke="#923f36"
-          strokeWidth=".75"
-          fill="none"
-        />
+        <g className="expression">
+          <path d="M-4 -5v2M4 -5v2" strokeWidth="2.4" strokeLinecap="round" />
+          <path
+            d="M-1 -1Q0 0 2 -1"
+            stroke="#923f36"
+            strokeWidth=".75"
+            fill="none"
+          />
+        </g>
+        <g className="nape" style={{ display: "none" }}>
+          <rect x="-10" y="-15" width="20" height="17" rx="8" fill={hair[i]} />
+          <path
+            d="M-7 -4L-4 -1L0 -4L3 -1L7 -5"
+            fill="none"
+            stroke="#fff"
+            opacity=".22"
+          />
+          <path d="M-5 3H5V9H-5Z" fill="#24354c" />
+          <path d="M-3 5H3" stroke={c} />
+        </g>
         <path d="M-10 -8V-3" stroke={c} strokeWidth="2.6" />
       </g>
     </g>

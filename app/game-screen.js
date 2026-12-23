@@ -59,7 +59,7 @@ export default function GameScreen({
         s?.phase === "play" ? "playing immersive" : s ? "playing" : "opening"
       }
     >
-      <Feedback />
+      <Feedback s={s} />
       {s?.phase !== "play" && <City />}
       <header>
         <span>

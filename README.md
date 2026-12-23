@@ -66,3 +66,7 @@ Multiplayer zobrazuje pohyb ihned a posílá časované vstupy po dávkách. Ser
 V S11 přiděluješ energii pomocí tlačítek + a −. V S13 a S17 nastavuješ každý okruh zvlášť. Změny zůstávají na zařízení do potvrzení, kdy server ověří celé zapojení. Obnovení stránky před potvrzením vrátí ovladače do výchozí polohy. Už otevřené úkoly z předchozí verze lze dokončit původní volbou.
 
 Animované záběry S10, S15 a S18 používají SVG a respektují omezení pohybu. Ovládání je dostupné i během záběru. Pro kontrolu mobilních obrazovek lze spustit `SHOTS=1 node scripts/festival.mjs` a `CAPTURE=1 node scripts/touch.mjs` proti lokálnímu serveru.
+
+### Postavy a zvuk v Harmony Live
+
+Chůze vychází ze změny souřadnic hráče. V nastavení hlavního menu lze omezit pohyb a nastavit hlasitost efektů včetně nulové hodnoty. Hudba se spouští samostatně v sólové zkoušce a na veřejném displeji. Zvukové efekty vyžadují první interakci v prohlížeči. Test `node scripts/performers.mjs` kontroluje směry, zastavení, omezení animací, setkání s Mirou, generování tónů a ztlumení. Používá `PORT` nebo `BASE_URL`.

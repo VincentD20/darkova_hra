@@ -222,7 +222,7 @@ export function festival(r, b, p, admin, now) {
         !quiz,
       task: taskView(p, i, current, time),
       success: p?.investigations?.[current],
-      previousSuccess: [12, 14, 18].includes(current)
+      previousSuccess: [6, 8, 9, 12, 14, 18].includes(current)
         ? p?.investigations?.[current - 1]
         : undefined,
       faction: p?.factionChoice,

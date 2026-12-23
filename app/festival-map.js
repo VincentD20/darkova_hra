@@ -1,7 +1,7 @@
 import { memo, useEffect, useState, useMemo } from "react";
-import { tile, rooms, route, access, stations } from "./plan";
+import { tile, rooms, route, access, stations, target } from "./plan";
 import { Avatar } from "./crew";
-import { colors } from "./game";
+import { Walker, Fool, Mira, Traffic } from "./performers";
 const tones = [
   "#83547f",
   "#49759f",
@@ -174,7 +174,7 @@ function Interior({ i }) {
     </g>
   );
 }
-const Scene = memo(function Scene({ open }) {
+const Scene = memo(function Scene({ open, encounter }) {
   const paths = maps[open === "service" ? 2 : +open];
   return (
     <>
@@ -351,7 +351,7 @@ const Scene = memo(function Scene({ open }) {
         </g>
       </g>
       <Device x={784} y={496} title="INFO" />
-      <Device x={784} y={624} title="SHOP" />
+      {!encounter && <Device x={784} y={624} title="SHOP" />}
       <Device x={176} y={528} title="A" />
       <Device x={464} y={528} title="B" />
       <Device x={816} y={240} title="RECEP" />
@@ -359,19 +359,13 @@ const Scene = memo(function Scene({ open }) {
       <g transform="translate(320 171) scale(1.7)">
         <Avatar i={1} />
       </g>
-      <g transform="translate(845 502) scale(1.45)">
-        <Avatar i={3} />
-      </g>
-      <text x="845" y="466" fill="#17344d" fontSize="12">
-        THE FOOL
-      </text>
       <text x="955" y="375" fill="#dafbff" fontSize="19" letterSpacing="5">
         HARMONY　 LIVE　 ◆　 FESTIVAL
       </text>
     </>
   );
 });
-export default function FestivalMap({ s, onTarget }) {
+export default function FestivalMap({ s, onTarget, near }) {
   const [ratio, set] = useState(16 / 9);
   useEffect(() => {
     const update = () => set(innerWidth / innerHeight);
@@ -426,7 +420,13 @@ export default function FestivalMap({ s, onTarget }) {
               "px)",
           }}
         >
-          {origin ? <Origin /> : archive ? <Archive /> : <Scene open={zone} />}
+          {origin ? (
+            <Origin />
+          ) : archive ? (
+            <Archive />
+          ) : (
+            <Scene open={zone} encounter={s.story.scene === 3} />
+          )}
           {s.story.scene === 11 && (
             <g transform="translate(432 112)">
               <rect
@@ -461,43 +461,35 @@ export default function FestivalMap({ s, onTarget }) {
                 strokeWidth="4"
                 strokeDasharray="8 5"
               />
-              <path
-                className="hologram"
-                d="M-13 -67H13L0 -47Z"
-                fill="#fff878"
-                stroke="#694421"
-                strokeWidth="2"
-              />
+              {!near && (
+                <path
+                  className="hologram"
+                  d="M-13 -67H13L0 -47Z"
+                  fill="#fff878"
+                  stroke="#694421"
+                  strokeWidth="2"
+                />
+              )}
             </g>
           )}
+          {!archive && !origin && (
+            <>
+              {s.story.scene <= 3 && <Fool />}
+              <Traffic crisis={s.story.scene >= 10} />
+              {s.story.scene === 3 && <Mira {...target(3, me ? s.me : 0)} />}
+            </>
+          )}
           {s.players.map((a, i) => (
-            <g
+            <Walker
               key={i}
-              className={i === s.me ? "actor local" : "actor"}
-              style={{ transform: "translate(" + a.x + "px," + a.y + "px)" }}
-              opacity={a.online ? 1 : 0.45}
-            >
-              <ellipse
-                rx="23"
-                ry="10"
-                fill="#10183299"
-                stroke={i === s.me ? "white" : colors[i]}
-                strokeWidth="3"
-              />
-              <g transform="translate(0 -23) scale(1.55)">
-                <Avatar i={i} />
-              </g>
-              <text
-                y="-62"
-                fontSize="15"
-                stroke="#0a1526"
-                strokeWidth="5"
-                paintOrder="stroke"
-                fill={colors[i]}
-              >
-                {i === s.me ? "TY" : a.name.slice(0, 8)}
-              </text>
-            </g>
+              {...a}
+              i={i}
+              mine={i === s.me}
+              scene={s.story.scene}
+              paused={s.paused}
+              ready={i === s.me && !!near}
+              working={i === s.me && !!(s.story.task || s.story.quiz)}
+            />
           ))}
         </g>
       </g>

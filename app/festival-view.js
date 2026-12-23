@@ -35,13 +35,18 @@ function Music({ scene, paused }) {
     const ctx = ref.current;
     let step = 0;
     function note() {
+      if (document.hidden) return;
       const o = ctx.createOscillator(),
         g = ctx.createGain(),
         t = ctx.currentTime;
       const tones =
-        scene >= 5
-          ? [146.83, 220, 261.63, 329.63]
-          : [261.63, 329.63, 392, 493.88, 440, 392, 329.63, 293.66];
+        scene >= 15
+          ? [196, 293.66, 392, 493.88, 587.33, 493.88, 392, 293.66]
+          : scene >= 10
+            ? [110, 164.81, 110, 174.61, 130.81, 164.81]
+            : scene >= 5
+              ? [146.83, 220, 261.63, 329.63]
+              : [261.63, 329.63, 392, 493.88, 440, 392, 329.63, 293.66];
       o.frequency.value = tones[step++ % tones.length];
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(0.035, t + 0.08);
@@ -51,7 +56,10 @@ function Music({ scene, paused }) {
       o.stop(t + 1.7);
     }
     note();
-    const timer = setInterval(note, scene === 2 ? 320 : 680);
+    const timer = setInterval(
+      note,
+      scene === 2 ? 320 : scene >= 10 && scene < 15 ? 440 : 680,
+    );
     return () => clearInterval(timer);
   }, [on, scene, paused]);
   useEffect(
@@ -64,8 +72,10 @@ function Music({ scene, paused }) {
     <button
       className="scoreMusic"
       onClick={() => {
+        if (!window.AudioContext) return;
         ref.current ??= new AudioContext();
-        ref.current.resume();
+        if (on) ref.current.suspend();
+        else ref.current.resume();
         set(!on);
       }}
       aria-pressed={on}
@@ -116,7 +126,7 @@ export default function FestivalView({
     ":" +
     String(f.remaining % 60).padStart(2, "0");
   return (
-    <section className="panel festival">
+    <section className="panel festival" data-paused={s.paused || undefined}>
       {[10, 15, 18].includes(n) ? (
         <Sequence
           key={n}
@@ -126,6 +136,7 @@ export default function FestivalView({
         />
       ) : (
         <FestivalMap
+          near={near}
           s={s}
           onTarget={
             d && me && !s.paused && !f.quiz

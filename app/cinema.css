@@ -608,3 +608,27 @@
  .festival .sequence.skyline{height:min(112vw,56dvh)}
  .festival .sequence~.storyCard{bottom:clamp(68px,14dvh,170px)}
 }
+
+.festival .performer[data-face=left] .turn {transform:scaleX(-1)}
+.performer:is([data-face=left],[data-face=right]) .expression {transform:translateX(2.4px)}
+.performer[data-face=back] .nape {display:inline!important}
+.performer .swing {transform-origin:7px 1px}
+.performer.walking .swing {animation:armArc .22s ease-in-out infinite alternate}
+.performer.walking .step {animation:footfall .22s ease-in-out infinite alternate}
+.performer.walking :is(.opposite,.reverse){animation-direction:alternate-reverse}
+.performer.walking .body {animation:gait .22s ease-in-out infinite}
+.performer[data-working] .swing:not(.opposite) {transform:rotate(-82deg)}
+.performer[data-working] .body {transform-origin:0 12px;animation:reach .42s ease-out both}
+.festival[data-paused] * {animation-play-state:paused!important}
+.paperBird {transform-origin:17px 0;animation:paperTilt 2.4s ease-in-out alternate infinite}
+.foolHead {transform-origin:0 -4px;animation:puzzled 5s ease-in-out infinite}
+.flight {animation:courierPass 14s linear infinite alternate}
+@keyframes armArc {from{transform:rotate(-34deg)}to{transform:rotate(21deg)}}
+@keyframes footfall {0%{transform:translate(-.6px,-2.8px) rotate(6deg)}60%{transform:translateY(.6px)}100%{transform:translate(1px,0)}}
+@keyframes gait {0%,100%{transform:translateY(0)}50%{transform:translateY(-1.7px)}}
+@keyframes reach {45%{transform:rotate(9deg)}100%{transform:rotate(3deg)}}
+@keyframes paperTilt {to{transform:rotate(18deg) translateY(-4px)}}
+@keyframes puzzled {0%,65%,100%{transform:rotate(-5deg)}73%,86%{transform:rotate(14deg)}}
+@keyframes courierPass {from{transform:translateX(100px)}to{transform:translateX(1790px)}}
+.performer[data-ready]:not(.walking) .swing:not(.opposite){animation:signalReady .55s ease-out both}
+@keyframes signalReady{0%{transform:rotate(0)}50%{transform:rotate(-102deg)}100%{transform:rotate(-50deg)}}

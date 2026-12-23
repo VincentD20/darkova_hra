@@ -1,3 +1,4 @@
+import { cueFor, playCue } from "./cues";
 import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Avatar } from "./studio";
@@ -37,7 +38,7 @@ function Settings({ close }) {
       <small>METROPOLIS / SYSTÉM</small>
       <h2>Nastavení</h2>
       <label>
-        Hlasitost tlačítek · {sound} %
+        Hlasitost efektů · {sound} %
         <input
           type="range"
           min="0"
@@ -97,24 +98,27 @@ function Settings({ close }) {
     </form>
   );
 }
-export function Feedback() {
+export function Feedback({ s }) {
+  const previous = useRef(null);
   const audio = useRef(null);
+  useEffect(() => {
+    const cue = cueFor(previous.current, s);
+    previous.current = s;
+    if (cue && audio.current && !document.hidden)
+      playCue(audio.current, cue, Number(localStorage.effects ?? 40));
+  }, [s]);
   useEffect(() => {
     document.documentElement.dataset.motion = localStorage.motion || "on";
     function feedback(e) {
-      if (!e.target.closest("button")) return;
-      if (localStorage.buzz === "yes") navigator.vibrate?.(15);
+      const button = e.target.closest("button");
+      if (!button && !e.target.closest(".festival .map")) return;
+      if (button && localStorage.buzz === "yes") navigator.vibrate?.(15);
       const level = Number(localStorage.effects ?? 40);
-      if (!level || !window.AudioContext) return;
+      if (!level || !window.AudioContext || document.hidden) return;
       const ctx = (audio.current ??= new AudioContext());
-      const osc = ctx.createOscillator(),
-        gain = ctx.createGain();
-      gain.gain.value = level * 0.0009;
-      gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.12);
-      osc.frequency.value = 740;
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.13);
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      if (button && !button.matches(".interact,.commit"))
+        playCue(ctx, "click", level);
     }
     document.addEventListener("click", feedback);
     return () => {
