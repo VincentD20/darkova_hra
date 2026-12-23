@@ -1,0 +1,121 @@
+import { useState } from "react";
+import { offers } from "./investigation";
+
+export function Terminal({ task, send }) {
+  const [picks, set] = useState([]);
+  return (
+    <div className="storyCard terminal">
+      <small>OVĚŘENÍ ZÁZNAMU　 /　 {task.seconds} s</small>
+      <p>{task.prompt}</p>
+      {task.ordered && (
+        <blockquote>
+          {picks.map((i) => task.options[i]).join(" → ") ||
+            "Vyber karty ve správném pořadí."}
+        </blockquote>
+      )}
+      {task.options.map((label, i) => (
+        <button
+          key={i}
+          disabled={picks.includes(i)}
+          onClick={() =>
+            task.ordered ? set([...picks, i]) : send("submit", { picks: [i] })
+          }
+        >
+          {label}
+        </button>
+      ))}
+      {task.ordered && (
+        <div>
+          <button
+            className="outline"
+            disabled={!picks.length}
+            onClick={() => set(picks.slice(0, -1))}
+          >
+            Zpět
+          </button>
+          <button
+            disabled={picks.length !== task.options.length}
+            onClick={() => send("submit", { picks })}
+          >
+            Ověřit pořadí
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+export function Briefing({ s, send }) {
+  const f = s.story;
+  const [selected, select] = useState(0);
+  const [id, name, text] = offers[selected];
+  const ready = s.me >= 0 && !f.complete;
+  if (f.scene === 6)
+    return (
+      <div className="storyCard terminal">
+        <small>OVĚŘENÉ DRUHY DŮKAZŮ　 /　 {f.verified}</small>
+        <h2>Čtyři nabídky</h2>
+        <p>
+          {f.verified >= 2
+            ? "Záznamy si odporují. Někdo je upravil."
+            : "Rowan · Důkazy jsou neúplné. Prověříme původ příkazu."}
+        </p>
+        {ready ? (
+          <>
+            {offers.map(([key, label], i) => (
+              <button
+                className={selected === i ? "" : "outline"}
+                aria-pressed={selected === i}
+                key={key}
+                onClick={() => select(i)}
+              >
+                {label}
+              </button>
+            ))}
+            <blockquote>{text}</blockquote>
+            <p>Soukromá volba tě k ničemu nezavazuje.</p>
+            <button onClick={() => send("pledge", { faction: id })}>
+              Potvrdit · {name}
+            </button>
+          </>
+        ) : (
+          <p>
+            Rozhodnuto {f.count} / {s.players.length}
+          </p>
+        )}
+      </div>
+    );
+  return (
+    <div className="storyCard terminal">
+      <small>
+        VYSÍLÁNÍ　 /　 {f.count} z {s.players.length} hlasů
+      </small>
+      <h2>Pravda teď, nebo nejprve bezpečí?</h2>
+      <p>
+        Archiv potvrdil zásahy do vzpomínek i veřejných záznamů. Příkazy AI
+        předcházely souhlasu vlády.
+      </p>
+      <blockquote>
+        Rowan · „Pokud budeme čekat, zítra nebude existovat ani tenhle
+        rozhovor.“
+      </blockquote>
+      <p>
+        Vale · „Na společném systému závisí lidé, kteří o vašem sporu nic
+        nevědí.“
+      </p>
+      {f.discussion > 0 ? (
+        <p>Diskuse · hlasování začne za {f.discussion} s</p>
+      ) : ready ? (
+        <>
+          <button onClick={() => send("ballot", { choice: 0 })}>
+            Zveřejnit okamžitě
+          </button>
+          <button onClick={() => send("ballot", { choice: 1 })}>
+            Nejdřív zajistit služby
+          </button>
+        </>
+      ) : (
+        f.complete && <p>Hlas uložen.</p>
+      )}
+    </div>
+  );
+}

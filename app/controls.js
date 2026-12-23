@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { move } from "./game";
-import { walk, route } from "./plan";
+import { walker, access, route, inReach } from "./plan";
 import { integrate, backlogMs, speed } from "./motion";
 import { newToken, rehearsal, preview } from "./api/rehearsal";
 
@@ -9,7 +9,7 @@ function movable(view) {
     view?.phase === "play" &&
     !view.paused &&
     view.me >= 0 &&
-    (!view.story || (view.story.scene < 4 && !view.story.quiz))
+    (!view.story || view.story.canMove)
   );
 }
 function predict(view, inputs) {
@@ -17,7 +17,12 @@ function predict(view, inputs) {
   const players = view.players.slice();
   const me = (players[view.me] = { ...players[view.me] });
   for (const input of inputs)
-    integrate(me, input, !!view.story, view.story ? walk : move);
+    integrate(
+      me,
+      input,
+      !!view.story,
+      view.story ? walker(view.story.scene) : move,
+    );
   return { ...view, players };
 }
 
@@ -34,7 +39,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     const g = state.current;
     if (g.path) return cancel();
     const view = g.view;
-    const path = route(view.players[view.me], view.story.destination);
+    const path = route(
+      view.players[view.me],
+      view.story.destination,
+      access(view.story.scene),
+    );
     if (path.length) {
       g.path = path;
       follow(true);
@@ -210,8 +219,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (g.path) {
         const me = g.view.players[g.view.me],
           d = g.view.story?.destination;
-        if (x || y || !me || !d || Math.hypot(me.x - d.x, me.y - d.y) < 48)
-          cancel();
+        if (x || y || !me || !d || inReach(me, d, g.view.story.scene)) cancel();
         else {
           // Hit tile centers at bends rather than cutting through walls.
           while (

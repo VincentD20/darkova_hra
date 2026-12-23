@@ -536,3 +536,8 @@
     right: 8px;
   }
 }
+.festival .terminal {text-align:left;background:linear-gradient(145deg,#172e45fa,#090f20fa);border-top:3px solid #68e4ed;}
+.festival .terminal button{margin:4px;min-height:44px}
+.festival .terminal p {line-height:1.45;margin:10px 0}
+.festival .terminal small {color:#81ece5}
+.festival .hint {position:absolute;top:21%;right:3%;max-width:245px;background:var(--glass);padding:10px;border-radius:12px;cursor:pointer}

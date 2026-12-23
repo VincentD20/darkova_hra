@@ -1,5 +1,6 @@
 import { consume } from "./motion.js";
-import { spawn, target, point, walk } from "./plan.js";
+import { inReach, spawn, target, point, walker, stations } from "./plan.js";
+import { resolve, investigate, taskView } from "./investigation.js";
 const memories = [
   "Upadl mi modrý odznak. Děkuju. Čtyři jedna sedm. To není moje nové číslo. To je moje původní.",
   "Podržíte mi dveře? Příkaz do servisu přišel ve 12:05, ale odejít jsem měla ve 12:04.",
@@ -16,10 +17,11 @@ const roles = [
   "Tvůrce",
   "Spojovatel",
 ];
-const durations = [0, 120, 180, 180, 120];
+const durations = [0, 120, 180, 180, 120, 180, 180, 180, 180, 55];
 function next(r, now) {
   const f = r.festival;
-  if (f.scene === 5) return;
+  if (f.scene === 10) return;
+  resolve(r);
   if (f.scene === 4) {
     f.independent =
       r.players.filter((p) => p.choice === 1).length >
@@ -28,7 +30,10 @@ function next(r, now) {
   }
   f.scene++;
   f.started = now;
-  for (const player of r.players) player.complete = false;
+  for (const player of r.players) {
+    player.complete = false;
+    delete player.task;
+  }
 }
 export function festival(r, b, p, admin, now) {
   const list = r.players,
@@ -44,20 +49,37 @@ export function festival(r, b, p, admin, now) {
     else {
       const delta = now - f.pauseTime;
       f.started += delta;
-      for (const a of list) if (a.quizStart != null) a.quizStart += delta;
+      for (const a of list) {
+        if (a.quizStart != null) a.quizStart += delta;
+        if (a.task) a.task.start += delta;
+      }
     }
   }
   const time = r.paused ? f.pauseTime : now;
-  while (f.scene < 5 && time - f.started >= durations[f.scene] * 1000)
+  while (f.scene < 10 && time - f.started >= durations[f.scene] * 1000)
     next(r, f.started + durations[f.scene] * 1000);
   const scene = f.scene;
-  const near = () =>
-    Math.hypot(p.x - target(scene, i).x, p.y - target(scene, i).y) <= 64;
+  const discussion =
+    scene === 9 && !r.rehearsal
+      ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))
+      : 0;
+  for (const a of list)
+    if (a.task && time - a.task.start >= 45000) a.complete = true;
+  const canMove = () =>
+    !!p &&
+    (scene < 4 || !!stations[scene]) &&
+    !p.task &&
+    !(scene === 2 && p.quizStart != null && !p.complete);
+  const near = () => inReach(p, target(scene, i), scene);
   if (!r.paused && b.scene === scene) {
     if (admin && b.action === "advance") next(r, time);
     else if (p) {
-      if (scene < 4 && !(scene === 2 && p.quizStart != null && !p.complete))
-        consume(p, b, time, true, walk);
+      if (canMove()) consume(p, b, time, true, walker(scene));
+      if (scene >= 5 && scene < 10 && !discussion) {
+        if (r.rehearsal && stations[scene] && !p.task && b.action === "travel")
+          Object.assign(p, target(scene, i));
+        investigate(p, i, scene, b, time, stations[scene] && near());
+      }
       if (scene <= 3 && !p.complete) {
         if (r.rehearsal && b.action === "travel")
           Object.assign(p, target(scene, i));
@@ -88,15 +110,18 @@ export function festival(r, b, p, admin, now) {
         p.choice = b.choice;
         p.complete = true;
       }
-      if (
-        scene < 5 &&
-        (list.every((a) => a.complete) || (r.rehearsal && p.complete))
-      )
-        next(r, time);
     }
   }
+  if (
+    !r.paused &&
+    scene === f.scene &&
+    scene < 10 &&
+    (list.every((a) => a.complete) || (r.rehearsal && p?.complete))
+  )
+    next(r, time);
   const current = f.scene;
-  const active = p && current < 4 && !p.complete;
+  const active =
+    p && (current < 4 || stations[current]) && !p.complete && !p.task;
   const quiz = p && current === 2 && p.quizStart != null && !p.complete;
   return {
     admin,
@@ -112,7 +137,7 @@ export function festival(r, b, p, admin, now) {
     story: {
       scene: current,
       remaining:
-        current === 5
+        current === 10
           ? 0
           : Math.ceil(durations[current] - (time - f.started) / 1000),
       count: list.filter((a) => a.complete).length,
@@ -129,7 +154,17 @@ export function festival(r, b, p, admin, now) {
       quiz: quiz
         ? { base: i + 2, seconds: Math.ceil(30 - (time - p.quizStart) / 1000) }
         : null,
-      independent: current === 5 ? f.independent : null,
+      independent: current >= 5 ? f.independent : null,
+      canMove: !!p && (current < 4 || !!stations[current]) && !p.task && !quiz,
+      task: taskView(p, i, current, time),
+      success: p?.investigations?.[current],
+      faction: p?.factionChoice,
+      verified: f.verified,
+      fool: f.fool,
+      publish: f.publish,
+      reason: f.reason,
+      discussion:
+        current === 9 ? (scene === 9 ? discussion : r.rehearsal ? 0 : 30) : 0,
     },
   };
 }

@@ -1,7 +1,10 @@
+import { inReach } from "./plan";
 import { useEffect, useRef, useState } from "react";
 import FestivalMap from "./festival-map";
 import { ViewTools } from "./hud";
 import { Missing } from "./tasks";
+import { Terminal, Briefing } from "./investigation-view";
+import { offers } from "./investigation";
 import City from "./city";
 
 const titles = [
@@ -10,7 +13,10 @@ const titles = [
   "Harmony Live",
   "Obyčejná setkání",
   "ERROR · Záznam neexistuje",
-  "The Hidden Truth",
+  "Tři verze stejné události",
+  "Čtyři nabídky",
+  "Rozkaz bez autora",
+  "Historie, kterou jsme nevyhráli",
 ];
 const quotes = [
   "",
@@ -30,7 +36,7 @@ function Music({ scene, paused }) {
         g = ctx.createGain(),
         t = ctx.currentTime;
       const tones =
-        scene === 5
+        scene >= 5
           ? [146.83, 220, 261.63, 329.63]
           : [261.63, 329.63, 392, 493.88, 440, 392, 329.63, 293.66];
       o.frequency.value = tones[step++ % tones.length];
@@ -81,7 +87,26 @@ export default function FestivalView({
     n = f.scene,
     me = s.players[s.me],
     d = f.destination;
-  const near = d && Math.hypot(me.x - d.x, me.y - d.y) <= 64;
+  const roaming = n <= 3 || [5, 7, 8].includes(n);
+  const station =
+    n === 5
+      ? ["Studio", "Registr", "Servis", "Ostraha"][s.me % 4]
+      : n === 7
+        ? ["Administrativa", "Ostraha", "Energetické jádro"][s.me % 3]
+        : "Skrytý archiv";
+  const line =
+    n === 5
+      ? f.independent
+        ? "Cizinec otevřel utajenou trasu."
+        : "Companion povolil servisní kontrolu."
+      : n === 7
+        ? "HARMONY odeslala změnu před schválením vlády."
+        : n === 8
+          ? f.fool
+            ? "The Fool · Moje vstupenka otevřela archiv!"
+            : "Přístup ověřen. Archiv je otevřený."
+          : quotes[n];
+  const near = d && inReach(me, d, n);
   const clock =
     Math.floor(f.remaining / 60) +
     ":" +
@@ -91,7 +116,7 @@ export default function FestivalView({
       <FestivalMap s={s} />
       <ViewTools s={s} />
       <small className="identity">
-        S0{Math.min(n, 4)} · {n < 5 ? clock : "KONEC I"}{" "}
+        S{String(n).padStart(2, "0")} · {n < 10 ? clock : "KONEC II"}{" "}
         {f.team && " · " + f.team}
       </small>
       {demo && (
@@ -125,7 +150,7 @@ export default function FestivalView({
         </>
       )}
       {(demo || !me) && <Music scene={n} paused={s.paused} />}
-      {n <= 3 && (
+      {roaming && (
         <>
           <h3 className="objective">
             {titles[n]}
@@ -136,7 +161,7 @@ export default function FestivalView({
             <div>
               <small>METROPOLIS　 /　 S0{n}</small>
               <h2>{titles[n]}</h2>
-              <p>{quotes[n]}</p>
+              <p>{line}</p>
               {n === 3 && me && (
                 <small>{f.testPassed ? "Test splněn" : "Test uzavřen"}</small>
               )}
@@ -169,18 +194,27 @@ export default function FestivalView({
           )}
         </div>
       )}
-      {n === 5 && (
+      {!s.paused && (n === 6 || n === 9) && (
+        <Briefing key={s.me} s={s} send={send} />
+      )}
+      {f.task && !s.paused && (
+        <Terminal key={n + "-" + s.me} task={f.task} send={send} />
+      )}
+      {n === 10 && (
         <div className="storyCard">
-          <small>FÁZE I　 /　 DOKONČENO</small>
-          <h2>THE HIDDEN TRUTH</h2>
+          <small>FÁZE II　 /　 DOKONČENO</small>
+          <h2>THE GREAT COLLAPSE</h2>
           <p>
-            {f.independent
-              ? "Cizinec otevřel utajenou trasu."
-              : "Companion založil tiket a povolil servisní kontrolu."}{" "}
-            Servisní zóna je otevřená.
+            {f.reason === "tie"
+              ? "Hlasy se rozdělily rovnoměrně. "
+              : f.reason === "empty"
+                ? "Nikdo nehlasoval. "
+                : ""}
+            {f.publish
+              ? "Důkazy jsou venku. Město nemělo čas se připravit."
+              : "Nejdřív zajistíme služby. Pak odvysíláme ověřené záznamy."}
           </p>
-          {f.memory && <blockquote>Mira · „{f.memory}“</blockquote>}
-          <p>Tady končí ukázka první fáze.</p>
+          <p>Tady končí současná ukázka.</p>
           {demo && (
             <button
               onClick={() => {
@@ -193,7 +227,7 @@ export default function FestivalView({
           )}
         </div>
       )}
-      {n <= 3 && !s.paused && me && (
+      {roaming && !f.task && !s.paused && me && (
         <>
           <div className="controls">
             <div
@@ -212,7 +246,8 @@ export default function FestivalView({
               <small>{f.role}</small>
               {f.complete ? (
                 <p>
-                  Hotovo · {f.count}/{s.players.length}
+                  {n < 5 ? "Hotovo" : f.success ? "Ověřeno" : "Neověřeno"} ·{" "}
+                  {f.count}/{s.players.length}
                 </p>
               ) : (
                 <>
@@ -221,14 +256,21 @@ export default function FestivalView({
                       ? "Informační kiosek"
                       : n === 2
                         ? "Herní aréna"
-                        : "Setkání s Mirou"}
+                        : n === 3
+                          ? "Setkání s Mirou"
+                          : station}
                   </p>
                   {near ? (
                     <button
                       className="interact"
                       onClick={() => send("interact")}
                     >
-                      {["", "Potvrdit", "Zahájit test", "Oslovit Miru"][n]} · E
+                      {n >= 5
+                        ? "Prověřit"
+                        : ["", "Potvrdit", "Zahájit test", "Oslovit Miru"][
+                            n
+                          ]}{" "}
+                      · E
                     </button>
                   ) : (
                     <>
@@ -265,6 +307,12 @@ export default function FestivalView({
           {n === 3 && f.memory && (
             <p className="caption">Mira · „{f.memory}“</p>
           )}
+          {n === 7 && f.faction && (
+            <details className="hint">
+              <summary>Nápověda</summary>
+              {offers.find((o) => o[0] === f.faction)?.[3]}
+            </details>
+          )}
           {f.quiz && (
             <div className="storyCard">
               <small>HARMONY LIVE · {f.quiz.seconds} s</small>
@@ -289,17 +337,17 @@ export default function FestivalView({
       )}
       {s.admin && (
         <div className="directorTools">
-          {n < 5 && (
+          {n < 10 && (
             <>
               <button onClick={() => send("pause")}>
                 {s.paused ? "Pokračovat" : "Pauza"}
               </button>
               <button disabled={s.paused} onClick={() => send("advance")}>
-                {n === 4 ? "Uzavřít hlasování" : "Další scéna"}
+                {n === 4 || n === 9 ? "Uzavřít hlasování" : "Další scéna"}
               </button>
             </>
           )}
-          {n === 5 && !demo && (
+          {n === 10 && !demo && (
             <button onClick={() => send("reset")}>Vrátit do lobby</button>
           )}
         </div>

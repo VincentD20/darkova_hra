@@ -1,5 +1,5 @@
 import { memo, useEffect, useState, useMemo } from "react";
-import { tile, rooms, route } from "./plan";
+import { tile, rooms, route, access, stations } from "./plan";
 import { Avatar } from "./crew";
 import { colors } from "./game";
 const tones = [
@@ -23,7 +23,7 @@ function ground(open) {
     }
   return paths;
 }
-const maps = [ground(false), ground(true)];
+const maps = [ground(false), ground(true), ground("service")];
 function Plant({ x, y }) {
   return (
     <g transform={"translate(" + x + " " + y + ")"}>
@@ -175,7 +175,7 @@ function Interior({ i }) {
   );
 }
 const Scene = memo(function Scene({ open }) {
-  const paths = maps[+open];
+  const paths = maps[open === "service" ? 2 : +open];
   return (
     <>
       <defs>
@@ -381,20 +381,24 @@ export default function FestivalMap({ s }) {
   }, []);
   const me = s.players[s.me],
     d = s.story.destination;
+  const zone = access(s.story.scene),
+    archive = zone === "archive";
   const tx = Math.floor(me?.x / 32),
     ty = Math.floor(me?.y / 32);
   const points = useMemo(
     () =>
       d
-        ? route({ x: tx * 32, y: ty * 32 }, d)
+        ? route({ x: tx * 32, y: ty * 32 }, d, zone)
             .map((v) => v.x + "," + v.y)
             .join(" ")
         : "",
-    [tx, ty, d?.x, d?.y],
+    [zone, tx, ty, d?.x, d?.y],
   );
   const h = me
     ? Math.max(410, Math.min(840, 740 / Math.sqrt(ratio * 1.6)))
-    : Math.max(1088, 1920 / ratio);
+    : archive
+      ? Math.max(544, 896 / ratio)
+      : Math.max(1088, 1920 / ratio);
   const w = h * ratio;
   return (
     <svg
@@ -408,13 +412,13 @@ export default function FestivalMap({ s }) {
           style={{
             transform:
               "translate(" +
-              (w / 2 - (me?.x ?? 960)) +
+              (w / 2 - (me?.x ?? (archive ? 448 : 960))) +
               "px," +
-              (h * 0.5 - (me?.y ?? 544)) +
+              (h * 0.5 - (me?.y ?? (archive ? 272 : 544))) +
               "px)",
           }}
         >
-          <Scene open={s.story.scene === 5} />
+          {archive ? <Archive /> : <Scene open={zone} />}
           {d && me && (
             <polyline
               points={points}
@@ -477,3 +481,72 @@ export default function FestivalMap({ s }) {
     </svg>
   );
 }
+
+const Archive = memo(function Archive() {
+  return (
+    <g textAnchor="middle">
+      <defs>
+        <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+          <rect width="32" height="32" fill="#192139" stroke="#293350" />
+        </pattern>
+      </defs>
+      <rect
+        x="16"
+        y="16"
+        width="864"
+        height="512"
+        rx="26"
+        fill="url(#grid)"
+        stroke="#596382"
+        strokeWidth="32"
+      />
+      <path
+        d="M176 176H720V368H176Z M448 32V512"
+        stroke="#d9b677"
+        strokeWidth="2"
+        fill="none"
+        strokeDasharray="5 6"
+      />
+      <circle
+        cx="448"
+        cy="272"
+        r="95"
+        fill="#12172b"
+        stroke="#cfac65"
+        strokeWidth="5"
+      />
+      <circle
+        cx="448"
+        cy="272"
+        r="86"
+        fill="none"
+        stroke="#cfac65"
+        strokeDasharray="2 8"
+        strokeWidth="8"
+      />
+      <text x="448" y="278" fill="#ffe5ae" fontSize="21">
+        ARCHIV
+      </text>
+      {stations[8].map(([x, y], i) => (
+        <g
+          key={i}
+          transform={"translate(" + (x * 32 + 16) + " " + (y * 32 + 16) + ")"}
+        >
+          <rect
+            x="-78"
+            y="-55"
+            width="156"
+            height="48"
+            rx="8"
+            fill="#342b34"
+            stroke="#e9b873"
+            strokeWidth="3"
+          />
+          <text y="-25" fill="#ffe5ae" fontSize="16">
+            {["HISTORIE", "PAMĚŤ", "AUTORIZACE", "KONTINUITA"][i]}
+          </text>
+        </g>
+      ))}
+    </g>
+  );
+});

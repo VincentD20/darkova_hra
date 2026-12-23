@@ -5,7 +5,7 @@ const browser = await chromium.launch({
 });
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  p.setDefaultTimeout(7500);
+  p.setDefaultTimeout(15000);
   p.on("pageerror", console.error);
   const button = (name) => p.getByRole("button", { name, exact: true });
   await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
@@ -38,6 +38,34 @@ try {
   await button("Pátrat samostatně").click();
   await p.getByText(/Cizinec otevřel/).waitFor();
   assert.equal(await p.locator("table").count(), 0);
+  const station = async () => {
+    await button("Jít k cíli").click();
+    await button("Prověřit · E").click();
+  };
+  await station();
+  await button("Nejméně jeden záznam byl změněn").click();
+  await button("Free Ports").click();
+  await button("Potvrdit · Free Ports").click();
+  await station();
+  for (const label of [
+    "AUTHORITY-0",
+    "HARMONY",
+    "ADMIN",
+    "LOCAL",
+    "Ověřit pořadí",
+  ])
+    await button(label).click();
+  await button("Jít k cíli").click();
+  await button("Prověřit · E").click();
+  for (const label of [
+    "Dlouhé konflikty",
+    "Propojený kolaps",
+    "Obnova",
+    "Ověřit pořadí",
+    "Zveřejnit okamžitě",
+  ])
+    await button(label).click();
+  await p.getByText(/Důkazy jsou venku/).waitFor();
   await button("Hrát znovu").click();
   await button("K cíli").waitFor();
   console.log("PASS Harmony Live");

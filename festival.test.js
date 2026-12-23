@@ -85,3 +85,85 @@ test("Pauza pozastaví čas, při limitu dostanou hráči vzpomínku a bezpečno
   assert.ok(act(1, "sync", {}, 1180100).story.memory);
   assert.equal(act(1, "sync", {}, 1300100).story.independent, false);
 });
+
+import { access, walker } from "./app/plan.js";
+test("Trasy druhé fáze pro všech šest hráčů, omezený výtah", () => {
+  assert.equal(tile(49, 25, access(5)), "locked");
+  for (let i = 0; i < 6; i++) {
+    for (const scene of [5, 7, 8]) {
+      const p = scene === 8 ? point([11 + i, 13]) : target(scene - 2, i);
+      const d = target(scene, i);
+      const path = route(p, d, access(scene));
+      assert.ok(path.length);
+      for (const step of path) {
+        const dx = step.x - p.x,
+          dy = step.y - p.y;
+        walker(scene)(p, dx, dy, Math.hypot(dx, dy));
+        assert.deepEqual(p, step);
+      }
+    }
+  }
+});
+test("S05–09 soukromí, kredity, odemčení, diskuse a remíza", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n <= 4; n++) act(0, "advance");
+  function solve(n) {
+    r.players.forEach((p, i) => {
+      Object.assign(p, target(n, i));
+      const task = act(i + 1, "interact").story.task;
+      assert.ok(task);
+      assert.equal(act(0, "sync").story.task, null);
+      const picks = p.task.order.map((_, j) => p.task.order.indexOf(j));
+      act(i + 1, "submit", { picks: task.ordered ? picks : picks.slice(0, 1) });
+      assert.equal(p.investigations[n], true);
+    });
+  }
+  solve(5);
+  assert.equal(r.festival.truth, 2);
+  for (let i = 1; i <= 4; i++) act(i, "pledge", { faction: "free_ports" });
+  assert.equal(act(0, "sync").story.faction, undefined);
+  solve(7);
+  assert.equal(r.festival.fool, false);
+  solve(8);
+  assert.equal(r.festival.truth, 3);
+  act(1, "ballot", { choice: 0 });
+  assert.equal(r.players[0].release, undefined);
+  for (let i = 1; i <= 4; i++) act(i, "ballot", { choice: i % 2 }, 30100);
+  assert.equal(r.festival.reason, "tie");
+  assert.equal(r.festival.truth, 4);
+  assert.equal(r.festival.stability, 4);
+});
+test("Vypršení úkolu bez kreditu a nouzový vstup do archivu", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n <= 4; n++) act(0, "advance");
+  Object.assign(r.players[0], target(5, 0));
+  act(1, "interact");
+  assert.equal(act(1, "submit", { picks: [0] }, 45100).story.complete, true);
+  assert.equal(r.players[0].investigations, undefined);
+  assert.equal(act(0, "sync", {}, 540100).story.fool, true);
+  assert.equal(r.festival.truth, 1);
+});
+
+test("Dva stejné důkazy nezvýší pravdu, opakovaný hlas nic nemění", () => {
+  const { act, r } = game(5);
+  for (let n = 1; n <= 4; n++) act(0, "advance");
+  for (const i of [0, 4]) {
+    const p = r.players[i];
+    Object.assign(p, target(5, i));
+    act(i + 1, "interact");
+    act(i + 1, "submit", { picks: [p.task.order.indexOf(0)] });
+  }
+  act(0, "advance");
+  assert.equal(r.festival.verified, 1);
+  assert.equal(r.festival.truth, 1);
+  for (let n = 6; n < 9; n++) act(0, "advance");
+  act(1, "ballot", { choice: 0 }, 30100);
+  act(1, "ballot", { choice: 1 }, 30101);
+  act(0, "sync", {}, 55100);
+  assert.equal(r.festival.publish, true);
+  assert.equal(r.festival.truth, 3);
+  assert.equal(r.festival.autonomy, 2);
+  assert.equal(r.festival.stability, 2);
+  act(0, "sync", {}, 56100);
+  assert.equal(r.festival.truth, 3);
+});

@@ -27,12 +27,17 @@ export const meetings = [
 ];
 export const point = ([x, y]) => ({ x: x * 32 + 16, y: y * 32 + 16 });
 export function target(scene, i) {
+  if (stations[scene])
+    return point(stations[scene][i % stations[scene].length]);
   return point(
     scene === 1 ? [24, 15] : scene === 2 ? [i % 2 ? 14 : 5, 16] : meetings[i],
   );
 }
 // The renderer and the server use the same tile types.
 export function tile(x, y, opened = false) {
+  if (opened === "archive")
+    return x >= 1 && x <= 26 && y >= 1 && y <= 15 ? "floor" : "wall";
+  if (opened === "service" && x >= 49 && x <= 50 && y === 25) return "locked";
   if (x < 2 || x > 57 || y < 2 || y > 32) return "void";
   if ((y >= 10 && y <= 12) || (y >= 22 && y <= 24)) return "hall";
   const col = Math.floor((x - 2) / 20),
@@ -41,7 +46,8 @@ export function tile(x, y, opened = false) {
   const middle = y >= 13 && y <= 21;
   const top = middle ? 13 : y < 10 ? 2 : 25;
   const bottom = middle ? 21 : top + 7;
-  if (col === 1 && y === 6) return "wall";
+  if (col === 1 && y === 6)
+    return opened && (dx === 7 || dx === 8) ? "door" : "wall";
   const doorway =
     ((dx === 7 || dx === 8) &&
       ((y === top && top !== 2) || (y === bottom && bottom !== 32))) ||
@@ -72,28 +78,79 @@ export function walk(p, x, y, dist, opened) {
 }
 
 // Route to a station through open doorways, even when it is off-screen.
-export function route(from, to) {
+// A reverse search serves both the overlay and automatic walking. Only
+// rebuild when the destination or the set of accessible doors changes.
+let cached;
+export function route(from, to, opened = false) {
   const key = (p) => Math.floor(p.y / 32) * 60 + Math.floor(p.x / 32);
-  const queue = [key(from)],
-    end = key(to),
-    prev = new Map([[queue[0], null]]);
-  for (let k = 0; k < queue.length; k++) {
-    const a = queue[k];
-    if (a === end) {
-      const path = [];
-      for (let n = end; n !== null; n = prev.get(n))
-        path.unshift(point([n % 60, Math.floor(n / 60)]));
-      return path;
+  const end = key(to),
+    start = key(from);
+  if (cached?.end !== end || cached.opened !== opened) {
+    const next = new Int16Array(60 * 34).fill(-1);
+    const queue = [end];
+    next[end] = end;
+    for (let k = 0; k < queue.length; k++) {
+      const a = queue[k];
+      for (const n of [a - 1, a + 1, a - 60, a + 60]) {
+        if (
+          next[n] !== -1 ||
+          !["hall", "door", "floor"].includes(
+            tile(n % 60, Math.floor(n / 60), opened),
+          )
+        )
+          continue;
+        next[n] = a;
+        queue.push(n);
+      }
     }
-    for (const n of [a - 1, a + 1, a - 60, a + 60]) {
-      if (
-        prev.has(n) ||
-        !["hall", "door", "floor"].includes(tile(n % 60, Math.floor(n / 60)))
-      )
-        continue;
-      prev.set(n, a);
-      queue.push(n);
-    }
+    cached = { end, opened, next };
   }
-  return [];
+  if (!(cached.next[start] >= 0)) return [];
+  const path = [];
+  for (let n = start; ; n = cached.next[n]) {
+    path.push(point([n % 60, Math.floor(n / 60)]));
+    if (n === end) return path;
+  }
+}
+
+export function inReach(player, d, scene) {
+  const dx = d.x - player.x,
+    dy = d.y - player.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 64) return false;
+  const probe = { x: player.x, y: player.y };
+  walker(scene)(probe, dx, dy, dist);
+  return Math.hypot(probe.x - d.x, probe.y - d.y) < 0.01;
+}
+
+export const stations = {
+  5: [
+    [14, 6],
+    [54, 6],
+    [45, 16],
+    [25, 28],
+  ],
+  7: [
+    [35, 5],
+    [34, 28],
+    [5, 29],
+  ],
+  8: [
+    [5, 5],
+    [22, 5],
+    [22, 11],
+    [5, 11],
+  ],
+};
+export function access(scene) {
+  return scene === 8
+    ? "archive"
+    : scene >= 9
+      ? true
+      : scene >= 5
+        ? "service"
+        : false;
+}
+export function walker(scene) {
+  return (p, x, y, d) => walk(p, x, y, d, access(scene));
 }

@@ -47,13 +47,13 @@ Během pohybu zabírá mapa celou plochu prohlížeče. Tlačítko se čtyřmi r
 
 V každé původní místnosti jsou průchody podél levé strany směrem na sever do Central Plaza a na jih k servisu, aréně a jádru. Nové zóny jsou zatím průchozí prostředí bez dalších misí. Animace kamery lze omezit v nastavení hlavního menu.
 
-## Harmony Live · příběhová fáze I
+## Harmony Live · příběhové fáze I a II
 
 V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojení hráčů, QR i oddělená TV fungují stejně jako v původním režimu. **Vytvořit hru** nadále spouští původní prototyp.
 
 Sólový náhled na /pribeh používá samostatnou relaci. Vyber **Spustit zkoušku**, sleduj trasu nebo klikni na **K cíli**. Interakci potvrdíš tlačítkem nebo E. Přes **Zkouška +** můžeš měnit pohled. Ke změně scény tu stačí jeden hráč. Na TV i ve zkoušce lze zapnout hudbu.
 
-Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hostitele. Hlasování při shodě či neúčasti vede k nahlášení AI. Ukázka končí pozvánkou do servisu. Další fáze a finální vyhodnocení S19 zatím nejsou součástí tohoto režimu. Test sólové verze spustíš příkazem `node scripts/festival.mjs` proti spuštěnému serveru.
+Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hostitele. Hlasování při shodě či neúčasti vede k nahlášení AI. Ve scénách S05–S09 hráči porovnávají důkazy, soukromě volí spolupráci, řadí podpisy a společně vstoupí do archivu. Na řešení u terminálu je 45 s. Závěrečné hlasování o zveřejnění má 30 s diskuse a 25 s na hlas, sólová zkouška přeskakuje diskusi. Ukázka končí výsledkem S09. S10–S19 včetně finálního vyhodnocení ještě nejsou hratelné. Test sólové verze spustíš příkazem `node scripts/festival.mjs` proti spuštěnému serveru.
 
 ## Odezva a pohyb
 
