@@ -1,3 +1,4 @@
+import { frames } from "./harbor.js";
 import { festivalFilms } from "./films.js";
 import { dialogue, epilogue, memories } from "./story.js";
 import { special, abilityView, alternate, feed } from "./abilities.js";
@@ -61,6 +62,8 @@ function next(r, now) {
   for (const player of r.players) {
     player.complete = false;
     delete player.task;
+    delete player.tour;
+    delete player.frameCard;
   }
 }
 export function festival(r, b, p, admin, now) {
@@ -109,12 +112,17 @@ export function festival(r, b, p, admin, now) {
       a.complete = true;
   if (scene === 19 && !r.paused) duel(r, b, i, time);
   const destination = (n) =>
-    p?.detour === n ? alternate : target(n, p?.jobs?.[n] ?? i);
+    p?.tour
+      ? point(frames[p.found ?? 0].at)
+      : p?.detour === n
+        ? alternate
+        : target(n, p?.jobs?.[n] ?? i);
   const assigned = (n) => !jobs[n] || p?.jobs?.[n] != null;
   const canMove = () =>
     !!p &&
     assigned(scene) &&
     (scene < 4 || !!stations[scene]) &&
+    !p.frameCard &&
     !p.task &&
     !(scene === 2 && p.quizStart != null && !p.complete);
   const near = () => inReach(p, destination(scene), scene);
@@ -134,7 +142,29 @@ export function festival(r, b, p, admin, now) {
           Object.assign(p, destination(scene));
         investigate(p, i, scene, b, time, stations[scene] && near());
       }
-      if (scene <= 3 && !p.complete) {
+      if (
+        scene <= 3 &&
+        !p.complete &&
+        (scene !== 2 || p.quizStart == null) &&
+        b.action === "film"
+      ) {
+        if (b.choice === "start" && (p.found ?? 0) < frames.length) {
+          p.tour = true;
+          p.frameCard = false;
+        } else if (b.choice === "back") {
+          p.tour = false;
+          p.frameCard = false;
+        }
+      }
+      if (scene <= 3 && !p.complete && p.tour) {
+        if (r.rehearsal && b.action === "travel")
+          Object.assign(p, destination(scene));
+        if (b.action === "interact" && near()) {
+          p.found = (p.found ?? 0) + 1;
+          p.frameCard = true;
+          p.tour = false;
+        }
+      } else if (scene <= 3 && !p.complete && !p.frameCard) {
         if (r.rehearsal && b.action === "travel")
           Object.assign(p, destination(scene));
         if (scene === 2 && p.quizStart != null && time - p.quizStart >= 30000)
@@ -204,7 +234,12 @@ export function festival(r, b, p, admin, now) {
             : 0
           : Math.ceil(limit(f) - (time - f.started) / 1000),
       count: list.filter((a) => a.complete).length,
-      destination: active ? destination(current) : null,
+      hasReel: current === 12 && p?.found === frames.length,
+      film:
+        p && current <= 3
+          ? { found: p.found ?? 0, tour: !!p.tour, card: !!p.frameCard }
+          : null,
+      destination: active && !p.frameCard ? destination(current) : null,
       complete: p?.complete,
       testPassed:
         p && current >= 2 && (current > 2 || p.complete) ? !!p.credit : null,
@@ -244,6 +279,7 @@ export function festival(r, b, p, admin, now) {
       independent: current >= 5 ? f.independent : null,
       canMove:
         !!p &&
+        !p.frameCard &&
         assigned(current) &&
         (current < 4 || !!stations[current]) &&
         !p.task &&

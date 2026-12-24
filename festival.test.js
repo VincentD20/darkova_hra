@@ -87,7 +87,7 @@ test("Pauza pozastaví čas, při limitu dostanou hráči vzpomínku a bezpečno
   assert.equal(act(1, "sync", {}, 1300100).story.independent, false);
 });
 
-import { access, walker, district, venues } from "./app/plan.js";
+import { access, walker, district, venues, columns } from "./app/plan.js";
 test("Trasy druhé fáze pro všech šest hráčů, omezený výtah", () => {
   assert.equal(tile(49, 25, access(5)), "locked");
   for (let i = 0; i < 6; i++) {
@@ -477,7 +477,7 @@ test("Na každé přístupné místo vede cesta z náměstí", () => {
   for (const mode of [false, "service", true]) {
     const plaza = point([25, 18]);
     for (let y = 2; y <= 32; y++)
-      for (let x = 2; x <= 57; x++) {
+      for (let x = 2; x < columns; x++) {
         const cell = tile(x, y, mode);
         if (["hall", "floor", "door"].includes(cell)) {
           const venue = venues[district[y][x]];
@@ -491,4 +491,61 @@ test("Na každé přístupné místo vede cesta z náměstí", () => {
         }
       }
   }
+});
+
+import { frames } from "./app/harbor.js";
+import { walkingRoute, clear } from "./app/plan.js";
+test("Ostrov • soukromá sbírka, podmínka dosahu a návrat k lístku", () => {
+  const { act, r } = game(4);
+  const p = r.players[0];
+  for (const [index, frame] of frames.entries()) {
+    const d = act(1, "film", { choice: "start" }).story.destination;
+    assert.deepEqual(d, point(frame.at));
+    assert.equal(act(1, "interact").story.film.found, index);
+    assert.equal(act(1, "travel").story.film.found, index);
+    Object.assign(p, d);
+    const f = act(1, "interact").story;
+    assert.equal(f.film.found, index + 1);
+    assert.equal(f.film.card, true);
+    assert.equal(f.complete, false);
+    assert.equal(act(1, "interact").story.film.found, index + 1);
+    assert.equal(act(2, "sync").story.film.found, 0);
+    assert.equal(act(0, "sync").story.film, null);
+  }
+  assert.deepEqual(
+    act(1, "film", { choice: "back" }).story.destination,
+    target(1, 0),
+  );
+  assert.equal(act(1, "film", { choice: "start" }).story.film.tour, false);
+});
+test("Navigace po ostrově a ve městě respektuje celý obrys postavy", () => {
+  for (const scene of [1, 2, 3, 5, 7, 11, 13]) {
+    const zone = access(scene);
+    const goals = [
+      ...frames.map((f) => point(f.at)),
+      ...spawn.map((_, i) => target(scene, i)),
+    ];
+    for (const from of goals)
+      for (const to of goals) {
+        const p = { ...from };
+        assert.ok(clear(p.x, p.y, zone));
+        for (const end of walkingRoute(p, to, zone)) {
+          const dx = end.x - p.x,
+            dy = end.y - p.y;
+          walk(p, dx, dy, Math.hypot(dx, dy), zone);
+          assert.ok(Math.hypot(end.x - p.x, end.y - p.y) < 0.001);
+        }
+        assert.ok(Math.hypot(p.x - to.x, p.y - to.y) < 0.001);
+      }
+  }
+});
+
+test("S12 • soukromá projekce jen pro hráče se všemi záběry", () => {
+  const { act, r } = game(4);
+  r.players[0].found = 3;
+  r.players[1].found = 2;
+  for (let n = 1; n < 12; n++) act(0, "advance");
+  assert.equal(act(1, "sync").story.hasReel, true);
+  assert.equal(act(2, "sync").story.hasReel, false);
+  assert.equal(act(0, "sync").story.hasReel, false);
 });

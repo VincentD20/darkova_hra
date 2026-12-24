@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { move } from "./game";
-import { walker, access, route, inReach } from "./plan";
+import { walker, access, walkingRoute, inReach } from "./plan";
 import { integrate, backlogMs, speed } from "./motion";
 import { newToken, rehearsal, preview } from "./api/rehearsal";
 
@@ -39,19 +39,13 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     const g = state.current;
     if (g.path) return cancel();
     const view = g.view;
-    const path = route(
+    const path = walkingRoute(
       view.players[view.me],
       view.story.destination,
       access(view.story.scene),
     );
     if (path.length) {
-      g.path = path.filter(
-        (p, i) =>
-          !i ||
-          i === path.length - 1 ||
-          2 * p.x !== path[i - 1].x + path[i + 1].x ||
-          2 * p.y !== path[i - 1].y + path[i + 1].y,
-      );
+      g.path = path;
       follow(true);
     }
   }
@@ -77,7 +71,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
   }
   async function send(action, extra = {}) {
     const g = state.current;
-    if (["switch", "travel", "restart", "interact", "ability"].includes(action))
+    if (
+      ["film", "switch", "travel", "restart", "interact", "ability"].includes(
+        action,
+      )
+    )
       cancel();
     const background = action === "sync" || action === "move";
     if (g.busy) {

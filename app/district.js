@@ -1,5 +1,6 @@
 import { memo } from "react";
 import { bridges, district, venues, gardens, tile } from "./plan";
+import Harbor from "./harbor-view";
 import { Avatar } from "./crew";
 
 // Compile the shared street plan once. A single path per surface keeps
@@ -8,6 +9,7 @@ const surfaces = {},
   edges = [];
 district.forEach((row, y) =>
   row.forEach((kind, x) => {
+    if (x >= 58) return;
     const key = typeof kind === "object" ? "entrance" : kind;
     const left = x * 32,
       top = y * 32;
@@ -40,7 +42,9 @@ const groves = Array.from({ length: 43 }, (_, i) => [
   34 - ((i * 47) % 66),
 ]).concat(
   Array.from({ length: 38 }, (_, i) => [i * 55 - 30, 1090 + ((i * 19) % 62)]),
-  Array.from({ length: 22 }, (_, i) => [1868 + ((i * 47) % 66), i * 52]),
+  Array.from({ length: 22 }, (_, i) => [1868 + ((i * 47) % 66), i * 52]).filter(
+    ([, y]) => y < 310 || (y > 415 && y < 810) || y > 925,
+  ),
 );
 function Tree({ x, y, i }) {
   return (
@@ -477,6 +481,7 @@ export const Scene = memo(function Scene({
         strokeWidth="3"
         strokeDasharray="30 7"
       />
+      <Harbor crisis={crisis && !power} />
       <Waterfront />
       <Promenade />
       {groves.map(([x, y], i) => (

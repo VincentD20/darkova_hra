@@ -1,3 +1,4 @@
+import { screening } from "./harbor";
 import { Narrator, Questions } from "./voice";
 import { Dialogue, Aftermath } from "./dialogue";
 import { useState } from "react";
@@ -140,6 +141,16 @@ export function Campaign({ s, send, restart }) {
             : "Sestra podává fotografii přes pult ve světle baterky."}{" "}
           Stejná tvář jako na festivalu. Jiné jméno.
         </p>
+      )}
+      {f.hasReel && (
+        <details className="screening">
+          <summary>Nabídnout Lině film z ostrova</summary>
+          {screening.map(([name, text]) => (
+            <p key={text}>
+              <strong>{name}</strong> · „{text}“
+            </p>
+          ))}
+        </details>
       )}
       {n === 12 && f.memory && (
         <details>

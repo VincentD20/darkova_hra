@@ -76,3 +76,10 @@ Chůze vychází ze změny souřadnic hráče. V nastavení hlavního menu lze o
 Ve scéně S04 dostane hráč, který Miru minul, soukromou záložní nahrávku. Nabídka ze S06 ovlivní jeho zprávu v S11. Odpovědi ze S12 a S15 se vrátí v následujících rozhovorech. TV dostává veřejnou verzi. V sólové zkoušce stačí pro ochranu služeb v S11 a svědectví v S12 jeden hráč. Ve skupině je potřeba alespoň polovina hráčů zaokrouhlená nahoru.
 
 Po S18 má skupina 35 sekund na epilog. Pokud všichni potvrdí dočtení, výsledky se otevřou dřív. Hostitel může scénu ukončit. Opakovaná remíza nebo hlasování bez hlasů vede k dočasné dohodě. Rozstřel o dárek začíná až po epilogu.
+
+### Ostrov a Ztracený film
+
+V prvních třech scénách Harmony Live otevři **Film · 0/3**. Na ostrov vedou dvě lávky. Tlačítko u názvu místa spustí automatickou chůzi, kterou přerušíš pohybem nebo tlačítkem Zastavit. Vyber **Vzít záběr**. V nabídce **Trasa** se dá kdykoliv vrátit k hlavnímu úkolu. Čas mezitím běží. Sbírka je pro každého hráče soukromá a nemění soutěžní body. V S12 může hráč se třemi záběry nabídnout Lině projekci.
+
+- `node scripts/harbor.mjs` prověří na běžícím serveru průchod ostrovem, uložení a projekci. Proměnná PORT určuje místní port.
+- `node scripts/sound-list.mjs > sound-list.json` sestaví produkční seznam replik, jejich variant a požadovaných ruchů. Jména souborů jsou plánované cíle pro Sound. Skript nevytváří zvukové nahrávky.

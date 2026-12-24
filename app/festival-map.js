@@ -1,5 +1,5 @@
 import { memo, useEffect, useState, useMemo } from "react";
-import { route, access, stations, target } from "./plan";
+import { columns, walkingRoute, access, stations, target } from "./plan";
 import { Scene } from "./district";
 import { Walker, Fool, Mira, Traffic } from "./performers";
 export default function FestivalMap({ s, onTarget, near }) {
@@ -20,7 +20,7 @@ export default function FestivalMap({ s, onTarget, near }) {
   const points = useMemo(
     () =>
       d
-        ? route({ x: tx * 32, y: ty * 32 }, d, zone)
+        ? walkingRoute({ x: tx * 32, y: ty * 32 }, d, zone)
             .map((v) => v.x + "," + v.y)
             .join(" ")
         : "",
@@ -32,7 +32,7 @@ export default function FestivalMap({ s, onTarget, near }) {
       ? Math.max(640, 1024 / ratio)
       : archive
         ? Math.max(544, 896 / ratio)
-        : Math.max(1088, 1920 / ratio);
+        : Math.max(1088, (columns * 32) / ratio);
   const w = h * ratio;
   return (
     <svg
@@ -51,7 +51,8 @@ export default function FestivalMap({ s, onTarget, near }) {
           style={{
             transform:
               "translate(" +
-              (w / 2 - (me?.x ?? (origin ? 512 : archive ? 448 : 960))) +
+              (w / 2 -
+                (me?.x ?? (origin ? 512 : archive ? 448 : columns * 16))) +
               "px," +
               (h * 0.5 - (me?.y ?? (origin ? 320 : archive ? 272 : 544))) +
               "px)",

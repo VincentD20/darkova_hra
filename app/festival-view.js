@@ -1,3 +1,4 @@
+import { frames, restored } from "./harbor";
 import { Narrator, VoiceCaption } from "./voice";
 import { Dialogue } from "./dialogue";
 import Sequence from "./sequence";
@@ -102,6 +103,31 @@ export default function FestivalView({
     n = f.scene,
     me = s.players[s.me],
     d = f.destination;
+  const tour = f.film?.tour;
+  const [book, setBook] = useState(null);
+  const album =
+    f.film &&
+    !f.complete &&
+    !f.quiz &&
+    !s.paused &&
+    (f.film.card || book === n + "-" + s.me);
+  const depart = useRef(false);
+  useEffect(() => {
+    if (depart.current && tour && !following && !s.paused && d) {
+      depart.current = false;
+      navigate();
+    }
+    if (!tour || s.paused) depart.current = false;
+  }, [tour, s.paused, d?.x, d?.y, following]);
+  function chooseFilm(choice) {
+    setBook(null);
+    if (choice === "start" && tour) {
+      if (!following && !near) navigate();
+      return;
+    }
+    depart.current = choice === "start";
+    send("film", { choice });
+  }
   const roaming = n <= 3 || [5, 7, 8].includes(n) || n === 17 || f.job != null;
   const station =
     jobs[n]?.[f.job] ??
@@ -147,7 +173,7 @@ export default function FestivalView({
           near={near}
           s={s}
           onTarget={
-            d && me && !s.paused && !f.quiz
+            d && me && !s.paused && !f.quiz && !album
               ? () => (near ? send("interact") : !following && navigate())
               : undefined
           }
@@ -213,18 +239,101 @@ export default function FestivalView({
         </>
       )}
       {(demo || !me) && <Music scene={n} paused={s.paused} />}
+      {f.film && !f.complete && !f.quiz && !s.paused && !album && (
+        <button
+          className="filmTicket"
+          onClick={() => {
+            if (following) navigate();
+            setBook(n + "-" + s.me);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <rect
+              x="2"
+              y="4"
+              width="20"
+              height="16"
+              rx="3"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="2"
+            />
+            <path
+              d="M4 7H20M4 17H20"
+              stroke="currentColor"
+              strokeDasharray="2 2"
+              strokeWidth="2"
+            />
+            <path d="M10 9L15 12L10 15Z" fill="currentColor" />
+          </svg>
+          {tour ? "Trasa" : "Film"} · {f.film.found}/3
+        </button>
+      )}
+      {album && (
+        <div
+          role="dialog"
+          aria-label="Ztracený film"
+          className="storyCard filmAlbum"
+        >
+          <small>VEDLEJŠÍ PŘÍBĚH　 /　 {f.film.found} ze 3</small>
+          <h2>Ztracený film</h2>
+          {!f.film.found && (
+            <p>
+              V promítací kabině zůstala prázdná cívka. Někdo na ni napsal
+              „Nezahazovat, i kdybych to sama chtěla.“ Najdi na ostrově tři
+              záběry.
+            </p>
+          )}
+          {frames.slice(0, f.film.found).map(({ place, caption }) => (
+            <p key={place}>
+              <strong>{place}</strong> · {caption}
+            </p>
+          ))}
+          {f.film.found === frames.length ? (
+            <blockquote>{restored}</blockquote>
+          ) : (
+            <>
+              <p>
+                Čas scény běží dál. K filmu se můžeš vrátit během prvních tří
+                scén.
+              </p>
+              <button onClick={() => chooseFilm("start")}>
+                {tour ? "Pokračovat" : "Jít na místo"} ·{" "}
+                {frames[f.film.found].place}
+              </button>
+            </>
+          )}
+          <button className="outline" onClick={() => chooseFilm("back")}>
+            Zpět k hlavnímu úkolu
+          </button>
+        </div>
+      )}
       {roaming && !f.task && !f.quiz && (
         <>
           <h3 className="objective">
-            {jobs[n] ? (me ? station : "Společná mise") : titles[n]}
+            {tour
+              ? "Ztracený film"
+              : jobs[n]
+                ? me
+                  ? station
+                  : "Společná mise"
+                : titles[n]}
             {!me && " · " + f.count + "/" + s.players.length}
           </h3>
           <div className="introShot" key={n}>
             {n === 1 && <City />}
             <div>
               <small>METROPOLIS　 /　 S{String(n).padStart(2, "0")}</small>
-              <h2>{jobs[n] ? (me ? station : "Společná mise") : titles[n]}</h2>
-              <p>{line}</p>
+              <h2>
+                {tour
+                  ? "Ztracený film"
+                  : jobs[n]
+                    ? me
+                      ? station
+                      : "Společná mise"
+                    : titles[n]}
+              </h2>
+              <p>{tour ? frames[f.film.found].place : line}</p>
               {n === 3 && me && (
                 <small>{f.testPassed ? "Test splněn" : "Test uzavřen"}</small>
               )}
@@ -292,7 +401,7 @@ export default function FestivalView({
           }
         />
       )}
-      {roaming && !f.task && !s.paused && me && (
+      {roaming && !f.task && !s.paused && me && !album && (
         <>
           <div className="controls" hidden={!!f.quiz}>
             <div
@@ -328,24 +437,28 @@ export default function FestivalView({
               ) : (
                 <>
                   <p>
-                    {n === 1
-                      ? "Vyzvedni si vstupenku"
-                      : n === 2
-                        ? "Přihlas se do kvízu"
-                        : n === 3
-                          ? "Najdi Miru v davu"
-                          : station}
+                    {tour
+                      ? frames[f.film.found].place
+                      : n === 1
+                        ? "Vyzvedni si vstupenku"
+                        : n === 2
+                          ? "Přihlas se do kvízu"
+                          : n === 3
+                            ? "Najdi Miru v davu"
+                            : station}
                   </p>
                   {near ? (
                     <button
                       className="interact"
                       onClick={() => send("interact")}
                     >
-                      {n >= 5
-                        ? "Prověřit"
-                        : ["", "Vzít lístek", "Spustit kvíz", "Oslovit Miru"][
-                            n
-                          ]}{" "}
+                      {tour
+                        ? "Vzít záběr"
+                        : n >= 5
+                          ? "Prověřit"
+                          : ["", "Vzít lístek", "Spustit kvíz", "Oslovit Miru"][
+                              n
+                            ]}{" "}
                       <kbd aria-hidden="true">E</kbd>
                     </button>
                   ) : (
@@ -382,16 +495,29 @@ export default function FestivalView({
               )}
             </div>
           </div>
-          {!f.complete && !f.quiz && [1, 2, 3, 5, 7, 8, 17].includes(n) && (
-            <VoiceCaption
-              key={n + "-" + s.me}
-              f={f}
-              paused={s.paused}
-              fallback={
-                n === 1 && !near ? "Klepnutím na mapu dojdeš ke stánku." : null
-              }
-            />
+          {tour && (
+            <p className="caption">
+              <strong>Ostrov • {f.film.found + 1}/3</strong>
+              {near
+                ? "Našel jsi kousek filmu. Seber ho."
+                : "Sleduj zlatou stopu. Přes tlačítko Trasa se můžeš kdykoliv vrátit k hlavnímu úkolu."}
+            </p>
           )}
+          {!tour &&
+            !f.complete &&
+            !f.quiz &&
+            [1, 2, 3, 5, 7, 8, 17].includes(n) && (
+              <VoiceCaption
+                key={n + "-" + s.me}
+                f={f}
+                paused={s.paused}
+                fallback={
+                  n === 1 && !tour && !near
+                    ? "Klepnutím na mapu dojdeš ke stánku."
+                    : null
+                }
+              />
+            )}
           {n === 2 && f.complete && (
             <p className="caption">
               {f.testPassed ? "Správně!" : "Test uzavřen."} Zatím můžeš

@@ -1,3 +1,6 @@
+import { shoreline, piers, scenery } from "./harbor.js";
+export const columns = 81;
+export const rows = 34;
 // Each footprint is a union of inclusive floor rectangles. A one-tile
 // perimeter forms the facade. Entrances cut through it at street level.
 export const venues = [
@@ -154,8 +157,8 @@ export const gardens = [
   [56, 11],
   [56, 12],
 ];
-export const district = Array.from({ length: 34 }, (_, y) =>
-  Array.from({ length: 60 }, (_, x) =>
+export const district = Array.from({ length: rows }, (_, y) =>
+  Array.from({ length: columns }, (_, x) =>
     x < 2 || x > 57 || y < 2 || y > 32 ? "void" : "hall",
   ),
 );
@@ -183,6 +186,14 @@ for (const y of [23, 24]) {
   for (let x = 2; x <= 57; x++)
     if (!bridges.some(([start, width]) => x >= start && x < start + width))
       district[y][x] = "water";
+}
+for (const [x, y, right, bottom, prop] of [
+  ...shoreline,
+  ...piers,
+  ...scenery,
+]) {
+  for (let j = y; j <= bottom; j++)
+    for (let i = x; i <= right; i++) district[j][i] = prop ? "wall" : "hall";
 }
 export const spawn = [
   [25, 18],
@@ -222,9 +233,9 @@ export function tile(x, y, opened = false) {
       : "door";
   return cell === "garden" ? "wall" : cell;
 }
-export function clear(x, y, opened = false) {
-  for (const a of [x - 12, x + 12])
-    for (const b of [y - 10, y + 10]) {
+export function clear(x, y, opened = false, margin = 0) {
+  for (const a of [x - 12 - margin, x + 12 + margin])
+    for (const b of [y - 10 - margin, y + 10 + margin]) {
       const type = tile(Math.floor(a / 32), Math.floor(b / 32), opened);
       if (!["floor", "hall", "door"].includes(type)) return false;
     }
@@ -245,20 +256,20 @@ export function walk(p, x, y, dist, opened) {
 // rebuild when the destination or the set of accessible doors changes.
 let cached;
 export function route(from, to, opened = false) {
-  const key = (p) => Math.floor(p.y / 32) * 60 + Math.floor(p.x / 32);
+  const key = (p) => Math.floor(p.y / 32) * columns + Math.floor(p.x / 32);
   const end = key(to),
     start = key(from);
   if (cached?.end !== end || cached.opened !== opened) {
-    const next = new Int16Array(60 * 34).fill(-1);
+    const next = new Int16Array(columns * rows).fill(-1);
     const queue = [end];
     next[end] = end;
     for (let k = 0; k < queue.length; k++) {
       const a = queue[k];
-      for (const n of [a - 1, a + 1, a - 60, a + 60]) {
+      for (const n of [a - 1, a + 1, a - columns, a + columns]) {
         if (
           next[n] !== -1 ||
           !["hall", "door", "floor"].includes(
-            tile(n % 60, Math.floor(n / 60), opened),
+            tile(n % columns, Math.floor(n / columns), opened),
           )
         )
           continue;
@@ -271,7 +282,7 @@ export function route(from, to, opened = false) {
   if (!(cached.next[start] >= 0)) return [];
   const path = [];
   for (let n = start; ; n = cached.next[n]) {
-    path.push(point([n % 60, Math.floor(n / 60)]));
+    path.push(point([n % columns, Math.floor(n / columns)]));
     if (n === end) return path;
   }
 }
@@ -332,4 +343,47 @@ export function access(scene) {
 }
 export function walker(scene) {
   return (p, x, y, d) => walk(p, x, y, d, access(scene));
+}
+
+// Skip grid corners only where the entire avatar has line of sight.
+// Keep a small margin for rounding and the navigation arrival tolerance.
+export function walkingRoute(from, to, zone = false) {
+  const path = route(from, to, zone);
+  if (path.length < 3) return path;
+  const turns = path.filter(
+    (p, i) =>
+      !i ||
+      i === path.length - 1 ||
+      2 * p.x !== path[i - 1].x + path[i + 1].x ||
+      2 * p.y !== path[i - 1].y + path[i + 1].y,
+  );
+  const result = [turns[0]];
+  for (let i = 1; i < turns.length; i++) {
+    const start = result.at(-1);
+    let end = i;
+    while (end + 1 < turns.length) {
+      const dx = turns[end + 1].x - start.x,
+        dy = turns[end + 1].y - start.y;
+      const steps = Math.ceil(Math.hypot(dx, dy) / 3);
+      let blocked = false;
+      for (let j = 1; j < steps; j++) {
+        if (
+          !clear(
+            start.x + (dx * j) / steps,
+            start.y + (dy * j) / steps,
+            zone,
+            3,
+          )
+        ) {
+          blocked = true;
+          break;
+        }
+      }
+      if (blocked) break;
+      end++;
+    }
+    result.push(turns[end]);
+    i = end;
+  }
+  return result;
 }
