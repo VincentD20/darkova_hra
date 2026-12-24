@@ -174,6 +174,36 @@ export function play(r, b, now = Date.now()) {
     for (const a of list) a.moved = now - 100;
     r.phase = "play";
   }
+  if (action === "rematch") {
+    check(
+      admin &&
+        r.story &&
+        !r.rehearsal &&
+        r.phase === "play" &&
+        r.festival?.scene === 19 &&
+        r.festival.winner != null,
+      "Nejdřív dokončete vyhlášení výsledků.",
+    );
+    const players = list.map(
+      (
+        { name, token, seat, last, familyProfileId, winnerEligible, recovery },
+        i,
+      ) => ({
+        name,
+        token,
+        seat,
+        last,
+        familyProfileId,
+        winnerEligible,
+        recovery,
+        x: 300 + (i % 3) * 60,
+        y: i < 3 ? 160 : 200,
+      }),
+    );
+    delete r.festival;
+    Object.assign(r, room(token), { players });
+    return play(r, { action: "sync", token }, now);
+  }
   if (action === "reset") {
     check(admin);
     delete r.festival;

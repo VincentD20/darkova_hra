@@ -815,12 +815,11 @@ export default function FestivalView({
           )}
         </>
       )}
-      {s.admin && (
+      {s.admin && n < 19 && (
         <Director
           key={n + "-" + !!f.runoff + "-" + !!f.epilogue}
           s={s}
           send={send}
-          demo={demo}
         />
       )}
       {s.paused && <PauseCard s={s} send={send} />}

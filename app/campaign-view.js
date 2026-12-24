@@ -73,6 +73,22 @@ function Results({ s, send, restart }) {
         </div>
       )}
       {r.lot && <p>Po dvou shodných kolech rozhodl los.</p>}
+      {r.winner == null && r.contenders && (
+        <>
+          <p>
+            V rozstřelu hrají{" "}
+            {r.contenders.map((i) => s.players[i].name).join(", ")} · Zbývá{" "}
+            {s.story.remaining} s
+          </p>
+          <p role="status">
+            {r.answered
+              ? "Odpověď je uložená. Čekáme na ostatní."
+              : r.question
+                ? "Vyber jednu odpověď. Po odeslání ji už nezměníš."
+                : "Sleduj výsledky. Odpovídají jen účastníci rozstřelu."}
+          </p>
+        </>
+      )}
       {r.question && (
         <div>
           <p>{r.question[0]}</p>
@@ -102,6 +118,40 @@ function Results({ s, send, restart }) {
         </p>
       )}
       {restart && <button onClick={restart}>Hrát znovu</button>}
+      {!restart && s.admin && r.winner != null && (
+        <button
+          onClick={() => {
+            if (
+              confirm(
+                "Vrátit celou skupinu do čekárny? Profily zůstanou, výsledky se smažou.",
+              )
+            )
+              send("rematch");
+          }}
+        >
+          Hrát znovu se stejnou skupinou
+        </button>
+      )}
+      {!restart && s.admin && r.winner != null && (
+        <button
+          className="outline"
+          onClick={() => {
+            if (
+              confirm(
+                s.family
+                  ? "Odpojit hráče i TV, zrušit osobní kódy hráčů a vymazat výsledky? Vznikne nová pozvánka. Rodinné profily zůstanou v místnosti."
+                  : "Odpojit všechny hráče, zrušit jejich osobní kódy a vymazat výsledky?",
+              )
+            )
+              send("reset");
+          }}
+        >
+          Odpojit hráče a začít s novou skupinou
+        </button>
+      )}
+      {!restart && !s.admin && r.winner != null && (
+        <p>Hostitel může spustit další hru. Zůstaň připojený.</p>
+      )}
     </>
   );
 }

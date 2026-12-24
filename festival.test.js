@@ -1092,3 +1092,16 @@ test("Rozehrané desky odmítnou cizí a poškozené tahy", () => {
       );
   }
 });
+
+test("Pauza zmrazí hru, ale dál ukazuje výpadek a návrat spojení", () => {
+  const { act } = game(4);
+  const start = act(0, "pause").story.remaining;
+  const paused = act(0, "sync", {}, 8100);
+  assert.equal(paused.players[0].online, false);
+  assert.equal(paused.story.remaining, start);
+  act(1, "sync", {}, 8200);
+  const current = act(0, "sync", {}, 8300);
+  assert.equal(current.players[0].online, true);
+  assert.equal(current.players[1].online, false);
+  assert.equal(current.story.remaining, start);
+});

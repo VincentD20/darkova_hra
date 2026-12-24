@@ -834,3 +834,20 @@ html[data-motion="off"] .director {
   }
   .opening .menu button { font-size: 16px; padding: 14px; }
 }
+.returnKey {
+  max-width: 470px;
+  margin: 12px auto;
+  border: 1px solid var(--border);
+  background: #101f33;
+  border-radius: 12px;
+  padding: 0 12px;
+}
+.returnKey summary {
+  padding: 13px 0;
+  color: #a4efff;
+  cursor: pointer;
+  font-size: 14px;
+}
+.returnKey p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
+.returnKey code { display: block; font: 15px var(--mono); overflow-wrap: anywhere; user-select: all; }
+.returnKey button { margin: 12px auto; }

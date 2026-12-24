@@ -88,7 +88,7 @@ export function Vote({ s, send, labels }) {
   );
 }
 
-export function Director({ s, send, demo }) {
+export function Director({ s, send }) {
   const f = s.story;
   const [confirm, ask] = useState(false);
   const vote = [4, 9, 14, 18].includes(f.scene) && !f.epilogue;
@@ -141,16 +141,6 @@ export function Director({ s, send, demo }) {
             ))}
         </>
       )}
-      {f.scene === 19 &&
-        !demo &&
-        (confirm ? (
-          <>
-            <button onClick={() => ask(false)}>Zrušit</button>
-            <button onClick={() => send("reset")}>Potvrdit reset</button>
-          </>
-        ) : (
-          <button onClick={() => ask(true)}>Vrátit do lobby</button>
-        ))}
     </div>
   );
 }

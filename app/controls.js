@@ -353,8 +353,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       view &&
       !confirm(
         view.admin
-          ? "Odpojením ztratíš ovládání této místnosti. Opravdu odejít?"
-          : "Po odchodu se do rozehrané hry nepřipojíš zpět. Opravdu odejít?",
+          ? "K obnovení ovládání budeš potřebovat osobní kód hostitele. Opravdu odejít?"
+          : "K návratu budeš potřebovat osobní kód z čekárny. Opravdu odejít?",
       )
     )
       return;

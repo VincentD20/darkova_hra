@@ -1,5 +1,5 @@
 import { useState } from "react";
-export default function PrivateRoom({ send, back, initial }) {
+export default function PrivateRoom({ send, back, initial, recover }) {
   const [code, C] = useState(initial),
     [invite, I] = useState(""),
     [profiles, P] = useState(null),
@@ -141,6 +141,14 @@ export default function PrivateRoom({ send, back, initial }) {
             }}
           >
             Jsem hostitel
+          </button>
+          <button
+            type="button"
+            className="outline"
+            disabled={busy}
+            onClick={recover}
+          >
+            Vrátit se osobním kódem
           </button>
         </>
       )}

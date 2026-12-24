@@ -446,7 +446,7 @@ export function festival(r, b, p, admin, now) {
       name,
       x,
       y,
-      online: time - last < 6000,
+      online: now - last < 6000,
     })),
     story: {
       scene: current,
@@ -585,6 +585,11 @@ export function festival(r, b, p, admin, now) {
               stability: f.stability,
               autonomy: f.autonomy,
               round: f.round,
+              contenders: f.winner == null ? f.contenders : undefined,
+              answered:
+                f.winner == null &&
+                f.contenders.includes(i) &&
+                f.answers[i] != null,
               question:
                 f.winner == null &&
                 f.contenders.includes(i) &&

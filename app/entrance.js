@@ -153,6 +153,35 @@ export function Feedback({ s }) {
   }, []);
   return null;
 }
+function RecoveryKey({ s }) {
+  const [copied, set] = useState(false);
+  const key = s.code + "-" + s.recovery.match(/.{6}/g).join("-");
+  return (
+    <details className="returnKey" onToggle={() => set(false)}>
+      <summary>Uložit osobní kód pro návrat</summary>
+      <p>
+        Jen pro tebe. Kód převede{" "}
+        {s.admin ? "ovládání místnosti" : "tvůj profil"} na jiné zařízení.
+        Nesdílej ho ani ho neukazuj na TV.
+      </p>
+      <code>{key}</code>
+      <button
+        className="exit"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(key);
+            set(true);
+          } catch {
+            const sel = window.getSelection();
+            sel.selectAllChildren(document.querySelector(".returnKey code"));
+          }
+        }}
+      >
+        {copied ? "Zkopírováno" : "Kopírovat osobní kód"}
+      </button>
+    </details>
+  );
+}
 export function Entrance({ demo, send, prologue }) {
   useEffect(() => {
     if (!demo || prologue) {
@@ -192,8 +221,43 @@ export function Entrance({ demo, send, prologue }) {
       </article>
       {screen === "settings" ? (
         <Settings close={() => show("home")} />
+      ) : screen === "recover" ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const raw = new FormData(e.currentTarget)
+              .get("key")
+              .replace(/[\s-]/g, "")
+              .toLowerCase();
+            send("recover", { code: raw.slice(0, 6), key: raw.slice(6) });
+          }}
+        >
+          <small>OBNOVA SPOJENÍ</small>
+          <h2>Zpátky do hry</h2>
+          <label>
+            Osobní kód z čekárny
+            <input
+              name="key"
+              required
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="Vlož celý osobní kód"
+            />
+          </label>
+          <p>Obnovíš svou roli i postup. Původní kartu tím odpojíš.</p>
+          <button>Obnovit připojení</button>
+          <button type="button" className="back" onClick={() => show("home")}>
+            ← Hlavní menu
+          </button>
+        </form>
       ) : screen === "private" ? (
-        <PrivateRoom send={send} back={() => show("home")} initial={code} />
+        <PrivateRoom
+          recover={() => show("recover")}
+          send={send}
+          back={() => show("home")}
+          initial={code}
+        />
       ) : screen === "join" ? (
         <form
           onSubmit={(e) => {
@@ -226,6 +290,13 @@ export function Entrance({ demo, send, prologue }) {
             />
           </label>
           <button>Vstoupit do hry　→</button>
+          <button
+            type="button"
+            className="outline"
+            onClick={() => show("recover")}
+          >
+            Vrátit se osobním kódem
+          </button>
           <button type="button" className="back" onClick={() => show("home")}>
             ← Hlavní menu
           </button>
@@ -255,7 +326,7 @@ export function Entrance({ demo, send, prologue }) {
             <span>＋</span> Vytvořit hru <small>HOSTITEL</small>
           </button>
           <button className="outline" onClick={() => show("join")}>
-            <span>→</span> Připojit se <small>HRÁČ</small>
+            <span>→</span> Připojit se <small>I NÁVRAT</small>
           </button>
           <button className="outline" onClick={() => show("private")}>
             ◈　Soukromá hra
@@ -312,6 +383,7 @@ export function Lobby({ s, send }) {
         </div>
         {!me && <QRCodeSVG value={url} size={180} marginSize={4} />}
       </div>
+      {s.recovery && <RecoveryKey s={s} />}
       <small>HRÁČI　{online} / 6　 ·　 MINIMUM 4</small>
       <div className="slots">
         {Array.from({ length: 6 }, (_, i) => {

@@ -39,7 +39,36 @@ export async function POST(req) {
           { headers: { "Cache-Control": "no-store" } },
         );
       }
-      const view = r.rehearsal ? preview(r, b) : play(r, b);
+      // Recovery keys are independent of room invitations and TV access.
+      if (b.action === "recover") {
+        if (
+          r.rehearsal ||
+          typeof b.key !== "string" ||
+          !/^[a-f0-9]{24}$/.test(b.key)
+        )
+          throw Error("Neplatný osobní kód.");
+        const player = r.players.find((a) => a.recovery === b.key);
+        if (!player && r.recovery !== b.key)
+          throw Error("Neplatný osobní kód.");
+        b.token = randomBytes(24).toString("hex");
+        if (player) player.token = b.token;
+        else r.host = b.token;
+      }
+      const view = r.rehearsal
+        ? preview(r, b)
+        : play(
+            r,
+            b.action === "recover" ? { action: "sync", token: b.token } : b,
+          );
+      if (b.action === "reset" && view.admin && !r.rehearsal && r.family) {
+        r.family.invite = randomBytes(6).toString("hex");
+        view.tvKey = r.tvKey = randomBytes(24).toString("hex");
+      }
+      if (!r.rehearsal && view.phase === "lobby") {
+        const owner = view.admin ? r : r.players[view.me];
+        if (owner)
+          view.recovery = owner.recovery ??= randomBytes(12).toString("hex");
+      }
       if (r.family) decorateRoom(r, view);
       return Response.json(
         { ...view, code, token: b.token },
