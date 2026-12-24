@@ -83,3 +83,11 @@ V prvních třech scénách Harmony Live otevři **Film · 0/3**. Na ostrov vedo
 
 - `node scripts/harbor.mjs` prověří na běžícím serveru průchod ostrovem, uložení a projekci. Proměnná PORT určuje místní port.
 - `node scripts/sound-list.mjs > sound-list.json` sestaví produkční seznam replik, jejich variant a požadovaných ruchů. Jména souborů jsou plánované cíle pro Sound. Skript nevytváří zvukové nahrávky.
+
+### Porada a tajné hlasování
+
+Ve společné hře mají hráči v S04, S09, S14 a S18 nejdřív 30 sekund na diskusi, potom 25 sekund na odpověď. V opakované volbě S18 mají 20 sekund. Ťuknutím vyber možnost nebo **Zdržet se**. Výběr můžeš upravit až do stisknutí **Potvrdit hlas**. TV ukazuje počet odpovědí včetně zdržení a stav připojení. Sólová zkouška přeskakuje diskusi.
+
+Hostitel může mimo hlasování svolat poradu. Ta zastaví čas scény, kvízu, terminálů i výpadku. Během hlasování je k dispozici běžná pauza. Při potížích s pohybem zvol **Pauza → Vyprostit**, zkontroluj jméno a potvrď přesun. Hráč s otevřeným úkolem se vrátí ke stanici, ostatní na start dané zóny. Přesun nemění skóre.
+
+Lokální kontrola běžícího serveru pomocí `node scripts/meeting.mjs` vytvoří testovací místnost se čtyřmi hráči. V oddělených kontextech Chromia ověří hostitele, jednu hráčskou obrazovku a veřejnou TV. Zbývající tři hráče připojí přes API.

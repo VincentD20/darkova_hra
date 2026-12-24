@@ -1,3 +1,4 @@
+import { Vote, Director, PauseCard } from "./meeting";
 import { frames, restored } from "./harbor";
 import { Narrator, VoiceCaption } from "./voice";
 import { Dialogue } from "./dialogue";
@@ -360,25 +361,18 @@ export default function FestivalView({
             </blockquote>
           )}
           <Dialogue f={f} line={f.dialogue} />
-          <p>
-            Hlasovalo {f.count} / {s.players.length}
-          </p>
-          {me && !f.complete && !s.paused && (
-            <>
-              <button onClick={() => send("ballot", { choice: 0 })}>
-                Nahlásit AI
-              </button>
-              <button onClick={() => send("ballot", { choice: 1 })}>
-                Pátrat samostatně
-              </button>
-            </>
-          )}
+          <Vote
+            key={s.me}
+            s={s}
+            send={send}
+            labels={["Nahlásit AI", "Pátrat samostatně"]}
+          />
         </div>
       )}
-      {!s.paused && (n === 6 || n === 9) && (
-        <Briefing key={s.me} s={s} send={send} />
+      {(n === 6 || n === 9) && (
+        <Briefing key={n + "-" + s.me} s={s} send={send} />
       )}
-      {f.task && !s.paused && (
+      {f.task && (
         <Terminal
           key={n + "-" + s.me + "-" + !!f.task.retry}
           task={f.task}
@@ -386,7 +380,7 @@ export default function FestivalView({
           send={send}
         />
       )}
-      {n >= 10 && !roaming && !s.paused && (
+      {n >= 10 && !roaming && (
         <Campaign
           key={n + "-" + s.me + "-" + !!f.epilogue + "-" + !!f.runoff}
           s={s}
@@ -547,27 +541,14 @@ export default function FestivalView({
         </>
       )}
       {s.admin && (
-        <div className="directorTools">
-          {n < 19 && (
-            <>
-              <button onClick={() => send("pause")}>
-                {s.paused ? "Pokračovat" : "Pauza"}
-              </button>
-              <button disabled={s.paused} onClick={() => send("advance")}>
-                {f.epilogue
-                  ? "Zobrazit výsledky"
-                  : [4, 9, 14, 18].includes(n)
-                    ? "Uzavřít hlasování"
-                    : "Další scéna"}
-              </button>
-            </>
-          )}
-          {n === 19 && !demo && (
-            <button onClick={() => send("reset")}>Vrátit do lobby</button>
-          )}
-        </div>
+        <Director
+          key={n + "-" + !!f.runoff + "-" + !!f.epilogue}
+          s={s}
+          send={send}
+          demo={demo}
+        />
       )}
-      {s.paused && <h3 className="paused">Pauza</h3>}
+      {s.paused && <PauseCard s={s} send={send} />}
     </section>
   );
 }

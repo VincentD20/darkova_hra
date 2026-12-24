@@ -69,11 +69,11 @@ for (const count of [4, 5, 6])
     assert.equal(tv.story.role, null);
     assert.ok(!JSON.stringify(tv).includes("credit"));
     assert.notEqual(act(1, "sync").story.memory, act(2, "sync").story.memory);
-    act(1, "ballot", { choice: 1 });
-    act(1, "ballot", { choice: 0 });
+    act(1, "ballot", { choice: 1 }, 30100);
+    act(1, "ballot", { choice: 0 }, 30100);
     assert.equal(r.players[0].choice, 1);
     for (let i = 2; i <= count; i++)
-      act(i, "ballot", { choice: i <= Math.ceil(count / 2) ? 1 : 0 });
+      act(i, "ballot", { choice: i <= Math.ceil(count / 2) ? 1 : 0 }, 30100);
     assert.equal(r.festival.scene, 5);
     assert.equal(act(0, "sync").story.independent, count === 5);
     assert.equal(r.festival.autonomy, count === 5 ? 2 : 1);
@@ -548,4 +548,74 @@ test("S12 • soukromá projekce jen pro hráče se všemi záběry", () => {
   assert.equal(act(1, "sync").story.hasReel, true);
   assert.equal(act(2, "sync").story.hasReel, false);
   assert.equal(act(0, "sync").story.hasReel, false);
+});
+
+test("S04 • diskuse před volbou, uzamčená abstence a skrytý hlas", () => {
+  const { act, r } = game(4);
+  for (let i = 1; i <= 3; i++) act(0, "advance");
+  assert.equal(act(1, "ballot", { choice: 1 }).story.discussion, 30);
+  assert.equal(act(2, "abstain").story.count, 0);
+  assert.equal(act(0, "huddle").paused, false);
+  assert.equal(act(1, "abstain", {}, 30100).story.count, 1);
+  act(1, "ballot", { choice: 1 }, 30101);
+  assert.equal(r.players[0].choice, undefined);
+  act(2, "ballot", { choice: 1 }, 30102);
+  const tv = act("a", "sync", {}, 30103);
+  assert.equal(tv.story.count, 2);
+  for (const p of tv.players)
+    assert.deepEqual(Object.keys(p).sort(), ["name", "online", "x", "y"]);
+  assert.equal(act(3, "ballot", { choice: 0 }, 55100).story.scene, 5);
+  assert.equal(r.festival.independent, true);
+});
+test("Porada zmrazí kvíz, záchrana patří jen správci při běžné pauze", () => {
+  const { act, r } = game(4);
+  act(0, "advance");
+  const p = r.players[0];
+  Object.assign(p, target(2, 0));
+  act(1, "interact");
+  assert.equal(act(1, "huddle").paused, false);
+  assert.equal(act(0, "huddle").story.huddle, true);
+  assert.equal(
+    act(1, "answer", { answer: "Matrix" }, 90100).story.quiz.seconds,
+    30,
+  );
+  act(0, "rescue", { player: 0 }, 90100);
+  assert.equal(p.x, target(2, 0).x);
+  assert.equal(act(0, "pause", {}, 90100).story.huddle, false);
+  assert.equal(
+    act(1, "answer", { answer: "Matrix" }, 90101).story.testPassed,
+    true,
+  );
+  act(0, "pause", {}, 90102);
+  act(2, "rescue", { player: 0 }, 90103);
+  assert.equal(p.x, target(2, 0).x);
+  act(0, "rescue", { player: 0 }, 90104);
+  assert.equal(p.x, point(spawn[0]).x);
+  assert.equal(p.credit, true);
+  assert.equal(act(2, "sync", {}, 90105).story.rescued, undefined);
+});
+test("Zdržení ve druhém kole nepřijme opožděnou zprávu prvního kola", () => {
+  const { act, r } = game(4);
+  for (let i = 1; i < 18; i++) act(0, "advance");
+  for (let i = 1; i <= 4; i++)
+    act(i, "decide", { choice: i % 2, round: 0 }, 30100);
+  assert.equal(act(1, "abstain", { round: 0 }, 30101).story.count, 0);
+  for (let i = 1; i <= 4; i++) act(i, "abstain", { round: 1 }, 30102);
+  assert.equal(r.festival.temporary, true);
+  assert.equal(r.festival.epilogue, true);
+});
+test("Záchrana během kvízu zachová dosah i čas na odpověď", () => {
+  const { act, r } = game(4);
+  act(0, "advance");
+  Object.assign(r.players[0], target(2, 0));
+  act(1, "interact");
+  act(0, "pause", {}, 2100);
+  Object.assign(r.players[0], { x: 0, y: 0 });
+  act(0, "rescue", { player: 0 }, 4100);
+  act(0, "pause", {}, 7100);
+  assert.equal(act(1, "sync", {}, 7100).story.quiz.seconds, 28);
+  assert.equal(
+    act(1, "answer", { answer: "Matrix" }, 7200).story.testPassed,
+    true,
+  );
 });

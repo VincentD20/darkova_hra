@@ -45,6 +45,7 @@ try {
   await click("Jít k cíli");
   await click("Oslovit Miru");
   await click("Pátrat samostatně");
+  await click("Potvrdit hlas");
   await p.getByText(/Rowan posílá souřadnice/).waitFor();
   assert.equal(requests, 0);
   console.log("PASS local actions, routing and steering without API");

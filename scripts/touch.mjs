@@ -49,7 +49,7 @@ try {
   await p.getByText(/modrý odznak/).waitFor();
   await tap("Zkouška +");
   await tap("Pozastavit");
-  await p.locator(".paused").waitFor();
+  await p.locator(".pausedCard").waitFor();
   await tap("Zkouška +");
   await tap("Pokračovat");
   await tap("Zkouška +");
@@ -70,6 +70,7 @@ try {
   ])
     await tap(name);
   await tap("Kontinuita");
+  await tap("Potvrdit hlas");
   await p.getByText(/Kamera zůstala vypnutá/).waitFor();
   await tap("Přejít k výsledkům");
   await p.getByText("Dárek získává Alex").waitFor();

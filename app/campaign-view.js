@@ -1,3 +1,4 @@
+import { Vote } from "./meeting";
 import { screening } from "./harbor";
 import { Narrator, Questions } from "./voice";
 import { Dialogue, Aftermath } from "./dialogue";
@@ -197,8 +198,8 @@ export function Campaign({ s, send, restart }) {
       )}
       {n === 16 && <Questions />}
       {n === 18 && f.runoff && <blockquote>Remíza · druhé kolo</blockquote>}
-      {f.discussion > 0 ? (
-        <p>Diskuse · hlasování začne za {f.discussion} s</p>
+      {n === 14 || n === 18 ? (
+        <Vote s={s} send={send} labels={choices} />
       ) : s.me < 0 || f.complete ? (
         <p>
           Hotovo {f.count} / {s.players.length}

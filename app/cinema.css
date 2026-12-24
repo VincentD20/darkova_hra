@@ -795,3 +795,43 @@
 @media(min-width:721px) and (max-width:980px) {
   .immersive .festival .filmTicket {top:calc(var(--top) + 105px)}
 }
+
+/* Private ballots and host-led discussions */
+.festival .assembly {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.festival .assembly>div {display:grid;justify-items:center;gap:3px;padding:8px 3px;border-radius:12px;background:#110e2580}
+.festival .assembly svg {width:44px}
+.festival .assembly strong {max-width:100%;overflow-wrap:anywhere;font-size:14px;color:#ffe4b9}
+.festival .assembly span {color:#81e7cd;font-size:12px}
+.festival .assembly [data-away=true] {color:#ffc480}
+.immersive .festival .assembly button {margin:3px 0;padding:8px;font-size:12px}
+.festival .votePanel {border-top:1px solid #ffc78169;margin-top:12px;padding-top:12px}
+.festival .voteStats {display:flex;justify-content:space-between;gap:8px;font-size:14px;flex-wrap:wrap}
+.festival .voteStats b {color:#ffc57c}
+.festival .voteOptions {display:grid;gap:7px;margin:12px 0}
+.immersive .festival .voteOptions button,.festival .voteOptions span {margin:0;padding:12px;text-align:left;border-radius:10px}
+.festival .voteOptions span {background:#ffffff0b}
+.immersive .festival .voteOptions button[aria-pressed=true] {background:#15494b;border-color:#76dfcc;color:#d2fff5;box-shadow:inset 4px 0 #76dfcc}
+.immersive .festival .voteOptions button[aria-pressed=true]:after {content:"✓";float:right}
+.immersive .festival .storyCard .castVote {width:100%;margin:0}
+.festival .pauseCurtain {position:absolute;inset:0;background:#100e26cf;z-index:4}
+.festival .directorTools {z-index:5;width:max-content;max-width:96vw;justify-content:center;flex-wrap:wrap}
+.festival .storyCard.pausedCard {max-height:62dvh}
+@media(min-width:850px){
+.festival:has(.assembly) .storyCard {width:min(82vw,880px);max-height:74dvh}
+.festival .assembly {grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
+.festival .voteOptions {grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+}
+.festival[data-paused]>.storyCard {display:none}
+@media(min-width:900px){
+.immersive .festival .storyCard:has(.votePanel .assembly) {
+  width:min(94vw,1300px);text-align:left;
+}
+.immersive .festival:not([data-paused]) .storyCard:has(.votePanel .assembly) {
+  padding-right:min(46vw,630px);
+}
+.festival .storyCard:has(.assembly) .votePanel {
+  position:absolute;right:2%;top:0;width:44%;border:0;
+}
+.immersive .festival:not([data-paused]) .storyCard:has(.votePanel .assembly) {min-height: min(74dvh,590px)}
+.festival .votePanel .assembly {grid-template-columns:repeat(3,minmax(0,1fr))}
+}

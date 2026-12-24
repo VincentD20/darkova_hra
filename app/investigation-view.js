@@ -1,3 +1,4 @@
+import { Vote } from "./meeting";
 import { Narrator } from "./voice";
 import { Dialogue } from "./dialogue";
 import Switchboard from "./switchboard";
@@ -132,9 +133,7 @@ export function Briefing({ s, send }) {
     );
   return (
     <div className="storyCard terminal">
-      <small>
-        VYSÍLÁNÍ　 /　 {f.count} z {s.players.length} hlasů
-      </small>
+      <small>VYSÍLÁNÍ　 /　 S09</small>
       <h2>Pravda teď, nebo nejprve bezpečí?</h2>
       <p>
         {f.fool
@@ -145,20 +144,11 @@ export function Briefing({ s, send }) {
       </p>
       <Narrator f={f} />
       <Dialogue f={f} line={f.dialogue} />
-      {f.discussion > 0 ? (
-        <p>Diskuse · hlasování začne za {f.discussion} s</p>
-      ) : ready ? (
-        <>
-          <button onClick={() => send("ballot", { choice: 0 })}>
-            Zveřejnit okamžitě
-          </button>
-          <button onClick={() => send("ballot", { choice: 1 })}>
-            Nejdřív zajistit služby
-          </button>
-        </>
-      ) : (
-        f.complete && <p>Hlas uložen.</p>
-      )}
+      <Vote
+        s={s}
+        send={send}
+        labels={["Zveřejnit okamžitě", "Nejdřív zajistit služby"]}
+      />
     </div>
   );
 }

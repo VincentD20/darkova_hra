@@ -43,7 +43,17 @@ const durations = [
   0, 120, 180, 180, 120, 180, 180, 180, 180, 55, 180, 300, 240, 240, 55, 180,
   180, 240, 55,
 ];
+function voting(f) {
+  return !f.epilogue && [4, 9, 14, 18].includes(f.scene);
+}
+function debate(r, time) {
+  const f = r.festival;
+  return voting(f) && !f.runoff && !r.rehearsal
+    ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))
+    : 0;
+}
 function limit(f) {
+  if (f.scene === 4) return 55;
   if (f.epilogue) return 35;
   return f.scene === 18 && f.runoff ? 20 : durations[f.scene];
 }
@@ -87,6 +97,8 @@ export function festival(r, b, p, admin, now) {
   if (b.action === "pause") {
     if (r.paused) f.pauseTime = now;
     else {
+      delete f.huddle;
+      delete f.rescued;
       const delta = now - f.pauseTime;
       f.started += delta;
       if (f.offlineUntil) f.offlineUntil += delta;
@@ -100,13 +112,46 @@ export function festival(r, b, p, admin, now) {
   while (f.scene < 19 && time - f.started >= limit(f) * 1000)
     next(r, f.started + limit(f) * 1000);
   const scene = f.scene;
-  const discussion =
-    [9, 14, 18].includes(scene) &&
-    !f.epilogue &&
-    !(scene === 18 && f.runoff) &&
-    !r.rehearsal
-      ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))
-      : 0;
+  const discussion = debate(r, time);
+  const rescueZone = scene <= 3 || !!stations[scene];
+  if (admin && b.scene === scene && scene < 19) {
+    if (b.action === "huddle" && !r.paused && !voting(f) && !f.epilogue) {
+      r.paused = true;
+      f.huddle = true;
+      f.pauseTime = now;
+    }
+    if (
+      b.action === "rescue" &&
+      r.paused &&
+      !f.huddle &&
+      rescueZone &&
+      Number.isInteger(b.player) &&
+      list[b.player]
+    ) {
+      const j = b.player,
+        a = list[j],
+        zone = access(scene);
+      const safe =
+        zone === "archive"
+          ? [11 + j, 13]
+          : zone === "origin"
+            ? [13 + j, 8]
+            : spawn[j];
+      const atStation =
+        !a.complete && (a.task || (scene === 2 && a.quizStart != null));
+      Object.assign(
+        a,
+        atStation
+          ? a.detour === scene
+            ? alternate
+            : target(scene, a.jobs?.[scene] ?? j)
+          : point(safe),
+      );
+      a.budget = 0;
+      a.moved = now;
+      f.rescued = j;
+    }
+  }
   for (const a of list)
     if (a.task && time - a.task.start >= (scene >= 11 ? 60000 : 45000))
       a.complete = true;
@@ -127,9 +172,23 @@ export function festival(r, b, p, admin, now) {
     !(scene === 2 && p.quizStart != null && !p.complete);
   const near = () => inReach(p, destination(scene), scene);
   if (!r.paused && b.scene === scene) {
-    if (admin && b.action === "advance") next(r, time);
+    if (
+      admin &&
+      b.action === "advance" &&
+      (b.round == null || b.round === Number(!!f.runoff)) &&
+      (b.epilogue == null || b.epilogue === !!f.epilogue)
+    )
+      next(r, time);
     else if (p) {
       if (canMove()) consume(p, b, time, true, walker(scene));
+      if (
+        b.action === "abstain" &&
+        voting(f) &&
+        !discussion &&
+        !p.complete &&
+        (scene !== 18 || b.round === Number(!!f.runoff))
+      )
+        p.complete = true;
       special(p, i, r, b, time);
       if (scene >= 10 && !discussion) decide(p, b, f);
       if (
@@ -190,6 +249,8 @@ export function festival(r, b, p, admin, now) {
       }
       if (
         scene === 4 &&
+        !discussion &&
+        !p.complete &&
         p.choice == null &&
         b.action === "ballot" &&
         [0, 1].includes(b.choice)
@@ -294,13 +355,10 @@ export function festival(r, b, p, admin, now) {
       fool: f.fool,
       publish: f.publish,
       reason: f.reason,
-      discussion:
-        [9, 14, 18].includes(current) &&
-        !f.epilogue &&
-        !(current === 18 && f.runoff) &&
-        !r.rehearsal
-          ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))
-          : 0,
+      discussion: debate(r, time),
+      huddle: !!f.huddle,
+      rescueZone: admin && (current <= 3 || !!stations[current]),
+      rescued: admin ? f.rescued : undefined,
       job: p?.jobs?.[current],
       network: f.network,
       runoff: f.runoff,

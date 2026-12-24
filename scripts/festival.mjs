@@ -37,6 +37,7 @@ try {
   await p.reload();
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/footage.png" });
   await button("Pátrat samostatně").click();
+  await button("Potvrdit hlas").click();
   await p.getByText(/Rowan posílá souřadnice/).waitFor();
   assert.equal(await p.locator("table").count(), 0);
   const station = async () => {
@@ -64,6 +65,7 @@ try {
     "Obnova",
     "Ověřit pořadí",
     "Zveřejnit okamžitě",
+    "Potvrdit hlas",
   ])
     await button(label).click();
   await p.getByText(/Důkazy jsou venku/).waitFor();
@@ -93,6 +95,7 @@ try {
   await choose(
     "Záznam kamery i analogového čidla",
     "Udržet nezávislé spojení",
+    "Potvrdit hlas",
     "Žádat vysvětlení",
     "Kdo byl první?",
   );
@@ -106,6 +109,7 @@ try {
     "Centrální donucení · Izolovat",
     "Potvrdit zapojení",
     "Nová dohoda",
+    "Potvrdit hlas",
   );
   await p.getByText(/Kameru jsem zapnula sama/).waitFor();
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/epilog.png" });
