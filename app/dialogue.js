@@ -1,3 +1,4 @@
+import Horizon from "./horizon";
 import { Narrator } from "./voice";
 import { conversation } from "./lines";
 const faces = {
@@ -118,7 +119,11 @@ export function Aftermath({ s, send }) {
           ? "Dohoda do příští volby"
           : ["První vlak", "Právo odmítnout", "Čas na obnovu"][e.index]}
       </h2>
+      <Horizon ending={e} />
       <p>{e.ending}</p>
+      {e.rescue && <p>{e.rescue}</p>}
+      {e.archive && <p>{e.archive}</p>}
+      {e.letter && <p className="postcard">{e.letter}</p>}
       <Narrator f={f} />
       <p>
         {e.services} {e.records} {e.voices}

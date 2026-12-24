@@ -1,3 +1,4 @@
+import { supply } from "./reserve.js";
 import { scan, plates } from "./vault.js";
 import { dispatcher } from "./dispatch.js";
 import { makeBoard, verifyBoard } from "./activities.js";
@@ -231,6 +232,7 @@ export function festival(r, b, p, admin, now) {
           p.pad = b.choice;
       }
       special(p, i, r, b, time);
+      if (b.action === "supply") supply(f, p, b);
       if (scene >= 10 && !discussion) decide(p, b, f);
       if (
         p.pad == null &&
@@ -467,7 +469,8 @@ export function festival(r, b, p, admin, now) {
           : null,
       dialogue: f.epilogue ? null : dialogue(f, p),
       recording: current === 4 && !!p && !p.metMira,
-      epilogue: f.epilogue ? epilogue(f) : null,
+      epilogue: f.epilogue ? epilogue(f, p) : null,
+      backup: current === 18 ? f.backup : undefined,
       paired: !!f.paired,
       coupling:
         current === 11 && !r.rehearsal

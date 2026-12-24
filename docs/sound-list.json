@@ -676,6 +676,22 @@
       ]
     },
     {
+      "file": "speech/8f66124427d1.mp3",
+      "speaker": "Vypravěč",
+      "text": "Díky záloze se čerpadla rozběhla dřív, než na oddělení došla voda.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/767b45d926b6.mp3",
+      "speaker": "Vypravěč",
+      "text": "Ve schránce leží mosazný klíč. Bára připsala „Táta ti drží místo v lodi. V šest. Vezmi si svetr.“",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
       "file": "speech/7ac1339abaca.mp3",
       "speaker": "Lina Sen",
       "text": "Kamera zůstala vypnutá. Dneska jsem zvládla první minutu. Zítra si možná pustím druhou.",
@@ -700,9 +716,25 @@
       ]
     },
     {
+      "file": "speech/902a3247b4b9.mp3",
+      "speaker": "Vypravěč",
+      "text": "Záložní chlazení udrželo paměťový modul v chodu. Lidé mohou odmítnout další zásahy do vzpomínek.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
       "file": "speech/093549080ee2.mp3",
       "speaker": "Vypravěč",
       "text": "Centrum dál řídí obnovu. Nucené přepisy zůstávají pozastavené. Vale má za týden předstoupit před lidi a vysvětlit, kdy jim řízení vrátí.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/8109b99e3765.mp3",
+      "speaker": "Vypravěč",
+      "text": "Záložní síť přenesla do přístavu poslední kopii protokolu.",
       "scenes": [
         "epilog"
       ]
@@ -748,9 +780,49 @@
       ]
     },
     {
+      "file": "speech/2f0f6fe29698.mp3",
+      "speaker": "Vypravěč",
+      "text": "Čtvrti si předávají opis žádosti 417. První místní rada zve žadatelku k veřejnému slyšení, pokud o ně stojí.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/eacaf2bda099.mp3",
+      "speaker": "Vypravěč",
+      "text": "Bára ti poslala dvě vstupenky. Na zadní straně stojí „Hana tentokrát pustí film až do konce. Sedni si k nám.“",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
       "file": "speech/60fd66fa3510.mp3",
       "speaker": "Lina Sen",
       "text": "Kameru jsem zapnula sama. Začala jsem třikrát. Nakonec jsem řekla obě jména a ukázala jim, jak se skládá ten pták.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/d9703d36f9ef.mp3",
+      "speaker": "Vypravěč",
+      "text": "První odvolání podle nové dohody má číslo 417. Pod zamítavým razítkem přibylo jediné slovo. Znovu.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/584561e0a40e.mp3",
+      "speaker": "Vypravěč",
+      "text": "Vale připne žádost 417 k hlášení o obnově. Na poslední straně je ručně dopsaná otázka. Kdo ji zamítl?",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/4e6cfaa06b5d.mp3",
+      "speaker": "Vypravěč",
+      "text": "Žádost 417 zůstává na stole volební komise. Tentokrát má číslo jednací.",
       "scenes": [
         "epilog"
       ]

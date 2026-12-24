@@ -125,10 +125,18 @@ try {
     "Nemocnice · Zachovat",
     "Centrální donucení · Izolovat",
     "Potvrdit zapojení",
-    "Nová dohoda",
-    "Potvrdit hlas",
   );
+  if (process.env.RESERVE) {
+    await p.locator(".reserve summary").click();
+    await button("Paměť").click();
+    for (const tank of "ABBCCABCABBCCA") await button("Nádrž " + tank).click();
+    await button("Zapojit zálohu").click();
+    await p.getByText(/Záloha drží/).waitFor();
+  }
+  await choose("Nová dohoda", "Potvrdit hlas");
   await p.getByText(/Kameru jsem zapnula sama/).waitFor();
+  if (process.env.RESERVE) await p.getByText(/Záložní chlazení/).waitFor();
+  if (process.env.VAULT) await p.getByText(/První odvolání/).waitFor();
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/epilog.png" });
   assert.equal(await p.locator(".ranking").count(), 0);
   await p.reload();

@@ -336,6 +336,78 @@ const Origin = memo(function Origin() {
         strokeWidth="32"
         fill="#17132b"
       />
+      <defs>
+        <pattern
+          id="grate"
+          width="12"
+          height="12"
+          patternUnits="userSpaceOnUse"
+        >
+          <path d="M0 0H12V12" stroke="#68819d" opacity=".34" fill="none" />
+        </pattern>
+        <linearGradient id="glass">
+          <stop stopColor="#40667d" />
+          <stop offset=".45" stopColor="#98eedd" />
+          <stop offset="1" stopColor="#144757" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M44 74H225L299 148V480L240 539H45M982 141H821L720 242V450L803 533H982"
+        fill="none"
+        stroke="#392c53"
+        strokeWidth="58"
+      />
+      {[
+        [100, 129, 8],
+        [198, 129, 5],
+        [832, 192, 3],
+      ].map(([x, y, v], i) => (
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <path
+            d={`M0 52V115H${i === 2 ? -128 : 198 - x}L${512 - x} ${240 - y}`}
+            fill="none"
+            stroke="#43788b"
+            strokeWidth="12"
+          />
+          <rect
+            x="-36"
+            y="-75"
+            width="72"
+            height="150"
+            rx="14"
+            fill="#12162a"
+            stroke="#50627e"
+            strokeWidth="4"
+          />
+          <rect
+            x="-26"
+            y="-57"
+            width="52"
+            height="103"
+            rx="16"
+            fill="none"
+            stroke="#608699"
+            strokeWidth="3"
+          />
+          <rect
+            x="-22"
+            y={i ? 36 : -53}
+            width="44"
+            height={i ? 6 : 95}
+            rx="6"
+            fill="url(#glass)"
+          />
+          <path
+            d="M-21 -31h12M-21 -6h12M-21 19h12"
+            stroke="#efffff"
+            strokeWidth="3"
+          />
+          <text y="66" fill="#ccfaff" fontSize="16">
+            {"ABC"[i]} · {v} l
+          </text>
+        </g>
+      ))}
+      <rect x="36" y="38" width="950" height="561" rx="36" fill="url(#grate)" />
       {[100, 160, 230].map((r) => (
         <circle
           key={r}

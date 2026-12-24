@@ -62,20 +62,30 @@ for (let scene = 1; scene <= 18; scene++) {
         line(scene, pair);
       if (scene === 18) {
         const closing = {
-          epilogue: epilogue({
-            ...f,
-            ending: i % 3,
-            temporary: i === 6,
-            stability: flag ? 3 : 0,
-            truth: flag ? 3 : 0,
-            autonomy: flag ? 3 : 0,
-          }),
+          epilogue: epilogue(
+            {
+              ...f,
+              ending: i % 3,
+              backup: i % 3,
+              temporary: i === 6,
+              stability: flag ? 3 : 0,
+              truth: flag ? 3 : 0,
+              autonomy: flag ? 3 : 0,
+            },
+            { delivered: flag ? 0 : 2 },
+          ),
         };
         for (const text of [
           narration(closing),
-          ...["ending", "services", "records", "voices"].map(
-            (k) => closing.epilogue[k],
-          ),
+          ...[
+            "ending",
+            "services",
+            "records",
+            "voices",
+            "archive",
+            "rescue",
+            "letter",
+          ].map((k) => closing.epilogue[k]),
         ])
           line("epilog", ["Vypravěč", text]);
         for (const pair of conversation(closing)) line("epilog", pair);

@@ -115,7 +115,7 @@ export function dialogue(f, p) {
       return null;
   }
 }
-export function epilogue(f) {
+export function epilogue(f, p) {
   const ending = f.temporary
     ? "Žádný návrh nezískal mandát. Dočasná dohoda udrží služby v chodu do nové volby. Na radnici nechali místo pro datum dalšího hlasování."
     : [
@@ -125,6 +125,27 @@ export function epilogue(f) {
       ][f.ending];
   return {
     ending,
+    power: f.stability >= 3,
+    letter:
+      p?.delivered === 0
+        ? "Bára ti poslala dvě vstupenky. Na zadní straně stojí „Hana tentokrát pustí film až do konce. Sedni si k nám.“"
+        : p?.delivered === 2
+          ? "Ve schránce leží mosazný klíč. Bára připsala „Táta ti drží místo v lodi. V šest. Vezmi si svetr.“"
+          : null,
+    rescue: [
+      "Díky záloze se čerpadla rozběhla dřív, než na oddělení došla voda.",
+      "Záložní chlazení udrželo paměťový modul v chodu. Lidé mohou odmítnout další zásahy do vzpomínek.",
+      "Záložní síť přenesla do přístavu poslední kopii protokolu.",
+    ][f.backup],
+    archive: f.unsealed
+      ? f.temporary
+        ? "Žádost 417 zůstává na stole volební komise. Tentokrát má číslo jednací."
+        : [
+            "Čtvrti si předávají opis žádosti 417. První místní rada zve žadatelku k veřejnému slyšení, pokud o ně stojí.",
+            "První odvolání podle nové dohody má číslo 417. Pod zamítavým razítkem přibylo jediné slovo. Znovu.",
+            "Vale připne žádost 417 k hlášení o obnově. Na poslední straně je ručně dopsaná otázka. Kdo ji zamítl?",
+          ][f.ending]
+      : null,
     index: f.ending,
     temporary: f.temporary,
     services:

@@ -1,3 +1,4 @@
+import Reserve from "./reserve-view";
 import { Vote } from "./meeting";
 import { screening } from "./harbor";
 import { Narrator, Questions } from "./voice";
@@ -179,7 +180,12 @@ export function Campaign({ s, send, restart }) {
         <div className="moduleReport">
           {f.modules.map((ok, i) => (
             <span key={i} data-online={ok}>
-              {jobs[n === 14 ? 13 : 17][i]} · {ok ? "ověřeno" : "ruční režim"}
+              {jobs[n === 14 ? 13 : 17][i]} ·{" "}
+              {ok
+                ? "ověřeno"
+                : n === 18 && f.backup === i
+                  ? "záloha"
+                  : "ruční režim"}
             </span>
           ))}
         </div>
@@ -190,12 +196,16 @@ export function Campaign({ s, send, restart }) {
           střídat na hlídce.
         </p>
       )}
-      {n === 18 && f.modules && !f.modules.every(Boolean) && (
-        <p>
-          U neověřených modulů zůstaly ruční přepínače. Obyvatelé budou muset
-          dohlédnout na jejich obsluhu.
-        </p>
-      )}
+      {n === 18 && <Reserve s={s} send={send} />}
+      {n === 18 &&
+        f.backup == null &&
+        f.modules &&
+        !f.modules.every(Boolean) && (
+          <p>
+            U neověřených modulů zůstaly ruční přepínače. Obyvatelé budou muset
+            dohlédnout na jejich obsluhu.
+          </p>
+        )}
       {n === 16 && <Questions />}
       {n === 18 && f.runoff && <blockquote>Remíza · druhé kolo</blockquote>}
       {n === 14 || n === 18 ? (

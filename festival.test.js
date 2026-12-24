@@ -812,3 +812,63 @@ test("Archiv · po návratu z neaktivní karty nelze okamžitě odemknout desku"
   assert.equal(r.festival.latched, 0);
   assert.equal(r.festival.unsealed, undefined);
 });
+
+import { transfer } from "./app/reserve.js";
+import { epilogue as closingStory } from "./app/story.js";
+test("Chlazení · každé přelití zachová objem a zálohu lze použít jen na jediný poškozený modul", () => {
+  const { r, act } = game(4);
+  for (let n = 1; n < 18; n++) act(0, "advance");
+  Object.assign(r.festival, {
+    modules: [true, false, false],
+    truth: 2,
+    autonomy: 2,
+  });
+  const moves = [1, 5, 6, 5, 1, 5, 6];
+  let levels = [8, 0, 0];
+  for (const m of moves) {
+    levels = transfer(levels, m);
+    assert.equal(
+      levels.reduce((a, b) => a + b),
+      8,
+    );
+  }
+  assert.deepEqual(levels, [4, 4, 0]);
+  for (const bad of [
+    [],
+    [1, 5],
+    [-1],
+    [null],
+    [0],
+    [1.1],
+    [9],
+    Array(49).fill(1),
+  ])
+    assert.equal(
+      act(1, "supply", { choice: 1, moves: bad }).story.backup,
+      undefined,
+    );
+  assert.equal(act(1, "supply", { choice: 0, moves }).story.backup, undefined);
+  assert.equal(act(1, "supply", { choice: 1, moves }).story.backup, 1);
+  assert.equal(act(2, "supply", { choice: 2, moves }).story.backup, 1);
+  assert.equal(r.festival.autonomy, 3);
+  assert.equal(r.festival.truth, 2);
+  assert.deepEqual(r.festival.modules, [true, false, false]);
+});
+test("Osud žádosti závisí na konci a zpráva od Báry patří jen doručiteli", () => {
+  const versions = new Set();
+  for (const ending of [0, 1, 2, null]) {
+    const f = {
+      temporary: ending == null,
+      ending: ending ?? 1,
+      unsealed: true,
+    };
+    const e = closingStory(f);
+    assert.equal(e.letter, null);
+    assert.ok(e.archive);
+    versions.add(e.archive);
+    assert.match(closingStory(f, { delivered: 0 }).letter, /vstupenky/);
+    assert.match(closingStory(f, { delivered: 2 }).letter, /klíč/);
+    assert.equal(closingStory({ ...f, unsealed: false }).archive, null);
+  }
+  assert.equal(versions.size, 4);
+});

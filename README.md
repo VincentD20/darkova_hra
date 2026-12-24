@@ -117,3 +117,9 @@ V prvních třech scénách vyberte ✧ Bára, potom Jít k cíli a Oslovit Bár
 ### Archiv ve scéně 8
 
 Volitelná obnova záznamu 417 začíná před otevřením hlavního terminálu. Dva hráči si vyberou různé desky A a B, dojdou k nim a vydrží na místě současně tři sekundy. V sólo zkoušce se první deska po třech sekundách uzamkne a lze dojít ke druhé. Tlačítko Zpět vrací navigaci k hlavnímu úkolu. Obnova přidá týmu jeden bod pravdy až do maxima pěti a ve scéně 9 odhalí zamítnutou žádost. Průchod včetně desek ověří příkaz `VAULT=1 node scripts/festival.mjs`.
+
+### Nouzové chlazení a epilog
+
+Pokud v 17. scéně zůstal některý modul v ručním režimu, před odevzdáním hlasu v prvním kole scény 18 lze otevřít Nouzové chlazení. Diskuse a hlasování běží dál. Tým má jednu zálohu, rozhoduje první platné zapojení. Server přehraje až 48 přelití mezi nádržemi. Rozdělení 4 / 4 / 0 obnoví jeden bod stability, autonomie nebo pravdy podle vybraného modulu. Záloha nemění výsledek ověření ani osobní skóre.
+
+Epilog zohledňuje obnovený záznam 417, využití zálohy i osobní doručení vysílačky. Pro test kombinované cesty na běžícím buildu použijte `VAULT=1 RESERVE=1 node scripts/festival.mjs`.
