@@ -105,3 +105,7 @@ Na běžícím produkčním buildu spusťte `node scripts/startup.mjs` pro tři 
 V multiplayeru ve scénách 5 a 13 předá každý hráč trojici čísel uvedenému spoluhráči. Vlastní hodnoty získá od jiného hráče. Směr předávání se ve druhé misi otočí. Po 20 sekundách od otevření stanice se zobrazí záložní příjem. V sólo zkoušce se objeví okamžitě. TV a moderátor soukromé hodnoty nevidí.
 
 [Seznam nahrávek pro Sound](docs/sound-list.json) obsahuje české texty, mluvčí, scény, názvy souborů a popisy ruchů. Po změně scén jej obnovte příkazem `node scripts/sound-list.mjs > docs/sound-list.json`.
+
+Ve scéně 11 mají dva hráči po rozsvícení rozvodny šest sekund na společné potvrzení tlačítkem Pokračovat. Bonus se započítá pouze jednou při vyhodnocení scény. Ve zkoušce se koordinace nevyžaduje.
+
+Pro nasazení hotových MP3 použijte názvy ze seznamu v adresářích `public/speech/` a `public/effects/`. Build zahrne do přehrávače jen přítomné soubory. Přehrávač podporuje úvodní vyprávění scén, jejich konverzace a události z cueFor. Samostatné volitelné otázky, kvízy a ambientní smyčky nemají automatické přehrávání. Pokud chybí dabing, zůstávají titulky.

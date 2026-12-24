@@ -1,7 +1,7 @@
 import { memo, useEffect, useState, useMemo } from "react";
 import { columns, walkingRoute, access, stations, target } from "./plan";
 import { Scene } from "./district";
-import { Walker, Fool, Mira, Traffic } from "./performers";
+import { Walker, Fool, Mira, Traffic, Pedestrians } from "./performers";
 export default function FestivalMap({ s, onTarget, near }) {
   const [ratio, set] = useState(() =>
     typeof window === "undefined" ? 16 / 9 : innerWidth / innerHeight,
@@ -121,6 +121,7 @@ export default function FestivalMap({ s, onTarget, near }) {
           {!archive && !origin && (
             <>
               {s.story.scene <= 3 && <Fool />}
+              <Pedestrians paused={s.paused} crisis={s.story.scene >= 10} />
               <Traffic crisis={s.story.scene >= 10} />
               {s.story.scene === 3 && <Mira {...target(3, me ? s.me : 0)} />}
             </>

@@ -850,3 +850,7 @@
 @media(max-height:550px){.immersive .festival .storyCard.activity{max-height:64dvh}}
 .festival .radioSlip {background:#142c39;border-left:3px solid #6fe7d2;border-radius:6px;padding:7px 10px;margin:6px 0;font-size:13px;color:#d9fff8;overflow-wrap:anywhere}
 .festival .radioSlip b {display:inline-block;font:700 16px monospace;letter-spacing:1px;color:#ffd782;white-space:nowrap;margin-left:6px}
+@keyframes crossSquare {from{transform:translateX(0)}to{transform:translateX(var(--distance))}}
+.passers .crossing {animation:crossSquare linear infinite alternate}
+.passers.still * {animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.passers *{animation:none!important}}

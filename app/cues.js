@@ -1,3 +1,4 @@
+import { effect } from "./recordings.js";
 import { access, tile } from "./plan.js";
 
 const scenes = {
@@ -55,6 +56,7 @@ const notes = {
   winner: [392, 494, 587, 784, 988, 1175],
 };
 export function playCue(ctx, key, level) {
+  if (level && effect(key, level)) return;
   if (!ctx || !level || !notes[key] || ctx.state === "closed") return;
   const soft = key === "open" || key === "close" || key === "click";
   const long = key === "reveal" || key === "winner";

@@ -95,6 +95,23 @@ export function conversation(f) {
           "Až to uvidí výpravčí a přestane věřit vlastnímu rozpisu, kdo zastaví vlak?",
         ],
       ];
+    case 11:
+      return [
+        main,
+        [
+          "Rowan",
+          "Na tři, jo? Počkej… já vím, že se mi klepe hlas. Jen mi řekni, že tam ještě jsi.",
+        ],
+      ];
+    case 13:
+      return [
+        main,
+        ["Rowan", "Lino? Až budeš chtít, řekni první číslo. Já počkám."],
+        [
+          "Lina Sen",
+          "Počkej. Nechám si jedno sluchátko venku. Chci slyšet i vás.",
+        ],
+      ];
     case 12:
       return [
         main,
@@ -102,6 +119,14 @@ export function conversation(f) {
           "Lina Sen",
           "To jsem já? Proč si pamatuju, jak se ten pták skládá, a vás vůbec ne?",
         ],
+        ...(f.paired
+          ? [
+              [
+                "Rowan",
+                "Slyšíš to cvaknutí? Oba okruhy najednou. Na chodbě se rozsvítilo.",
+              ],
+            ]
+          : []),
       ];
     case 14:
       return [

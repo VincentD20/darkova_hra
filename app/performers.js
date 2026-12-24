@@ -207,3 +207,50 @@ export const Traffic = memo(function Traffic({ crisis }) {
     </g>
   );
 });
+
+// Short pedestrian routes confined to open pavement in plan.js.
+const crossings = [
+  [650, 531, 311, 2, 12],
+  [967, 629, -298, 4, 14],
+  [711, 374, 265, 1, 11],
+  [1201, 596, -203, 5, 9],
+];
+export const Pedestrians = memo(function Pedestrians({ paused, crisis }) {
+  return (
+    <g
+      className={"passers" + (paused ? " still" : "")}
+      aria-hidden="true"
+      opacity=".8"
+      pointerEvents="none"
+    >
+      {crossings.slice(0, crisis ? 2 : 4).map(([x, y, d, i, t]) => (
+        <g key={i} transform={"translate(" + x + " " + y + ")"}>
+          <g
+            className="crossing walking"
+            style={{
+              "--distance": d + "px",
+              animationDuration: (crisis ? t * 0.66 : t) + "s",
+              animationDelay: -i + "s",
+            }}
+          >
+            <g stroke="#182338" strokeWidth="1.4" strokeLinejoin="round">
+              <ellipse cy="12" rx="10" ry="3" fill="#14132d66" stroke="none" />
+              <path className="step" d="M-5 5h4v8h-5Z" fill="#283150" />
+              <path className="step reverse" d="M1 5h4l1 8H1Z" fill="#283150" />
+              <path
+                d="M-5 -3Q-10 0 -8 6L-5 5V8H6V4L8 6Q10 -3 4 -3Z"
+                fill={colors[i]}
+              />
+              <circle cy="-7" r="7" fill={i % 2 ? "#c9835d" : "#ffcb94"} />
+              <path
+                d="M-7 -6Q-10 -15 0 -15Q9 -15 7 -6L4 -10L0 -8L-4 -9Z"
+                fill={i === 4 ? "#edb94e" : "#573552"}
+              />
+              <path d="M-3 -7v2M3 -7v2M-5 -2L5 6" fill="none" />
+            </g>
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+});

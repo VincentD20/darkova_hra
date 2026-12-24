@@ -108,6 +108,7 @@ export function festival(r, b, p, admin, now) {
       delete f.rescued;
       const delta = now - f.pauseTime;
       f.started += delta;
+      if (f.pulse) f.pulse.until += delta;
       if (f.offlineUntil) f.offlineUntil += delta;
       for (const a of list) {
         if (a.quizStart != null) a.quizStart += delta;
@@ -206,6 +207,12 @@ export function festival(r, b, p, admin, now) {
       ) {
         if (r.rehearsal && stations[scene] && !p.task && b.action === "travel")
           Object.assign(p, destination(scene));
+        const switching =
+          scene === 11 &&
+          !r.rehearsal &&
+          !f.paired &&
+          b.action === "restore" &&
+          p.task?.board;
         investigate(
           p,
           i,
@@ -215,6 +222,12 @@ export function festival(r, b, p, admin, now) {
           stations[scene] && near(),
           f.channels?.[i],
         );
+        if (switching && !p.task.board) {
+          if (f.pulse && f.pulse.player !== i && time < f.pulse.until) {
+            f.paired = true;
+            delete f.pulse;
+          } else f.pulse = { player: i, until: time + 6000 };
+        }
       }
       if (
         scene <= 3 &&
@@ -373,6 +386,18 @@ export function festival(r, b, p, admin, now) {
       dialogue: f.epilogue ? null : dialogue(f, p),
       recording: current === 4 && !!p && !p.metMira,
       epilogue: f.epilogue ? epilogue(f) : null,
+      paired: !!f.paired,
+      coupling:
+        current === 11 && !r.rehearsal
+          ? {
+              paired: !!f.paired,
+              seconds: Math.max(
+                0,
+                Math.ceil(((f.pulse?.until ?? time) - time) / 1000),
+              ),
+              name: f.pulse && list[f.pulse.player].name,
+            }
+          : null,
       servicesHeld: current >= 12 ? f.servicesHeld : undefined,
       modules: [14, 18].includes(current) ? f.modules : undefined,
       memory:

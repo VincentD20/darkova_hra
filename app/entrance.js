@@ -1,3 +1,5 @@
+import { hasSpeech, readScene } from "./recordings";
+import { conversation, narration } from "./lines";
 import { cueFor, playCue } from "./cues";
 import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -37,6 +39,21 @@ function Settings({ close }) {
     >
       <small>METROPOLIS / SYSTÉM</small>
       <h2>Nastavení</h2>
+      {hasSpeech && (
+        <label>
+          Hlasitost dialogů
+          <input
+            type="range"
+            min="0"
+            max="100"
+            defaultValue={localStorage.voices ?? 75}
+            onChange={(e) => {
+              localStorage.voices = e.target.value;
+              document.dispatchEvent(new Event("voicelevel"));
+            }}
+          />
+        </label>
+      )}
       <label>
         Hlasitost efektů · {sound} %
         <input
@@ -99,6 +116,12 @@ function Settings({ close }) {
   );
 }
 export function Feedback({ s }) {
+  const story = s?.story;
+  useEffect(() => {
+    if (!hasSpeech || !story || s.paused || story.results) return;
+    const intro = narration(story);
+    return readScene([intro && ["Vypravěč", intro], ...conversation(story)]);
+  }, [story?.scene, !!story?.epilogue, !!story?.results, s?.paused, s?.me]);
   const previous = useRef(null);
   const audio = useRef(null);
   useEffect(() => {

@@ -376,6 +376,7 @@ export default function FestivalView({
         <Activity
           key={n + "-" + s.me}
           board={activeBoard}
+          coupling={f.coupling}
           radio={f.radio}
           misses={f.task?.misses}
           seconds={Math.min(f.remaining, (f.quiz ?? f.task).seconds)}

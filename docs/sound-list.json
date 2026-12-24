@@ -330,6 +330,14 @@
       ]
     },
     {
+      "file": "speech/6f1a502a931f.mp3",
+      "speaker": "Rowan",
+      "text": "Na tři, jo? Počkej… já vím, že se mi klepe hlas. Jen mi řekni, že tam ještě jsi.",
+      "scenes": [
+        11
+      ]
+    },
+    {
       "file": "speech/1f8abcc8db6d.mp3",
       "speaker": "Vale",
       "text": "Máte přístup ke všem příkazům. Chybí druhý podpis? Tak ten příkaz zastavte. Ano, i můj.",
@@ -402,9 +410,33 @@
       ]
     },
     {
+      "file": "speech/9095c2f67c29.mp3",
+      "speaker": "Rowan",
+      "text": "Slyšíš to cvaknutí? Oba okruhy najednou. Na chodbě se rozsvítilo.",
+      "scenes": [
+        12
+      ]
+    },
+    {
       "file": "speech/96e7755174b6.mp3",
       "speaker": "Lina Sen",
       "text": "Necháš mi tu ten záznam? Já si ho radši pustím doma. Tady se všichni dívají, jestli se rozbrečím.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/6cf1e39bf41d.mp3",
+      "speaker": "Rowan",
+      "text": "Lino? Až budeš chtít, řekni první číslo. Já počkám.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/5f359a06441d.mp3",
+      "speaker": "Lina Sen",
+      "text": "Počkej. Nechám si jedno sluchátko venku. Chci slyšet i vás.",
       "scenes": [
         13
       ]

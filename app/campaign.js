@@ -171,7 +171,7 @@ export function finishScene(r, now) {
   const quorum = r.rehearsal ? 1 : Math.ceil(list.length / 2);
   if (n === 11) {
     f.servicesHeld = count(0) + count(2) >= quorum;
-    change("stability", f.servicesHeld ? 1 : -1);
+    change("stability", (f.servicesHeld ? 1 : -1) + (f.paired ? 1 : 0));
     if (count(1)) change("autonomy", 1);
   }
   if (n === 12) {

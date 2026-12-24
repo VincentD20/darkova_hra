@@ -711,3 +711,32 @@ for (const count of [4, 5, 6])
       },
     );
   }
+
+for (const delay of [5999, 6000]) {
+  test("Synchronizace rozvodny, odstup " + delay + " ms", () => {
+    const { act, r } = game(4, false);
+    for (let n = 1; n < 11; n++) act(0, "advance");
+    const boards = [1, 2].map((i) => {
+      act(i, "job", { choice: 0 });
+      Object.assign(r.players[i - 1], target(11, 0));
+      return act(i, "interact").story.task.board;
+    });
+    const before = r.festival.stability;
+    const first = act(1, "restore", { moves: solution(boards[0]) });
+    assert.equal(first.story.coupling.seconds, 6);
+    assert.equal(
+      act(1, "restore", { moves: solution(boards[0]) }).story.paired,
+      false,
+    );
+    assert.equal(act(2, "restore", { moves: [] }).story.paired, false);
+    const second = act(
+      2,
+      "restore",
+      { moves: solution(boards[1]) },
+      100 + delay,
+    );
+    assert.equal(second.story.paired, delay < 6000);
+    act(0, "advance", {}, 101 + delay);
+    assert.equal(r.festival.stability, before - 1 + Number(delay < 6000));
+  });
+}

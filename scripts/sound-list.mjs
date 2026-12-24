@@ -32,6 +32,7 @@ for (let scene = 1; scene <= 18; scene++) {
         scene,
         recording: flag,
         servicesHeld: flag,
+        paired: flag,
         runoff: flag,
         verified: flag ? 2 : 0,
         independent: flag,

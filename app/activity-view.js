@@ -181,6 +181,21 @@ function Board({ board, cells, act, selected }) {
     </>
   );
 }
+export function Coupling({ state }) {
+  if (!state) return null;
+  return (
+    <div className="radioSlip" role="status">
+      {state.paired
+        ? "Okruhy propojeny · +1 ke stabilitě na konci směny"
+        : state.seconds
+          ? state.name +
+            " nahodil okruh · další hráč má " +
+            state.seconds +
+            " s na potvrzení"
+          : "Bonus stability · domluvte se ve dvojici a stiskněte Pokračovat do 6 s po sobě."}
+    </div>
+  );
+}
 export function Radio({ radio }) {
   if (!radio) return null;
   return (
@@ -189,7 +204,14 @@ export function Radio({ radio }) {
     </div>
   );
 }
-export default function Activity({ board, seconds, send, radio, misses }) {
+export default function Activity({
+  board,
+  seconds,
+  send,
+  radio,
+  misses,
+  coupling,
+}) {
   const [moves, set] = useState([]),
     [selected, select] = useState(null);
   const cells = moves.reduce(
@@ -214,6 +236,7 @@ export default function Activity({ board, seconds, send, radio, misses }) {
     <div className="storyCard terminal activity" data-kind={board.kind}>
       <small>01 / 02　·　{seconds} s</small>
       <h2>{guide[board.kind][0]}</h2>
+      <Coupling state={coupling} />
       {radio && <Radio radio={radio} />}
       {board.blind ? (
         <p>
