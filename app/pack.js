@@ -33,9 +33,15 @@ export function recover(p) {
 export function taskSeconds(p, scene) {
   return (scene >= 11 ? 60 : 45) + (p.punched === scene ? 15 : 0);
 }
-export function pack(p, scene) {
+export function pack(p, scene, f) {
   if (!p) return null;
   return {
+    pieces: p.pieces ?? 0,
+    seek: p.seek,
+    marks: p.marks,
+    developed: p.developed,
+    shared: !!f.printShared,
+    note: p.note,
     reels: collected(p),
     ticket: !!p.ticket,
     punched: p.punched,

@@ -1,4 +1,6 @@
 import { request } from "./dispatch";
+import Darkroom from "./darkroom";
+import { rooms, receipt } from "./negative";
 import { Keepsakes } from "./pack-view";
 import Activity, { Radio } from "./activity-view";
 import { Vote, Director, PauseCard } from "./meeting";
@@ -143,6 +145,33 @@ export default function FestivalView({
     window.addEventListener("keydown", inventoryKey);
     return () => window.removeEventListener("keydown", inventoryKey);
   }, [album]);
+  const seek = f.bag?.seek;
+  const searchTrip = useRef(null);
+  function search(i) {
+    setBook(null);
+    if (seek === i) {
+      if (!following && !near) navigate();
+      return;
+    }
+    searchTrip.current = i;
+    send("seek", { choice: i });
+  }
+  useEffect(() => {
+    if (
+      seek != null &&
+      searchTrip.current === seek &&
+      !following &&
+      d &&
+      !s.paused
+    ) {
+      searchTrip.current = null;
+      if (!near) navigate();
+    }
+  }, [seek, following, d?.x, d?.y, s.paused]);
+  function interact() {
+    if (seek != null) setBook(n + "-" + s.me);
+    else send("interact");
+  }
   const depart = useRef(null);
   useEffect(() => {
     if (
@@ -165,18 +194,21 @@ export default function FestivalView({
     }
     depart.current = choice === "start" ? frame : null;
     if (f.film) send("film", { choice, frame });
+    else if (seek != null) send("seek", { choice: -1 });
   }
   const roaming = n <= 3 || [5, 7, 8].includes(n) || n === 17 || f.job != null;
   const pad = f.vault?.pad;
   const station =
-    pad != null
-      ? "Čtecí deska " + (pad ? "B" : "A")
-      : (jobs[n]?.[f.job] ??
-        (n === 5
-          ? ["Studio", "Registr", "Servis", "Ostraha"][s.me % 4]
-          : n === 7
-            ? ["Administrativa", "Ostraha", "Energetické jádro"][s.me % 3]
-            : "Skrytý archiv"));
+    seek != null
+      ? rooms[seek].name
+      : pad != null
+        ? "Čtecí deska " + (pad ? "B" : "A")
+        : (jobs[n]?.[f.job] ??
+          (n === 5
+            ? ["Studio", "Registr", "Servis", "Ostraha"][s.me % 4]
+            : n === 7
+              ? ["Administrativa", "Ostraha", "Energetické jádro"][s.me % 3]
+              : "Skrytý archiv"));
   const line =
     n === 5
       ? f.independent
@@ -220,7 +252,7 @@ export default function FestivalView({
           s={s}
           onTarget={
             d && me && !f.talking && !s.paused && !f.quiz && !album
-              ? () => (near ? send("interact") : !following && navigate())
+              ? () => (near ? interact() : !following && navigate())
               : undefined
           }
         />
@@ -407,12 +439,19 @@ export default function FestivalView({
               />
               <path d="M10 9L15 12L10 15Z" fill="currentColor" />
             </svg>
-            {tour ? "Trasa" : "Batoh"} · {f.bag.reels.length}/3
+            {[5, 7].includes(n)
+              ? "Batoh · Stopy"
+              : (tour ? "Trasa" : "Batoh") + " · " + f.bag.reels.length + "/3"}
           </button>
         )}
       {album && (
         <div role="dialog" aria-label="Batoh" className="storyCard filmAlbum">
           <small>BATOH · {s.players[s.me].name} · ČAS BĚŽÍ</small>
+          {[5, 7].includes(n) ? (
+            <Darkroom bag={f.bag} near={near} send={send} leave={search} />
+          ) : f.bag.developed ? (
+            <blockquote>{receipt[1]}</blockquote>
+          ) : null}
           <Keepsakes bag={f.bag} />
           <small>FILMOVÉ ZÁBĚRY　 /　 {f.bag.reels.length} ze 3</small>
           <h2>Ztracený film</h2>
@@ -616,24 +655,23 @@ export default function FestivalView({
                         : "Zůstaň na desce a zavolej druhého hráče."}
                     </small>
                   ) : near ? (
-                    <button
-                      className="interact"
-                      onClick={() => send("interact")}
-                    >
-                      {side
-                        ? f.parcel == null
-                          ? "Oslovit Báru"
-                          : "Předat vysílačku"
-                        : tour
-                          ? "Vzít záběr"
-                          : n >= 5
-                            ? "Prověřit"
-                            : [
-                                "",
-                                "Vzít lístek",
-                                "Spustit kvíz",
-                                "Oslovit Miru",
-                              ][n]}{" "}
+                    <button className="interact" onClick={interact}>
+                      {seek != null
+                        ? "Prohledat"
+                        : side
+                          ? f.parcel == null
+                            ? "Oslovit Báru"
+                            : "Předat vysílačku"
+                          : tour
+                            ? "Vzít záběr"
+                            : n >= 5
+                              ? "Prověřit"
+                              : [
+                                  "",
+                                  "Vzít lístek",
+                                  "Spustit kvíz",
+                                  "Oslovit Miru",
+                                ][n]}{" "}
                       <kbd aria-hidden="true">E</kbd>
                     </button>
                   ) : (

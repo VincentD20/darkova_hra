@@ -1,3 +1,4 @@
+import { receipt } from "./negative.js";
 import { evidence } from "./vault.js";
 import { calls } from "./dispatch.js";
 // Alternate takes follow the same story flags as the text shown on screen.
@@ -89,6 +90,7 @@ export function conversation(f) {
       return [
         main,
         ...(f.unsealed ? [evidence] : []),
+        ...(f.printShared ? [receipt] : []),
         [
           "Rowan",
           "Pusťme to ven. Zítra už si třeba nikdo z nás nevzpomene, že jsme tu stáli.",

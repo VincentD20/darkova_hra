@@ -913,3 +913,67 @@ test("Lístek prodlouží jen vlastní aktivní úlohu, nezmění hodiny scény 
   assert.equal(act(1, "sync", {}, 60100).story.complete, true);
   assert.equal(act(2, "sync", {}, 60100).story.bag.ticket, false);
 });
+
+import { rooms, overlay, receipt } from "./app/negative.js";
+test("Prázdná židle · každá poloha šablony je jedinečná a zůstává na snímku", () => {
+  const positions = new Set();
+  for (let r = 0; r < 4; r++)
+    for (let x = 0; x < 3; x++)
+      for (let y = 0; y < 3; y++) {
+        const holes = overlay([r, x, y]);
+        assert.ok(holes.every((i) => i >= 0 && i < 25));
+        positions.add(holes.join());
+      }
+  assert.equal(positions.size, 36);
+});
+for (const share of [false, true])
+  test(
+    "Prázdná židle · nálezy mezi scénami a " +
+      (share ? "předání důkazu" : "utajení důkazu"),
+    () => {
+      const { r, act } = game(4);
+      const p = r.players[0];
+      for (let n = 1; n < 5; n++) act(0, "advance");
+      const search = (i) => {
+        act(1, "seek", { choice: i });
+        const initial = p.pieces ?? 0;
+        assert.equal(
+          act(1, "inspect", { choice: rooms[i].find }).story.bag.pieces,
+          initial,
+        );
+        Object.assign(p, { x: rooms[i].x, y: rooms[i].y });
+        assert.equal(act(1, "interact").story.task, null);
+        assert.ok(act(1, "inspect", { choice: 0 }).story.bag.note);
+        return act(1, "inspect", { choice: rooms[i].find }).story.bag;
+      };
+      assert.equal(search(0).pieces, 1);
+      act(0, "advance");
+      act(0, "advance");
+      const bag = search(1);
+      assert.equal(bag.pieces, 3);
+      assert.equal(act(2, "sync").story.bag.pieces, 0);
+      assert.equal(act("a", "sync").story.bag, null);
+      p.marks = overlay([3, 1, 2]);
+      for (const position of [
+        [0, 0, 0],
+        [3, 1, 3],
+        [3, 1],
+        [3, 1, null],
+      ])
+        assert.ok(!act(1, "develop", { position }).story.bag.developed);
+      assert.equal(act(1, "sharePrint").story.printShared, false);
+      assert.ok(act(1, "develop", { position: [3, 1, 2] }).story.bag.developed);
+      const before = r.festival.truth;
+      if (share) {
+        act(1, "sharePrint");
+        act(1, "sharePrint");
+      }
+      assert.equal(r.festival.truth, before + Number(share));
+      act(0, "advance");
+      act(0, "advance");
+      assert.equal(
+        dispatchConversation(act(2, "sync").story).includes(receipt),
+        share,
+      );
+    },
+  );

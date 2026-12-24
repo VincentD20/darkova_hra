@@ -1,3 +1,4 @@
+import { rooms } from "./negative";
 import { frames } from "./harbor";
 import { memo, useEffect, useState, useMemo } from "react";
 import { columns, walkingRoute, access, stations, target } from "./plan";
@@ -233,6 +234,42 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
                   </g>
                 ),
             )}
+          {[5, 7].includes(s.story.scene) &&
+            rooms.map(({ x, y }, i) => (
+              <g
+                key={i}
+                transform={`translate(${x} ${y - 15})`}
+                pointerEvents="none"
+              >
+                <ellipse cy="15" rx="33" ry="9" fill="#14132b88" />
+                <path
+                  d="M-29 -6H30V13H-29Z"
+                  fill="#824635"
+                  stroke="#291d32"
+                  strokeWidth="3"
+                />
+                <path d="M-29 -6L-23 -18H23L30 -6Z" fill="#e2a56d" />
+                {i === 0 ? (
+                  <g fill="#4a4563" stroke="#ffce8a" strokeWidth="3">
+                    <rect x="-15" y="-25" width="31" height="15" />
+                    <circle cx="-10" cy="-32" r="9" />
+                    <circle cx="10" cy="-32" r="9" />
+                    <path d="M16 -20L26 -26V-12Z" />
+                  </g>
+                ) : (
+                  <>
+                    <path d="M-22 -13L2 -16L11 -9L-17 -7Z" fill="#ffdfa1" />
+                    <path
+                      d="M4 -12H22M13 -12V-27"
+                      stroke="#342733"
+                      strokeWidth="7"
+                    />
+                    <circle cx="13" cy="-28" r="6" fill="#c4554a" />
+                  </>
+                )}
+                <path d="M-8 2H8" stroke="#ffcf83" strokeWidth="4" />
+              </g>
+            ))}
           {s.players.map((a, i) => (
             <Walker
               key={i}

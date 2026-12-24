@@ -170,12 +170,13 @@ export function resolve(r) {
   const successes = list.filter((p) => p.investigations?.[f.scene]);
   if (f.scene === 5) {
     f.verified = new Set(successes.map((p) => p.evidenceCategory)).size;
-    if (f.verified >= 2) f.truth++;
+    if (f.verified >= 2) f.truth = Math.min(5, f.truth + 1);
   }
   if (f.scene === 7 || f.scene === 8) {
     const entering = f.scene === 7;
     if (entering) f.fool = !successes.length;
-    else if (successes.length >= Math.ceil(list.length / 2)) f.truth++;
+    else if (successes.length >= Math.ceil(list.length / 2))
+      f.truth = Math.min(5, f.truth + 1);
     list.forEach((p, i) =>
       Object.assign(p, point(entering ? [11 + i, 13] : [47 + i, 29])),
     );

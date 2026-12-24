@@ -125,3 +125,7 @@ Pokud v 17. scéně zůstal některý modul v ručním režimu, před odevzdán�
 Epilog zohledňuje obnovený záznam 417, využití zálohy i osobní doručení vysílačky. Pro test kombinované cesty na běžícím buildu použijte `VAULT=1 RESERVE=1 node scripts/festival.mjs`.
 
 V batohu najdeš také stav Bářiny zásilky a vstupenku získanou v první scéně. Vstupenku lze jednou procvaknout při práci na terminálu od scény 5. Přidá 15 sekund jen k osobnímu úkolu. Tlačítko se objeví, pokud se do společného času scény vejde celý bonus. Při otevření batohu se chůze zastaví, čas scény běží dál. Batoh zavřeš klávesou I nebo Escape.
+
+### Prázdná židle
+
+Ve scénách 5 a 7 otevři před hlavním terminálem **Batoh · Stopy**. V obou místnostech můžeš hledat v libovolném pořadí. Batoh uchová nalezené části, po zavření se resetuje pouze poloha šablony. Předání kopie Rowanovi do konce pátrání odemkne zprávu ve scéně 9 a přidá týmu jednou bod pravdy až do maxima pěti. Bez předání zůstává snímek soukromý. Dotykový průchod kontroluje `node scripts/darkroom.mjs`.

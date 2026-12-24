@@ -37,6 +37,7 @@ for (let scene = 1; scene <= 18; scene++) {
         delivered: flag ? 0 : 2,
         paired: flag,
         unsealed: flag,
+        printShared: flag,
         runoff: flag,
         verified: flag ? 2 : 0,
         independent: flag,

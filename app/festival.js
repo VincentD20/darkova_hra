@@ -1,3 +1,4 @@
+import { rooms, examine } from "./negative.js";
 import { pack, nextFrame, plot, recover, taskSeconds } from "./pack.js";
 import { supply } from "./reserve.js";
 import { scan, plates } from "./vault.js";
@@ -93,6 +94,8 @@ function next(r, now) {
     player.complete = false;
     delete player.task;
     delete player.quizBoard;
+    delete player.seek;
+    delete player.note;
     delete player.pad;
     delete player.contact;
     delete player.routeFrame;
@@ -193,17 +196,19 @@ export function festival(r, b, p, admin, now) {
       a.complete = true;
   if (scene === 19 && !r.paused) duel(r, b, i, time);
   const destination = (n) =>
-    n === 8 && p?.pad != null
-      ? plates[p.pad]
-      : p?.errand
-        ? p.parcel == null
-          ? dispatcher
-          : point(frames[p.parcel].at)
-        : p?.tour
-          ? point(frames[nextFrame(p)].at)
-          : p?.detour === n
-            ? alternate
-            : target(n, p?.jobs?.[n] ?? i);
+    p?.seek != null
+      ? { x: rooms[p.seek].x, y: rooms[p.seek].y }
+      : n === 8 && p?.pad != null
+        ? plates[p.pad]
+        : p?.errand
+          ? p.parcel == null
+            ? dispatcher
+            : point(frames[p.parcel].at)
+          : p?.tour
+            ? point(frames[nextFrame(p)].at)
+            : p?.detour === n
+              ? alternate
+              : target(n, p?.jobs?.[n] ?? i);
   const assigned = (n) => !jobs[n] || p?.jobs?.[n] != null;
   const canMove = () =>
     !!p &&
@@ -244,10 +249,14 @@ export function festival(r, b, p, admin, now) {
           p.pad = b.choice;
       }
       if (b.action === "punch" && acceptsTicket(p, f)) p.punched = scene;
+      examine(p, f, b, near);
+      if (p.seek != null && r.rehearsal && b.action === "travel")
+        Object.assign(p, destination(scene));
       special(p, i, r, b, time);
       if (b.action === "supply") supply(f, p, b);
       if (scene >= 10 && !discussion) decide(p, b, f);
       if (
+        p.seek == null &&
         p.pad == null &&
         scene >= 5 &&
         (scene < 10 || jobs[scene]) &&
@@ -458,7 +467,8 @@ export function festival(r, b, p, admin, now) {
       parcel: current <= 3 ? p?.parcel : undefined,
       delivered: current <= 3 || current === 10 ? p?.delivered : undefined,
       hasReel: current === 12 && p?.found === frames.length,
-      bag: pack(p, current),
+      printShared: !!f.printShared,
+      bag: pack(p, current, f),
       film:
         p && current <= 3
           ? {
