@@ -1,3 +1,4 @@
+import { Prize } from "./celebration";
 import Reserve from "./reserve-view";
 import { Vote, Waiting } from "./meeting";
 import { screening } from "./harbor";
@@ -60,18 +61,17 @@ function Results({ s, send, restart }) {
       <small>
         EPILOG　 /　 {r.temporary ? "Dočasná dohoda" : endings[r.ending]}
       </small>
-      <h2>
-        {r.winner == null
-          ? "Rozstřel · " + (r.round + 1)
-          : "Dárek získává " + s.players[r.winner].name}
+      <h2 className={s.story.gift ? "giftName" : undefined}>
+        {r.winner == null ? (
+          "Rozstřel · " + (r.round + 1)
+        ) : (
+          <>
+            {"Dárek získává "}
+            <span>{s.players[r.winner].name}</span>
+          </>
+        )}
       </h2>
-      {s.story.gift && (
-        <div className="winterGift">
-          {s.story.gift.map((t, i) => (
-            <p key={i}>{t}</p>
-          ))}
-        </div>
-      )}
+      {s.story.gift && <Prize s={s} send={send} />}
       {r.lot && <p>Po dvou shodných kolech rozhodl los.</p>}
       {r.winner == null && r.contenders && (
         <>
@@ -102,8 +102,16 @@ function Results({ s, send, restart }) {
           ))}
         </div>
       )}
+      <details>
+        <summary>Jak se počítá výhra?</summary>
+        <p>
+          Šest úkolů po 10 bodech, dva osobní cíle po 10 a až 20 bodů za tým.
+          Při shodě rozhodují postupně úkoly, osobní cíle, dvě kola rozstřelu a
+          nakonec los. Profily mimo soutěž nemohou získat dárek.
+        </p>
+      </details>
       {r.rows.map((x) => (
-        <div className="ranking" key={x.i}>
+        <div className="ranking" data-won={r.winner === x.i} key={x.i}>
           <span>
             {x.name}
             {s.players[x.i].profile?.eligible === false ? " · mimo soutěž" : ""}

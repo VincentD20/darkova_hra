@@ -112,6 +112,26 @@ export function score(players) {
         b.units - a.units || b.personal - a.personal || b.secret - a.secret,
     );
 }
+function sequence(start, step) {
+  const answer = String(start + step * 4);
+  const options = [
+    answer,
+    String(+answer - 1),
+    String(+answer + 1),
+    String(+answer + step),
+  ];
+  for (let k = 3; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1));
+    [options[k], options[j]] = [options[j], options[k]];
+  }
+  return [
+    "Doplň další číslo v řadě " +
+      [0, 1, 2, 3].map((n) => start + n * step).join(" · ") +
+      " · ?",
+    options,
+    answer,
+  ];
+}
 function freeze(r, now) {
   const f = r.festival;
   const rows = (f.rows = score(r.players)),
@@ -127,6 +147,14 @@ function freeze(r, now) {
     .map((x) => x.i);
   if (f.contenders.length === 1) f.winner = top.i;
   else {
+    if (r.family) {
+      const start = 2 + Math.floor(Math.random() * 8),
+        step = 3 + Math.floor(Math.random() * 5);
+      f.duels = [
+        sequence(start, step),
+        sequence(start + 3, step === 7 ? 5 : step + 1),
+      ];
+    }
     f.round = 0;
     f.started = now;
     f.answers = {};
@@ -135,7 +163,7 @@ function freeze(r, now) {
 export function duel(r, b, i, time) {
   const f = r.festival;
   if (f.winner != null) return;
-  const [, options, correct] = questions[f.round];
+  const [, options, correct] = (f.duels ?? questions)[f.round];
   if (
     time - f.started < 20000 &&
     b.action === "duel" &&

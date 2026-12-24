@@ -1,3 +1,4 @@
+import { Portrait } from "./celebration";
 import { useState } from "react";
 export default function PrivateRoom({ send, back, initial, recover }) {
   const [code, C] = useState(initial),
@@ -19,6 +20,7 @@ export default function PrivateRoom({ send, back, initial, recover }) {
         await send("create", {
           story: true,
           edition: await file.text(),
+          categories: data.get("categories"),
           eligible: data.has("eligible"),
         });
       } else {
@@ -78,6 +80,7 @@ export default function PrivateRoom({ send, back, initial, recover }) {
                 }
               }}
             >
+              <Portrait profile={a} />
               <b style={{ color: a.color }}>
                 {a.badge} {a.name}
               </b>{" "}
@@ -95,6 +98,15 @@ export default function PrivateRoom({ send, back, initial, recover }) {
               name="pack"
               required
               accept=".md,text/markdown"
+            />
+          </label>
+          <label>
+            Kategorie dárku · nepovinné
+            <textarea
+              name="categories"
+              rows={3}
+              maxLength={400}
+              placeholder="Každá na vlastní řádek, nejvýš 8. Bez seznamu vítěz vybírá osobně."
             />
           </label>
           <p>

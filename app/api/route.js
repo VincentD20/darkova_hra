@@ -1,4 +1,4 @@
-import { importEdition, decorateRoom } from "./edition";
+import { importEdition, decorateRoom, familyActions } from "./edition";
 import { preview, rehearsal } from "./rehearsal";
 import { connect } from "../../database";
 import { randomBytes, randomInt } from "node:crypto";
@@ -21,7 +21,7 @@ export async function POST(req) {
       : null;
     if (initial) initial.story = b.story === true;
     if (initial?.story && b.action === "create" && b.edition != null)
-      initial.family = importEdition(b.edition, b.eligible);
+      initial.family = importEdition(b.edition, b.eligible, b.categories);
     if (initial && !initial.rehearsal)
       initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {
@@ -69,7 +69,10 @@ export async function POST(req) {
         if (owner)
           view.recovery = owner.recovery ??= randomBytes(12).toString("hex");
       }
-      if (r.family) decorateRoom(r, view);
+      if (r.family) {
+        decorateRoom(r, view);
+        familyActions(r, view, b);
+      }
       return Response.json(
         { ...view, code, token: b.token },
         { headers: { "Cache-Control": "no-store" } },

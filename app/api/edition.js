@@ -26,7 +26,7 @@ function fail() {
     "Soubor neodpovídá formátu D10 Family Edition v1. Použij původní soubor .md.",
   );
 }
-export function importEdition(text, eligible = false) {
+export function importEdition(text, eligible = false, categories = "") {
   if (typeof text !== "string" || text.length > 90000) fail();
   const rows = ["", ...text.replace(/\r/g, "").split("\n")];
   const quotes = (n) =>
@@ -38,6 +38,7 @@ export function importEdition(text, eligible = false) {
     const name = m[2].split(" / ").at(-1);
     if (!name || name.length > 16) fail();
     return {
+      portrait: i,
       id: m[1],
       name,
       title: m[3],
@@ -121,6 +122,7 @@ export function importEdition(text, eligible = false) {
   )
     fail();
   return {
+    ...extras(rows, quotes, categories),
     invite: randomBytes(6).toString("hex"),
     profiles,
     goals,
@@ -195,10 +197,10 @@ export function decorateRoom(r, v) {
   v.family = true;
   if (v.admin && v.phase === "lobby") v.invite = pack.invite;
   v.players.forEach((a, i) => {
-    const { badge, color, title, eligible } = pack.profiles.find(
+    const { badge, color, title, eligible, portrait } = pack.profiles.find(
       (x) => x.id === r.players[i].familyProfileId,
     );
-    a.profile = { badge, color, title, eligible };
+    a.profile = { badge, color, title, eligible, portrait };
   });
   const f = v.story;
   if (!f) return;
@@ -229,4 +231,159 @@ export function decorateRoom(r, v) {
         .replace("[N]", String(v.players.length))
         .replace("[Jméno]", () => v.players[f.results.winner].name),
     );
+}
+
+function shuffle(items) {
+  for (let k = items.length - 1; k > 0; k--) {
+    const j = randomInt(k + 1);
+    [items[k], items[j]] = [items[j], items[k]];
+  }
+  return items;
+}
+
+function extras(rows, quotes, categories) {
+  if (typeof categories !== "string" || categories.length > 400) fail();
+  const gifts = [
+    ...new Set(
+      categories
+        .split("\n")
+        .map((x) => x.trim())
+        .filter(Boolean),
+    ),
+  ];
+  if (gifts.length > 8 || gifts.some((x) => x.length > 48))
+    throw Error("Zadej nejvýš 8 kategorií po 48 znacích.");
+  const cards = rows.slice(172, 194).map((row) => {
+    const [prompt, correct, others] = row.slice(2).split(" | ");
+    if (!correct || !others) fail();
+    return {
+      prompt,
+      correct,
+      options: shuffle([correct, ...others.split("; ")]),
+    };
+  });
+  function topics(n) {
+    const choices = rows[n]?.match(/\(([^()]+)\)/)?.[1].split(", ");
+    if (!choices?.length) fail();
+    return shuffle(choices);
+  }
+  const live = [
+    {
+      prompt:
+        "Začněte slovem „" +
+        quotes(202)[0] +
+        "“. Další slovo vždy začíná posledním písmenem předchozího. Kolik jich dáte za 30 sekund?",
+    },
+    {
+      prompt:
+        "Vymyslete během 15 sekund reklamu na svůj výrobek. Kdo chce, může ji předvést ostatním.",
+      products: topics(199),
+    },
+    {
+      prompt:
+        "Zkuste si navzájem říct, čím vám někdo ze skupiny doma pomáhá. Stačí jedna věta.",
+    },
+    {
+      prompt:
+        "Jeden dobrovolník beze slov předvede hledání ovladače. Ostatní mají půl minuty na hádání.",
+      mime: topics(200),
+    },
+  ];
+  return {
+    gifts,
+    cards: shuffle(cards),
+    live,
+    petLines: quotes(230),
+    petName: rows[36].split("**")[1],
+    posters: [224, 225, 226, 227, 228, 229, 231, 232].map((i) => quotes(i)[0]),
+  };
+}
+
+// Only send the current activity. Personal choices never enter the TV snapshot.
+export function familyActions(r, v, b) {
+  const pack = r.family,
+    f = r.festival,
+    s = v.story;
+  if (!s || !f) return;
+  if (s.scene === 19 && s.results?.winner != null) {
+    const gifts = pack.gifts ?? [];
+    if (b.action === "claim") {
+      if (
+        b.scene !== 19 ||
+        v.me !== f.winner ||
+        f.claim != null ||
+        !Number.isInteger(b.index) ||
+        !gifts[b.index]
+      )
+        throw Error("Tuto volbu už nelze potvrdit.");
+      f.claim = b.index;
+    }
+    s.reward = {
+      selected: gifts[f.claim],
+      count: gifts.length,
+      options: v.me === f.winner && f.claim == null ? gifts : undefined,
+    };
+  }
+  if (!pack.cards) return;
+  if (s.pet)
+    s.home = {
+      name: pack.petName,
+      lines: pack.petLines,
+      posters: pack.posters,
+    };
+  if (!v.paused) {
+    delete f.breakCard;
+    return;
+  }
+  if (s.epilogue || [4, 9, 14, 18, 19].includes(s.scene)) return;
+  s.canPlayExtra = true;
+  if (
+    b.scene === s.scene &&
+    v.admin &&
+    b.action === "extra" &&
+    ["live", "cards"].includes(b.kind)
+  ) {
+    const n = f[b.kind] ?? 0;
+    f[b.kind] = n + 1;
+    f.breakCard = {
+      kind: b.kind,
+      index: n % pack[b.kind].length,
+      id: (f.extraId ?? 0) + 1,
+      votes: {},
+    };
+    f.extraId = f.breakCard.id;
+  }
+  const current = f.breakCard;
+  if (!current) return;
+  const { kind, index, id, votes } = current;
+  const card = pack[kind][index];
+  if (b.scene === s.scene && b.id === id) {
+    if (v.admin && b.action === "dismissExtra") {
+      delete f.breakCard;
+      return;
+    }
+    if (v.admin && b.action === "revealExtra") current.open = true;
+    if (
+      b.action === "extraVote" &&
+      v.me >= 0 &&
+      !current.open &&
+      card.options?.includes(b.answer)
+    )
+      votes[v.me] ??= b.answer;
+  }
+  s.extra = {
+    id,
+    prompt: card.mime
+      ? "Jeden hráč předvádí pantomimu vsedě. Ostatní hádají."
+      : card.prompt,
+    options: card.options,
+    answer: votes[v.me],
+    count: Object.keys(votes).length,
+    solution: current.open ? card.correct : undefined,
+    personal:
+      card.products?.[v.me] ??
+      (card.mime && v.me === 0
+        ? card.mime[index % card.mime.length]
+        : undefined),
+  };
 }

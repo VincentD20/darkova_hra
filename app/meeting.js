@@ -1,3 +1,4 @@
+import { Intermission } from "./celebration";
 import { useState } from "react";
 import { Avatar } from "./crew";
 
@@ -170,10 +171,13 @@ export function PauseCard({ s, send }) {
   return (
     <div className="pauseCurtain">
       <div className="storyCard pausedCard">
-        <small>SCÉNA {f.scene} · ČAS STOJÍ</small>
+        <small>
+          SCÉNA {f.scene} · ČAS STOJÍ · {f.saveLabel}
+        </small>
         <h2 className="pauseHeading">
           {f.huddle ? "Společná porada" : "Pauza"}
         </h2>
+        <Intermission s={s} send={send} />
         {f.huddle && (
           <p>
             Co už víte jistě a kde vám chybí důkaz? Společně se domluvte na

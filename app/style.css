@@ -851,3 +851,9 @@ html[data-motion="off"] .director {
 .returnKey p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; }
 .returnKey code { display: block; font: 15px var(--mono); overflow-wrap: anywhere; user-select: all; }
 .returnKey button { margin: 12px auto; }
+.privateRoom textarea {
+  display:block; width:100%; margin-top:6px; border:1px solid var(--border);
+  border-radius:12px; color:#f6fafc; background:#101f30; padding:10px; font: 16px/1.35 var(--display);
+}
+.privateRoom textarea::placeholder {color:#b4cad9}
+.privateRoom .familyFace {width:40px;vertical-align:middle;margin-right:8px;float:left}

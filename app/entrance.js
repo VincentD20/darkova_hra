@@ -1,3 +1,4 @@
+import { Portrait } from "./celebration";
 import PrivateRoom from "./private-room";
 import { hasSpeech, readScene } from "./recordings";
 import { conversation, narration } from "./lines";
@@ -312,6 +313,11 @@ export function Entrance({ demo, send, prologue }) {
           {prologue && (
             <small>Klepnutím na mapu dojdeš k cíli. Dalším spustíš úkol.</small>
           )}
+          {ready && prologue && localStorage.getItem("festivalDemo:local") && (
+            <button onClick={() => send("resumeSolo")}>
+              Pokračovat v uložené hře
+            </button>
+          )}
           <button disabled={!ready} onClick={() => send("demo")}>
             {ready ? "Spustit zkoušku" : "Načítám hru…"}
           </button>
@@ -394,16 +400,20 @@ export function Lobby({ s, send }) {
               style={{ "--tone": a ? colors[i] : "#8293aa" }}
               className={a?.online ? "present" : "vacant"}
             >
-              <svg viewBox="-25 -24 50 45">
-                {a ? (
-                  <Avatar i={i} />
-                ) : (
-                  <path
-                    d="M-14 16Q-14 1 0 1T14 16ZM-8 -9a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"
-                    fill="#435572"
-                  />
-                )}
-              </svg>
+              {a?.profile ? (
+                <Portrait profile={a.profile} />
+              ) : (
+                <svg viewBox="-25 -24 50 45">
+                  {a ? (
+                    <Avatar i={i} />
+                  ) : (
+                    <path
+                      d="M-14 16Q-14 1 0 1T14 16ZM-8 -9a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"
+                      fill="#435572"
+                    />
+                  )}
+                </svg>
+              )}
               <strong>{a?.name || "Čekání"}</strong>
               {a?.profile && (
                 <small style={{ color: a.profile.color }}>

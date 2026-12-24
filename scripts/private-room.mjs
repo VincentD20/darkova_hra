@@ -16,6 +16,7 @@ for (const size of [4, 5, 6]) {
   const { code, invite, token, tvKey, recovery } = await request("create", {
     story: true,
     edition,
+    categories: size === 4 ? "" : "Test A\nTest B",
   });
   assert.ok(invite);
   await request("profiles", { code }, 400);
@@ -51,6 +52,27 @@ for (const size of [4, 5, 6]) {
   assert.ok(director.admin);
   await request("sync", host, 400);
   host.token = director.token;
+  await request("pause", host);
+  const a = await request("extra", { ...host, scene: 1, kind: "cards" });
+  const { id, options } = a.story.extra;
+  assert.equal(options.length, 4);
+  const vote = await request("extraVote", {
+    ...players[0],
+    scene: 1,
+    id,
+    answer: options[0],
+  });
+  assert.ok(vote.story.extra.answer === options[0]);
+  const peer = await request("sync", players[1]);
+  assert.ok(!peer.story.extra.answer && !peer.story.extra.solution);
+  const reveal = await request("revealExtra", { ...host, scene: 1, id });
+  assert.ok(options.includes(reveal.story.extra.solution));
+  for (let n = 0; n < 4; n++) {
+    const live = await request("extra", { ...host, scene: 1, kind: "live" });
+    assert.ok(live.story.extra.prompt && !live.story.extra.personal);
+  }
+  v = await request("pause", host);
+  assert.ok(!v.story.extra);
   const seen = new Set();
   for (let j = 0; j < 30 && v.story.scene !== 19; j++) {
     const scene = v.story.scene;
@@ -82,6 +104,20 @@ for (const size of [4, 5, 6]) {
   assert.ok(v.story.gift?.length === 7);
   assert.ok(v.players[v.story.results.winner].profile.eligible);
   assert.equal(v.story.results.rows.length, size);
+  assert.ok(!v.story.reward.options);
+  await request("claim", { ...host, scene: 19, index: 0 }, 400);
+  for (const player of players) {
+    const snapshot = await request("sync", player);
+    if (snapshot.me !== v.story.results.winner || size === 4) {
+      await request("claim", { ...player, scene: 19, index: 0 }, 400);
+      continue;
+    }
+    assert.equal(snapshot.story.reward.options.length, 2);
+    await request("claim", { ...player, scene: 19, index: 1 });
+    await request("claim", { ...player, scene: 19, index: 0 }, 400);
+    const saved = await request("sync", host);
+    assert.equal(saved.story.reward.selected, "Test B");
+  }
   await request("rematch", players[0], 400);
   const lobby = await request("rematch", host);
   assert.equal(lobby.phase, "lobby");

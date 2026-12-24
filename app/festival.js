@@ -628,7 +628,7 @@ export function festival(r, b, p, admin, now) {
                 f.winner == null &&
                 f.contenders.includes(i) &&
                 f.answers[i] == null
-                  ? questions[f.round].slice(0, 2)
+                  ? (f.duels ?? questions)[f.round].slice(0, 2)
                   : null,
             }
           : null,

@@ -55,15 +55,20 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
   const tap = useRef(null);
   function save() {
     const g = state.current;
-    if (g.local)
-      sessionStorage.setItem(
-        localKey,
-        JSON.stringify({
-          room: g.local,
-          actor: actor.current,
-          savedAt: Date.now(),
-        }),
-      );
+    if (g.local) {
+      const snapshot = JSON.stringify({
+        room: g.local,
+        actor: actor.current,
+        savedAt: Date.now(),
+      });
+      sessionStorage.setItem(localKey, snapshot);
+      if (prologue)
+        try {
+          localStorage.setItem(localKey, snapshot);
+        } catch {
+          g.temporary = true;
+        }
+    }
   }
   function render(view) {
     state.current.view = view;
@@ -97,6 +102,15 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     };
     try {
       let data;
+      if (demo && prologue && action === "resumeSolo") {
+        const local = JSON.parse(localStorage.getItem(localKey));
+        g.local = local.room;
+        g.clock = local.savedAt;
+        actor.current = local.actor;
+        request.actor = local.actor;
+        request.action = "sync";
+        request.scene = g.local.festival?.scene;
+      }
       if (demo && (g.local || action === "demo" || action === "restart")) {
         if (!g.local && action === "restart") {
           g.local = rehearsal(newToken(), prologue);
@@ -174,6 +188,12 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         if (movable(g.view)) g.stopInput?.();
         if (g.path) cancel();
       }
+      if (data.story)
+        data.story.saveLabel = g.local
+          ? g.temporary || !prologue
+            ? "Uloženo v kartě"
+            : "Uloženo v prohlížeči"
+          : "Uloženo na serveru";
       g.session = session;
       render(predict(data, g.inputs));
       fail("");
