@@ -977,3 +977,65 @@ for (const share of [false, true])
       );
     },
   );
+
+function openLink(time = 100) {
+  const { act, r } = game(4);
+  for (let n = 1; n < 5; n++) act(0, "advance");
+  r.players[0].developed = true;
+  const owner = act(1, "sharePrint", {}, time).story.link;
+  return { owner, act, r };
+}
+test("Druhá kopie · oddělené části, odmítnutí cizího pásu a jediný týmový bonus", () => {
+  const { act, r, owner } = openLink();
+  const peer = act(2, "sync").story.link;
+  assert.equal(owner.seconds, 40);
+  assert.equal(owner.targets[0], null);
+  assert.equal(peer.targets[1], null);
+  assert.equal(act("a", "sync").story.link, null);
+  assert.equal(act(0, "sync").story.link, null);
+  const A = { lane: 0, order: peer.targets[0] },
+    B = { lane: 1, order: owner.targets[1] };
+  const score = r.festival.autonomy;
+  for (const bad of [
+    B,
+    { lane: 0, order: [1, 2] },
+    { lane: 0, order: null },
+    { lane: -1, order: A.order },
+  ]) {
+    assert.deepEqual(act(1, "transmit", bad).story.link.locked, [false, false]);
+  }
+  assert.deepEqual(act(1, "transmit", A).story.link.locked, [true, false]);
+  assert.equal(act(2, "transmit", B).story.link.status, "saved");
+  act(3, "transmit", B);
+  assert.equal(r.festival.autonomy, score + 1);
+  for (let n = 5; n < 9; n++) act(0, "advance");
+  assert.ok(
+    dispatchConversation(act(1, "sync").story).some(([, text]) =>
+      text.includes("Slyším přístav"),
+    ),
+  );
+});
+test("Druhá kopie · pauza, záložní přístup, vypršení bez ztráty původního snímku", () => {
+  const { act, r } = openLink();
+  act(0, "pause", {}, 10100);
+  assert.equal(act(1, "sync", {}, 60100).story.link.seconds, 30);
+  act(0, "pause", {}, 60100);
+  assert.equal(act(1, "sync", {}, 70099).story.link.targets[0], null);
+  const backup = act(1, "sync", {}, 70100).story.link;
+  assert.ok(backup.targets.every(Array.isArray));
+  act(1, "transmit", { lane: 1, order: backup.targets[1] }, 70200);
+  const end = act(
+    1,
+    "transmit",
+    { lane: 0, order: backup.targets[0] },
+    90100,
+  ).story;
+  assert.equal(end.link.status, "lost");
+  assert.ok(end.printShared);
+  assert.equal(r.festival.relayed, undefined);
+  assert.equal(act(1, "sharePrint", {}, 90101).story.link.status, "lost");
+});
+test("Druhá kopie · respektuje konec scény", () => {
+  assert.equal(openLink(165100).owner.seconds, 15);
+  assert.equal(openLink(171100).owner, null);
+});

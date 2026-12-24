@@ -148,8 +148,9 @@ export default function Darkroom({ bag, near, send, leave }) {
           {!shared && (
             <>
               <p>
-                Sdílením získáte bod pravdy až do maxima pěti. Zavřením batohu
-                si vzkaz necháš pro sebe.
+                Sdílením získáte bod pravdy až do maxima pěti. Pokud zbývá aspoň
+                10 s, spustíš tím přenos do přístavu na nejvýše 40 s. Zavřením
+                batohu si vzkaz necháš pro sebe.
               </p>
               <button onClick={() => send("sharePrint")}>
                 Předat kopii Rowanovi

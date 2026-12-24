@@ -1,3 +1,4 @@
+import { testimony } from "./transmission.js";
 import { receipt } from "./negative.js";
 import { evidence } from "./vault.js";
 import { calls } from "./dispatch.js";
@@ -91,6 +92,7 @@ export function conversation(f) {
         main,
         ...(f.unsealed ? [evidence] : []),
         ...(f.printShared ? [receipt] : []),
+        ...(f.relayed ? [testimony] : []),
         [
           "Rowan",
           "Pusťme to ven. Zítra už si třeba nikdo z nás nevzpomene, že jsme tu stáli.",

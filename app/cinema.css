@@ -888,3 +888,9 @@
 .negative span[data-match=true]{background:#23594f;color:#83ffdf}
 .darkroom label{display:flex;align-items:center;justify-content:space-between;font-size:14px;gap:8px}
 .darkroom input{appearance:auto;touch-action:none;width:60%;padding:0;height:40px;accent-color:#ffbf67}
+.transmissionBox{padding:10px 12px;border:1px solid #ecae60;border-radius:14px;background:#121d32;margin:8px 0;color:#ffe4ae}
+.transmissionBox .pattern{font:700 19px monospace;color:#96f4de;white-space:nowrap;margin:8px 0}
+.transmissionBox .symbols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.immersive .festival .transmissionBox .symbols button.outline{font-size:21px;padding:3px;margin:6px 0;min-height:44px}
+.immersive .festival .transmissionBox button[aria-pressed=true]{outline:2px solid #ffce72;background:#705040}
+.festival .storyCard details:has(.transmissionBox) summary{cursor:pointer;color:#ffcf80;padding:10px}

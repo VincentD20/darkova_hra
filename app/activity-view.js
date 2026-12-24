@@ -1,3 +1,4 @@
+import Transmission from "./transmission-view";
 import { Ticket } from "./pack-view";
 import { useState } from "react";
 import { powered, stepBoard, solved } from "./activities";
@@ -207,6 +208,7 @@ export function Radio({ radio }) {
 }
 export default function Activity({
   board,
+  link,
   seconds,
   send,
   radio,
@@ -238,6 +240,7 @@ export default function Activity({
     <div className="storyCard terminal activity" data-kind={board.kind}>
       <small>01 / 02　·　{seconds} s</small>
       <h2>{guide[board.kind][0]}</h2>
+      <Transmission compact link={link} send={send} />
       <Coupling state={coupling} />
       {radio && <Radio radio={radio} />}
       {board.blind ? (

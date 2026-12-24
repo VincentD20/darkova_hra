@@ -129,3 +129,9 @@ V batohu najdeš také stav Bářiny zásilky a vstupenku získanou v první sc�
 ### Prázdná židle
 
 Ve scénách 5 a 7 otevři před hlavním terminálem **Batoh · Stopy**. V obou místnostech můžeš hledat v libovolném pořadí. Batoh uchová nalezené části, po zavření se resetuje pouze poloha šablony. Předání kopie Rowanovi do konce pátrání odemkne zprávu ve scéně 9 a přidá týmu jednou bod pravdy až do maxima pěti. Bez předání zůstává snímek soukromý. Dotykový průchod kontroluje `node scripts/darkroom.mjs`.
+
+### Druhá kopie
+
+Předání snímku Rowanovi spustí dobrovolný přenos do přístavu, pokud do konce scény zbývá alespoň 10 sekund. Přenos trvá nejvýše 40 sekund a končí nejpozději s danou scénou. Hráč s negativem skládá pás A podle pokynů spoluhráčů a čte jim vzor B. Ostatní skládají pás B a vidí vzor A. Přenos otevřete v batohu nebo na terminálu. Od poloviny limitu může kdokoli dokončit oba pásy. V sólo zkoušce je tato možnost dostupná ihned.
+
+Potvrzené pásy přežijí obnovení stránky. Neodeslané přesuny jsou místní. Úspěch přidá jednou bod autonomie (nejvýše pět) a Rowanovu zprávu ve scéně 9. Při neúspěchu zůstává původní snímek u Rowana. Test `node scripts/darkroom.mjs` zahrnuje i přenos.

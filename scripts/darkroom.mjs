@@ -54,6 +54,31 @@ try {
   await tap("Vyvolat snímek");
   await tap("Předat kopii Rowanovi");
   await page.getByText(/Kopie je u Rowana/).waitFor();
+  await tap("Odeslat pás A");
+  await page.getByText(/Pás A nesouhlasí/).waitFor();
+  for (const [index, lane] of ["A", "B"].entries()) {
+    const target = (await page.locator(".pattern").nth(index).innerText())
+      .trim()
+      .split(/\s+/)
+      .slice(-5);
+    const buttons = page.locator(".symbols").first().locator("button");
+    for (let i = 0; i < 5; i++) {
+      const values = await buttons.allTextContents();
+      const j = values.indexOf(target[i]);
+      assert.ok(j >= 0);
+      if (j !== i) {
+        await buttons.nth(i).tap();
+        await buttons.nth(j).tap();
+      }
+    }
+    await tap("Odeslat pás " + lane);
+    if (!index) {
+      await page.getByText("✓ Pás A přenesen").waitFor();
+      await page.reload();
+      await page.getByRole("button", { name: /^Přenos ·/ }).tap();
+    }
+  }
+  await page.getByText(/Přístav má kopii/).waitFor();
   await tap("Zpět k hlavnímu úkolu");
   await tap("Jít k cíli");
   await button("Prověřit").waitFor();

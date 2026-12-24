@@ -1,3 +1,4 @@
+import { broadcast, channel } from "./transmission.js";
 import { rooms, examine } from "./negative.js";
 import { pack, nextFrame, plot, recover, taskSeconds } from "./pack.js";
 import { supply } from "./reserve.js";
@@ -249,7 +250,10 @@ export function festival(r, b, p, admin, now) {
           p.pad = b.choice;
       }
       if (b.action === "punch" && acceptsTicket(p, f)) p.punched = scene;
+      const wasShared = f.printShared;
       examine(p, f, b, near);
+      if ((!wasShared && f.printShared) || (b.action === "transmit" && f.link))
+        broadcast(r, i, b, time, limit(f));
       if (p.seek != null && r.rehearsal && b.action === "travel")
         Object.assign(p, destination(scene));
       special(p, i, r, b, time);
@@ -467,6 +471,8 @@ export function festival(r, b, p, admin, now) {
       parcel: current <= 3 ? p?.parcel : undefined,
       delivered: current <= 3 || current === 10 ? p?.delivered : undefined,
       hasReel: current === 12 && p?.found === frames.length,
+      link: channel(r, i, time),
+      relayed: !!f.relayed,
       printShared: !!f.printShared,
       bag: pack(p, current, f),
       film:

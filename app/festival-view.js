@@ -1,4 +1,5 @@
 import { request } from "./dispatch";
+import Transmission from "./transmission-view";
 import Darkroom from "./darkroom";
 import { rooms, receipt } from "./negative";
 import { Keepsakes } from "./pack-view";
@@ -117,12 +118,16 @@ export default function FestivalView({
   }
   const tour = f.film?.tour;
   const [book, setBook] = useState(null);
+  const live = f.link?.status === "live";
+  useEffect(() => {
+    if (live) document.querySelector(".filmAlbum")?.scrollTo(0, 0);
+  }, [live]);
   const album =
     f.bag &&
     !f.task &&
     !f.talking &&
     !side &&
-    !f.complete &&
+    (!f.complete || live) &&
     !f.quiz &&
     !s.paused &&
     (f.film?.card || book === n + "-" + s.me);
@@ -407,7 +412,7 @@ export default function FestivalView({
         roaming &&
         !f.task &&
         !f.talking &&
-        !f.complete &&
+        (!f.complete || live) &&
         !f.quiz &&
         !s.paused &&
         !album && (
@@ -439,13 +444,19 @@ export default function FestivalView({
               />
               <path d="M10 9L15 12L10 15Z" fill="currentColor" />
             </svg>
-            {[5, 7].includes(n)
-              ? "Batoh · Stopy"
-              : (tour ? "Trasa" : "Batoh") + " · " + f.bag.reels.length + "/3"}
+            {live
+              ? "Přenos · " + f.link.seconds + " s"
+              : [5, 7].includes(n)
+                ? "Batoh · Stopy"
+                : (tour ? "Trasa" : "Batoh") +
+                  " · " +
+                  f.bag.reels.length +
+                  "/3"}
           </button>
         )}
       {album && (
         <div role="dialog" aria-label="Batoh" className="storyCard filmAlbum">
+          <Transmission link={f.link} send={send} />
           <small>BATOH · {s.players[s.me].name} · ČAS BĚŽÍ</small>
           {[5, 7].includes(n) ? (
             <Darkroom bag={f.bag} near={near} send={send} leave={search} />
@@ -568,6 +579,7 @@ export default function FestivalView({
         <Activity
           key={n + "-" + s.me}
           board={activeBoard}
+          link={f.link}
           task={f.task}
           coupling={f.coupling}
           radio={f.radio}
