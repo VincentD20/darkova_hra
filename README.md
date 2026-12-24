@@ -99,3 +99,9 @@ Ve scénách 2, 5, 7, 8, 11, 13 a 17 se nejprve řeší interaktivní úloha. Po
 Po změně statické kresby Terrain spusťte `node scripts/terrain.mjs` (Node 24, Chromium) a uložte aktualizovaný soubor `public/district.webp`. Při selhání obrázku a během krize hra použije živou kresbu SVG.
 
 Na běžícím produkčním buildu spusťte `node scripts/startup.mjs` pro tři měření startu a pohybu v Chromiu a `node scripts/festival.mjs` pro průchod příběhem. Proměnná PORT určuje místní port, BASE_URL umožňuje ověřit nasazenou verzi. Měření začíná kliknutím na start, nezahrnuje načítání vstupní stránky.
+
+### Vysílačka a zvukové podklady
+
+V multiplayeru ve scénách 5 a 13 předá každý hráč trojici čísel uvedenému spoluhráči. Vlastní hodnoty získá od jiného hráče. Směr předávání se ve druhé misi otočí. Po 20 sekundách od otevření stanice se zobrazí záložní příjem. V sólo zkoušce se objeví okamžitě. TV a moderátor soukromé hodnoty nevidí.
+
+[Seznam nahrávek pro Sound](docs/sound-list.json) obsahuje české texty, mluvčí, scény, názvy souborů a popisy ruchů. Po změně scén jej obnovte příkazem `node scripts/sound-list.mjs > docs/sound-list.json`.

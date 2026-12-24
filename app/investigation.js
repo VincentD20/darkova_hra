@@ -79,7 +79,7 @@ function puzzle(scene, i, p) {
         ],
       ];
 }
-export function investigate(p, i, scene, b, time, near) {
+export function investigate(p, i, scene, b, time, near, channel) {
   if (p.complete) return;
   if (scene === 6) {
     if (b.action === "pledge" && offers.some(([id]) => id === b.faction)) {
@@ -98,6 +98,7 @@ export function investigate(p, i, scene, b, time, near) {
   if (!near) return;
   if (b.action === "restore" && p.task?.board) {
     if (verifyBoard(p.task.board, b.moves)) delete p.task.board;
+    else p.task.misses = (p.task.misses ?? 0) + 1;
     return;
   }
   if (b.action !== "interact" && b.action !== "submit") return;
@@ -109,7 +110,12 @@ export function investigate(p, i, scene, b, time, near) {
       const k = Math.floor(Math.random() * (j + 1));
       [order[j], order[k]] = [order[k], order[j]];
     }
-    p.task = { start: time, order, panel: !!spec, board: makeBoard(scene) };
+    p.task = {
+      start: time,
+      order,
+      panel: !!spec,
+      board: channel ?? makeBoard(scene),
+    };
   }
   if (b.action !== "submit" || !p.task || p.task.board) return;
   let success;
@@ -143,6 +149,7 @@ export function taskView(p, i, scene, time) {
   const [prompt, answers, ordered] = puzzle(scene, i, p);
   return {
     board: p.task.board,
+    misses: p.task.misses,
     hint: p.task.hint,
     relay: p.task.relay,
     retry: p.task.retry,

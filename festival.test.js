@@ -49,7 +49,12 @@ function game(count, autoRestore = true) {
     const view = raw(i, action, params, time);
     const board = view.story?.task?.board ?? view.story?.quiz?.board;
     if (autoRestore && board && action === "interact")
-      return raw(i, "restore", { moves: solution(board) }, time);
+      return raw(
+        i,
+        "restore",
+        { moves: solution(board.blind ? r.players[i - 1].task.board : board) },
+        time,
+      );
     return view;
   };
   for (let i = 1; i <= count; i++) act(i, "join", { name: "Host " + i });
@@ -653,6 +658,56 @@ test("Bez opravy nelze potvrdit odpověď a cizí hráč nevidí rozpracovanou d
   const view = act(1, "interact").story.task;
   const picks = [r.players[0].task.order.indexOf(0)];
   assert.equal(act(1, "submit", { picks }).story.complete, false);
-  act(1, "restore", { moves: solution(view.board) });
+  act(1, "restore", {
+    moves: solution({
+      ...view.board,
+      target: act(4, "sync").story.radio.values,
+    }),
+  });
   assert.equal(act(1, "submit", { picks }).story.success, true);
 });
+
+for (const count of [4, 5, 6])
+  for (const scene of [5, 13]) {
+    test(
+      "Vysílačka S" + scene + " · " + count + " hráčů, soukromí a záloha",
+      () => {
+        const { act, r } = game(count, false);
+        for (let n = 1; n < scene; n++) act(0, "advance");
+        assert.equal(act("a", "sync").story.radio, null);
+        assert.equal(act(0, "sync").story.radio, null);
+        const radios = r.players.map((_, i) => act(i + 1, "sync").story.radio);
+        assert.equal(new Set(radios.map((x) => x.to)).size, count);
+        for (const [i, p] of r.players.entries()) {
+          const sender = radios.findIndex((x) => x.to === p.name);
+          assert.notEqual(sender, i);
+          assert.equal(radios[i].from, r.players[sender].name);
+          assert.deepEqual(
+            radios[sender].values,
+            r.festival.channels[i].target,
+          );
+        }
+        if (scene === 13) act(1, "job", { choice: 2 });
+        Object.assign(r.players[0], target(scene, scene === 13 ? 2 : 0));
+        const start = act(1, "interact").story;
+        assert.equal(start.task.board.blind, true);
+        assert.equal(start.task.board.target, undefined);
+        const values = radios.find((x) => x.to === r.players[0].name).values;
+        assert.equal(act(1, "restore", { moves: [0] }).story.task.misses, 1);
+        assert.equal(act(1, "sync", {}, 20099).story.radio.wait, 1);
+        if (count === 5) {
+          const backup = act(1, "sync", {}, 20100).story;
+          assert.equal(backup.radio.backup, true);
+          assert.deepEqual(backup.task.board.target, values);
+        }
+        const restored = act(
+          1,
+          "restore",
+          { moves: values.map((v, i) => 9 * i + v) },
+          count === 5 ? 20101 : 20099,
+        ).story;
+        assert.equal(restored.task.board, undefined);
+        assert.deepEqual(restored.radio, radios[0]);
+      },
+    );
+  }

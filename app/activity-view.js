@@ -72,7 +72,7 @@ function Board({ board, cells, act, selected }) {
         </div>
       </>
     );
-  if (target)
+  if (target || board.blind)
     return (
       <>
         {kind === "wave" && (
@@ -85,12 +85,14 @@ function Board({ board, cells, act, selected }) {
               d="M0 52H240M60 0V104M120 0V104M180 0V104"
               stroke="#ffffff25"
             />
-            <polyline
-              stroke="#ffbf64"
-              strokeWidth="4"
-              fill="none"
-              points={trace(target)}
-            />
+            {target && (
+              <polyline
+                stroke="#ffbf64"
+                strokeWidth="4"
+                fill="none"
+                points={trace(target)}
+              />
+            )}
             <polyline
               stroke="#64ffe8"
               strokeWidth="2"
@@ -107,10 +109,10 @@ function Board({ board, cells, act, selected }) {
                   ? ["Frekvence", "Výška", "Posun"]
                   : ["Kamera 07", "Registr", "Čidlo 417"])[i]
               }{" "}
-              <b>{v === target[i] ? "✓" : v}</b>
+              <b>{v === target?.[i] ? "✓" : v}</b>
             </span>
             <div>
-              {kind === "sync" && (
+              {target && kind === "sync" && (
                 <i
                   style={{
                     left: "calc(10px + (100% - 20px) * " + target[i] / 8 + ")",
@@ -179,14 +181,22 @@ function Board({ board, cells, act, selected }) {
     </>
   );
 }
-export default function Activity({ board, seconds, send }) {
+export function Radio({ radio }) {
+  if (!radio) return null;
+  return (
+    <div className="radioSlip">
+      Řekni hráči <strong>{radio.to}</strong> <b>{radio.values.join(" · ")}</b>
+    </div>
+  );
+}
+export default function Activity({ board, seconds, send, radio, misses }) {
   const [moves, set] = useState([]),
     [selected, select] = useState(null);
   const cells = moves.reduce(
     (state, move) => stepBoard(board, state, move),
     board.cells,
   );
-  const done = solved(board, cells);
+  const done = !board.blind && solved(board, cells);
   function act(value) {
     if (moves.length >= 128) return;
     if (board.kind === "films" || board.kind === "cut") {
@@ -204,7 +214,28 @@ export default function Activity({ board, seconds, send }) {
     <div className="storyCard terminal activity" data-kind={board.kind}>
       <small>01 / 02　·　{seconds} s</small>
       <h2>{guide[board.kind][0]}</h2>
-      <p>{guide[board.kind][1]}</p>
+      {radio && <Radio radio={radio} />}
+      {board.blind ? (
+        <p>
+          Hráč <strong>{radio.from}</strong> má tvé tři hodnoty. Nastav je shora
+          dolů.{" "}
+          {board.kind === "sync"
+            ? "Posun stopy pohne i následující."
+            : "Pořadí je frekvence, výška a posun."}
+        </p>
+      ) : (
+        <>
+          {radio && (
+            <small>
+              {radio.backup
+                ? "Záložní příjem"
+                : "Zkouška · příjem od hráče " + radio.from}{" "}
+              · {board.target.join(" / ")}
+            </small>
+          )}
+          <p>{guide[board.kind][1]}</p>
+        </>
+      )}
       <Board board={board} cells={cells} act={act} selected={selected} />
       <div className="workTools">
         <button
@@ -227,16 +258,24 @@ export default function Activity({ board, seconds, send }) {
         >
           Zpět
         </button>
-        <button disabled={!done} onClick={() => send("restore", { moves })}>
-          Pokračovat
+        <button
+          disabled={board.blind ? !moves.length : !done}
+          onClick={() => send("restore", { moves })}
+        >
+          {board.blind ? "Ověřit" : "Pokračovat"}
         </button>
       </div>
       <small role="status">
-        {done
-          ? "✓ Hotovo. Dokonči druhou část."
-          : moves.length >= 128
-            ? "Vyčerpány tahy. Obnov zadání."
-            : "Čas platí pro obě části."}
+        {board.blind && moves.length < 128
+          ? (misses ? "Nesouhlasí · pokus " + misses + ". " : "") +
+            "Záloha za " +
+            radio.wait +
+            " s"
+          : done
+            ? "✓ Hotovo. Dokonči druhou část."
+            : moves.length >= 128
+              ? "Vyčerpány tahy. Obnov zadání."
+              : "Čas platí pro obě části."}
       </small>
     </div>
   );

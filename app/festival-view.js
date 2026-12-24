@@ -1,4 +1,4 @@
-import Activity from "./activity-view";
+import Activity, { Radio } from "./activity-view";
 import { Vote, Director, PauseCard } from "./meeting";
 import { frames, restored } from "./harbor";
 import { Narrator, VoiceCaption } from "./voice";
@@ -376,6 +376,8 @@ export default function FestivalView({
         <Activity
           key={n + "-" + s.me}
           board={activeBoard}
+          radio={f.radio}
+          misses={f.task?.misses}
           seconds={Math.min(f.remaining, (f.quiz ?? f.task).seconds)}
           send={send}
         />
@@ -420,6 +422,7 @@ export default function FestivalView({
             />
             <div>
               <small>{f.role}</small>
+              <Radio radio={f.radio} />
               {s.me === 2 && f.ability && (
                 <button className="outline" onClick={() => send("ability")}>
                   {f.ability}

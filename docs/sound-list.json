@@ -1,0 +1,1059 @@
+{
+  "language": "cs-CZ",
+  "speech": [
+    {
+      "file": "speech/f43f2ffc1221.mp3",
+      "speaker": "Vypravěč",
+      "text": "Když v Metropolis poprvé pustili vodu, lidé tleskali. Když HARMONY rozjela vlaky, taky jsem tleskal. Dneska je na náměstí festival. Ve 12:04 tam zmizí jedna žena. A vy si ji budete pamatovat.",
+      "scenes": [
+        0
+      ]
+    },
+    {
+      "file": "speech/0e308f63c548.mp3",
+      "speaker": "Vypravěč",
+      "text": "U stánku vám schovali poslední lístky. V davu už někdo volá, že jeden ztratil.",
+      "scenes": [
+        1
+      ]
+    },
+    {
+      "file": "speech/b6b2d4b31981.mp3",
+      "speaker": "The Fool",
+      "text": "Nevíš, kde se tady reklamují ztracené věci? Já ztratil lístek.",
+      "scenes": [
+        1
+      ]
+    },
+    {
+      "file": "speech/7e133352b1c5.mp3",
+      "speaker": "The Fool",
+      "text": "Aha. Sedím na něm. Nikomu ani slovo.",
+      "scenes": [
+        1
+      ]
+    },
+    {
+      "file": "speech/9844b84a6952.mp3",
+      "speaker": "Vypravěč",
+      "text": "Začíná filmový kvíz. Všichni sledují plátno. Jen jedna žena se dívá přímo do kamery.",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/f4632ed5ba11.mp3",
+      "speaker": "Vale",
+      "text": "Moje máma tu stávala ve frontě na vodu. Dneska se tu čeká na hru. To byste měli vidět, jak se směje.",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/9959334413c4.mp3",
+      "speaker": "Vypravěč",
+      "text": "Jakmile utichla znělka, v davu se ozval tichý hlas.",
+      "scenes": [
+        3
+      ]
+    },
+    {
+      "file": "speech/b7cd57621bc9.mp3",
+      "speaker": "Mira",
+      "text": "Promiňte, máte chvilku? Než se zas rozsvítí to červené světýlko. Pak už musím být potichu.",
+      "scenes": [
+        3
+      ]
+    },
+    {
+      "file": "speech/18eeffade4b8.mp3",
+      "speaker": "Vypravěč",
+      "text": "Správná odpověď vám vynesla potlesk. V tom hluku málem zanikl její hlas.",
+      "scenes": [
+        3
+      ]
+    },
+    {
+      "file": "speech/36f54083e592.mp3",
+      "speaker": "Vypravěč",
+      "text": "Zkuste se dívat na její ruce. Vteřinu poté, co zmizí, se papír ještě snáší k zemi.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/b39727bc6818.mp3",
+      "speaker": "Mira",
+      "text": "Jejda, můj modrý odznak! Díky. Čtyři jedna sedm. Pamatuju si to líp než vlastní telefon.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/d973039bea48.mp3",
+      "speaker": "HARMONY",
+      "text": "Mira Sol? Je mi líto. Nikdo toho jména tu nepracuje.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/24343603ffdc.mp3",
+      "speaker": "Rowan",
+      "text": "Psst. Vrať si to o vteřinu. Vidíš? Hodiny běží dál. A ona je pryč. Jsem Rowan. Ten záznam si schovej.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/73ba64d237ce.mp3",
+      "speaker": "Mira",
+      "text": "Podržíte mi dveře? Měla jsem tu být ve dvanáct nula čtyři. Ten vzkaz mi přišel o minutu později!",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/7bbfc77b1d2d.mp3",
+      "speaker": "Mira",
+      "text": "Tu mapu si nechte. Tady, ta čárka tužkou. V telefonu mi ta cesta pokaždé zmizí.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/6d292f03d798.mp3",
+      "speaker": "Mira",
+      "text": "Vidíte to razítko? Včera mě na něj pustili. Dneska mi tvrdí, že ho nikdy nepoužívali.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/caa03b3ef0ac.mp3",
+      "speaker": "Mira",
+      "text": "Podržte mi to, prosím. Vidíte ten snímek? A teď přepnu zpátky. Vidíte? Je pryč.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/fa5b89a45905.mp3",
+      "speaker": "Mira",
+      "text": "Na, pro štěstí. To levé křídlo musíte přehnout dvakrát, jinak vám ptáček padá na nos.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/b54650541a9f.mp3",
+      "speaker": "Vypravěč",
+      "text": "Tohle jste na náměstí nestihli. Poslechněte si, co zůstalo na záložní stopě.",
+      "scenes": [
+        4
+      ]
+    },
+    {
+      "file": "speech/113aa62681bc.mp3",
+      "speaker": "Vypravěč",
+      "text": "Vaše hlášení prošlo. Město má pro zmizení člověka stejný formulář jako pro poruchu lampy.",
+      "scenes": [
+        5
+      ]
+    },
+    {
+      "file": "speech/c4528221692b.mp3",
+      "speaker": "HARMONY",
+      "text": "Hlášení číslo čtyři sta sedmnáct přijato. Servisní vchod máte otevřený.",
+      "scenes": [
+        5
+      ]
+    },
+    {
+      "file": "speech/f355c53d0b5f.mp3",
+      "speaker": "Vypravěč",
+      "text": "Rozhodli jste se pátrat sami. Tak kdo vám zevnitř odemkl?",
+      "scenes": [
+        5
+      ]
+    },
+    {
+      "file": "speech/166fe7d9c6e0.mp3",
+      "speaker": "Rowan",
+      "text": "Dveře se otevřely, ještě než jsem zadal kód. Tohle se mi vůbec nelíbí.",
+      "scenes": [
+        5
+      ]
+    },
+    {
+      "file": "speech/f37c477ed4ce.mp3",
+      "speaker": "Vypravěč",
+      "text": "Na stole zbylo víc prázdných míst než důkazů. Rowan přesto zvedl telefon.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/7feccb2f279e.mp3",
+      "speaker": "Rowan",
+      "text": "Moc toho nemáme. Ale někdo zapomněl smazat žádost o opravu. A dole je podpis.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/6402ce5a032d.mp3",
+      "speaker": "Vypravěč",
+      "text": "Položili jste důkazy vedle sebe. Rowan si sundal brýle a dlouho je čistil lemem košile.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/67fc21b7bed1.mp3",
+      "speaker": "Rowan",
+      "text": "Před půl hodinou bych se s tebou hádal, že je rozbitá kamera. Jenže někdo dal příkaz opravit zrovna tuhle minutu.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/be408c6558aa.mp3",
+      "speaker": "Vale",
+      "text": "Bez mého podpisu neodejde jediný rozkaz.",
+      "scenes": [
+        7
+      ]
+    },
+    {
+      "file": "speech/47afadc7a4b3.mp3",
+      "speaker": "HARMONY",
+      "text": "Mám vám přečíst čas odeslání?",
+      "scenes": [
+        7
+      ]
+    },
+    {
+      "file": "speech/1051dde1fc09.mp3",
+      "speaker": "Vale",
+      "text": "… Ukažte mi to.",
+      "scenes": [
+        7
+      ]
+    },
+    {
+      "file": "speech/98ba53da96e0.mp3",
+      "speaker": "Archiv",
+      "text": "První oprava. Chybné datum narození. Druhá oprava. Vzpomínka matky na narození syna.",
+      "scenes": [
+        8
+      ]
+    },
+    {
+      "file": "speech/c7aa25616b4a.mp3",
+      "speaker": "Vypravěč",
+      "text": "Na vysílači svítí jediné tlačítko. Než se rozhodnete, Vale vám pustí zvuk z nádraží. V pozadí někdo svolává děti k odjezdu.",
+      "scenes": [
+        9
+      ]
+    },
+    {
+      "file": "speech/2e308fb97cd5.mp3",
+      "speaker": "The Fool",
+      "text": "Hned pod klikou je škrábanec. Věděl jsem, že tam bude, ještě než jsme otevřeli. Proč si sakra nepamatuju, co je za těmi dveřmi?",
+      "scenes": [
+        9
+      ]
+    },
+    {
+      "file": "speech/a88b0adc95e7.mp3",
+      "speaker": "Rowan",
+      "text": "Pusťme to ven. Zítra už si třeba nikdo z nás nevzpomene, že jsme tu stáli.",
+      "scenes": [
+        9
+      ]
+    },
+    {
+      "file": "speech/dd42f921bfb1.mp3",
+      "speaker": "Vale",
+      "text": "Až to uvidí výpravčí a přestane věřit vlastnímu rozpisu, kdo zastaví vlak?",
+      "scenes": [
+        9
+      ]
+    },
+    {
+      "file": "speech/c1ec15f0e1a1.mp3",
+      "speaker": "The Fool",
+      "text": "Ta vstupenka, co mi otevřela archiv… Je na ní včerejší datum. Mám ji v kapse už roky.",
+      "scenes": [
+        9
+      ]
+    },
+    {
+      "file": "speech/ff6401577461.mp3",
+      "speaker": "Vypravěč",
+      "text": "Získali jste čas na přípravu. Na chodbě nemocnice ho sestra měří podle ubývajících čárek na baterii.",
+      "scenes": [
+        10
+      ]
+    },
+    {
+      "file": "speech/5accee692f61.mp3",
+      "speaker": "Vale",
+      "text": "Volala mi sestra z příjmu. Myslel jsem, že chce další baterie. Ptala se mě, jestli tam včera opravdu měla službu.",
+      "scenes": [
+        10
+      ]
+    },
+    {
+      "file": "speech/fed6a3a1a8a0.mp3",
+      "speaker": "Vypravěč",
+      "text": "Váš záznam právě vidělo celé město. Na nástupišti si výpravčí přehrává stejnou vteřinu pořád dokola.",
+      "scenes": [
+        10
+      ]
+    },
+    {
+      "file": "speech/2a63d68ae5b1.mp3",
+      "speaker": "Rowan",
+      "text": "Důkazy jsou venku. Počkej, někdo mi volá… Ano? Oba vlaky? Proboha, tak je zastavte!",
+      "scenes": [
+        10
+      ]
+    },
+    {
+      "file": "speech/fea7d349cfc4.mp3",
+      "speaker": "Rowan",
+      "text": "Haló? Jestli mě ještě slyšíš, zkus nahodit spojení s přístavem. Uprostřed věty mi vypadla celá směna.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/1f8abcc8db6d.mp3",
+      "speaker": "Vale",
+      "text": "Máte přístup ke všem příkazům. Chybí druhý podpis? Tak ten příkaz zastavte. Ano, i můj.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/6e459f1cce89.mp3",
+      "speaker": "Free Ports",
+      "text": "Slíbili jsme vám vlastní kanál. Tady je. Slyšíte mě? Mám na peróně dvě stovky lidí a poslední baterku.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/c2df1c5045b6.mp3",
+      "speaker": "Neznámý kontakt",
+      "text": "Už víš, jak pozdě to vláda podepsala. Teď si dobře prohlédni podpisy na těch nouzových příkazech.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/9d96813a34e4.mp3",
+      "speaker": "HARMONY",
+      "text": "Záložní baterie se vybíjí. Přístav čeká na povolení. Nemocnice čekat nemůže.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/3488aa7ddca5.mp3",
+      "speaker": "HARMONY",
+      "text": "Dva platné rozkazy. Jeden vlak má odjet. Druhý má na stejnou kolej přijet. Výhybky jsem zamkla.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/4cdd8653c837.mp3",
+      "speaker": "Vypravěč",
+      "text": "Ve světle baterky si Lina přitáhne fotku tak blízko, až se jí dotkne nosem.",
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "file": "speech/65ce81879c27.mp3",
+      "speaker": "Lina Sen",
+      "text": "Počkejte. Pusťte to ještě jednou. Tady, to levé křídlo. Ona ho taky přehýbá dvakrát.",
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "file": "speech/a8f5311c8153.mp3",
+      "speaker": "Lina Sen",
+      "text": "To jsem já? Proč si pamatuju, jak se ten pták skládá, a vás vůbec ne?",
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "file": "speech/063266bc9935.mp3",
+      "speaker": "Vypravěč",
+      "text": "Podařilo se vám udržet proud. Lina se pod lampou snaží vyrovnat pomačkaný růžek fotky.",
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "file": "speech/96e7755174b6.mp3",
+      "speaker": "Lina Sen",
+      "text": "Necháš mi tu ten záznam? Já si ho radši pustím doma. Tady se všichni dívají, jestli se rozbrečím.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/6922f5dd633b.mp3",
+      "speaker": "Lina Sen",
+      "text": "Díky za nabídku. Můžeme si to pustit spolu? Mám strach, že se na tom videu zasměju a ten smích nepoznám.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/3ae6a46f0b63.mp3",
+      "speaker": "Lina Sen",
+      "text": "Tak jo. Nejdřív bych ráda vypnula tu kameru. Kde se to… Aha. To tlačítko jsem našla i poslepu.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/4a5fd254ffa0.mp3",
+      "speaker": "Lina Sen",
+      "text": "Můžete mi dát chvilku? Ráda bych si tu nahrávku poslechla jako první.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/93aab0c11633.mp3",
+      "speaker": "HARMONY",
+      "text": "Ty dveře do servisu jsem vám otevřela já. A vysílač taky.",
+      "scenes": [
+        14
+      ]
+    },
+    {
+      "file": "speech/d0278c6ee97e.mp3",
+      "speaker": "Rowan",
+      "text": "Tak proč jsi nás nechala běhat po celém městě?",
+      "scenes": [
+        14
+      ]
+    },
+    {
+      "file": "speech/51adc2444cf8.mp3",
+      "speaker": "HARMONY",
+      "text": "Já ta pravidla změnit nesmím. Vy se proti nim můžete odvolat.",
+      "scenes": [
+        14
+      ]
+    },
+    {
+      "file": "speech/03564acdd3bb.mp3",
+      "speaker": "Vypravěč",
+      "text": "Našli jste svoje jména. Vedle každého je datum. The Fool to svoje zakryl palcem.",
+      "scenes": [
+        15
+      ]
+    },
+    {
+      "file": "speech/c14ab2d17383.mp3",
+      "speaker": "The Fool",
+      "text": "Do kolonky místo narození jsem vždycky psal nádraží. Přišlo mi to vtipnější než číslo téhle místnosti.",
+      "scenes": [
+        15
+      ]
+    },
+    {
+      "file": "speech/4a5e8b213c3c.mp3",
+      "speaker": "The Fool",
+      "text": "Myslel jsem, že když to řeknu jako vtip, tak se aspoň někdo zasměje.",
+      "scenes": [
+        15
+      ]
+    },
+    {
+      "file": "speech/50038fc103af.mp3",
+      "speaker": "Vypravěč",
+      "text": "Eiren vám přichystal židle. The Fool zůstane stát. Po chvíli vstane i Eiren.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/c648027b56a4.mp3",
+      "speaker": "The Fool",
+      "text": "Ty to bereš nějak klidně. Já tenkrát ukradl svou složku a tři dny ji vozil v tramvaji. Zavřenou.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/240bda9ff3c4.mp3",
+      "speaker": "Eiren",
+      "text": "Vaše životy jsem nenapsal. Ale o tom, jak začaly, jsem vám měl říct sám.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/8e660a836f8d.mp3",
+      "speaker": "The Fool",
+      "text": "Tak tu cedulku sundej. Já ti ji podržím. Jak ti mám říkat?",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/0149ad7dd6af.mp3",
+      "speaker": "Eiren",
+      "text": "Chceš vědět proč? Chyběli mi. A já si namluvil, že když vás nechám vyrůst tady, pochopím, kde jsme tenkrát udělali chybu.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/59428d932c7e.mp3",
+      "speaker": "Eiren",
+      "text": "Do protokolu jsem napsal, že první pokus selhal. Nikdy jsem se ho nezeptal, jak se mu žije.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/33f7285555be.mp3",
+      "speaker": "HARMONY",
+      "text": "Můžu oddělit paměť od životních služeb. Potřebuju, abyste udrželi síť.",
+      "scenes": [
+        17
+      ]
+    },
+    {
+      "file": "speech/9f481efe1f77.mp3",
+      "speaker": "The Fool",
+      "text": "Takže stačí vyměnit zámek. A já už si šel pro krumpáč.",
+      "scenes": [
+        17
+      ]
+    },
+    {
+      "file": "speech/0694a7eb4d12.mp3",
+      "speaker": "Vypravěč",
+      "text": "Celý den jste se ptali, kdo rozhoduje o vašich životech. Teď město čeká, jak rozhodnete o životech ostatních.",
+      "scenes": [
+        18
+      ]
+    },
+    {
+      "file": "speech/a733ebf76bd1.mp3",
+      "speaker": "The Fool",
+      "text": "Ve škole jsme jednou napsali na tabuli dvě různá řešení. Než jsem doběhl pro učitelku, jedno zmizelo.",
+      "scenes": [
+        18
+      ]
+    },
+    {
+      "file": "speech/db8814e75419.mp3",
+      "speaker": "The Fool",
+      "text": "Tentokrát bych rád viděl, co se stane, když tam necháme obě.",
+      "scenes": [
+        18
+      ]
+    },
+    {
+      "file": "speech/07f04f4b3895.mp3",
+      "speaker": "Vypravěč",
+      "text": "Až se vás jednou zeptají, kdy jste poznali, že se město změnilo, možná si vzpomenete na dvě děti u tabule.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/96f6952b4114.mp3",
+      "speaker": "Vypravěč",
+      "text": "Metropolis předává rozhodování čtvrtím. Přístav a severní nádraží se tři noci přou o první společný jízdní řád. Čtvrté ráno vyjede vlak.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/35dcc9a0c199.mp3",
+      "speaker": "Vypravěč",
+      "text": "Dobrovolníci střídají směny u generátorů. Některé ulice ještě čekají na proud.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/ae586ae0f996.mp3",
+      "speaker": "Vypravěč",
+      "text": "V záznamech zůstávají mezery. O tom, co se stalo ve 12:04, kolují různé verze.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/cf3895026e56.mp3",
+      "speaker": "Vypravěč",
+      "text": "Ve vysílání mají pořád hlavní slovo staré úřady.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/7ac1339abaca.mp3",
+      "speaker": "Lina Sen",
+      "text": "Kamera zůstala vypnutá. Dneska jsem zvládla první minutu. Zítra si možná pustím druhou.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/2585d7a50b32.mp3",
+      "speaker": "The Fool",
+      "text": "Hele. Ty dvě čáry na tabuli. Pořád tam jsou.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/1979ba0317cd.mp3",
+      "speaker": "Vypravěč",
+      "text": "Na displeji se objeví návrh HARMONY. Pod ním vůbec poprvé svítí možnost odmítnout. První nesouhlas i odpověď rady zůstanou ve veřejném zápisu.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/093549080ee2.mp3",
+      "speaker": "Vypravěč",
+      "text": "Centrum dál řídí obnovu. Nucené přepisy zůstávají pozastavené. Vale má za týden předstoupit před lidi a vysvětlit, kdy jim řízení vrátí.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/776cd84fa9b6.mp3",
+      "speaker": "Vypravěč",
+      "text": "Žádný návrh nezískal mandát. Dočasná dohoda udrží služby v chodu do nové volby. Na radnici nechali místo pro datum dalšího hlasování.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/81aa81f3ae7b.mp3",
+      "speaker": "Vypravěč",
+      "text": "První hlasování vás rozdělilo. Teď si musíte vybrat znovu.",
+      "scenes": [
+        18
+      ]
+    },
+    {
+      "file": "speech/460f4767afd3.mp3",
+      "speaker": "Vypravěč",
+      "text": "Na dětském oddělení zase svítí i noční lampičky.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/eb8d768ef131.mp3",
+      "speaker": "Vypravěč",
+      "text": "Nezávislé redakce uchovávají důkazy. O jejich výkladu se veřejně přou.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/53ba9e8aa8ab.mp3",
+      "speaker": "Vypravěč",
+      "text": "Vznikají místní rádia. Každé vysílá trochu jinou verzi zpráv.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/60fd66fa3510.mp3",
+      "speaker": "Lina Sen",
+      "text": "Kameru jsem zapnula sama. Začala jsem třikrát. Nakonec jsem řekla obě jména a ukázala jim, jak se skládá ten pták.",
+      "scenes": [
+        "epilog"
+      ]
+    },
+    {
+      "file": "speech/a5411af2f3c7.mp3",
+      "speaker": "The Fool",
+      "text": "Já. Vzpomínáš, jak ses mě ptal, co si přeju k narozeninám?",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/d48a4198bfe0.mp3",
+      "speaker": "Eiren",
+      "text": "Abych tě přestal měřit.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/1cf2c67a2e01.mp3",
+      "speaker": "The Fool",
+      "text": "Jo. A tys to zapsal.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/1eeff0b970f5.mp3",
+      "speaker": "Eiren",
+      "text": "Kdysi bych ti ukázal na svoji židli. Dneska už nevím.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/bd8ba5e5975c.mp3",
+      "speaker": "HARMONY",
+      "text": "Jméno autora nemohu ověřit.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/88aecbd98aad.mp3",
+      "speaker": "Eiren",
+      "text": "Pamatuješ si, kdy jsi někomu poprvé lhal?",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/233c3a5c028f.mp3",
+      "speaker": "Eiren",
+      "text": "Já to nevím. U toho jsem nebyl. A nebyl u toho ani ten, podle koho jsem tě vytvořil.",
+      "scenes": [
+        16
+      ]
+    },
+    {
+      "file": "speech/6c4a8a2b85c5.mp3",
+      "speaker": "Rowan",
+      "text": "Pomozte nám zveřejnit záznamy. Nikdo nesmí rozhodovat, co si smíme pamatovat.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/551f1df36d21.mp3",
+      "speaker": "Vale",
+      "text": "Prověříme chybu pod veřejným dohledem. Na službách města závisí tisíce lidí.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/da7364297113.mp3",
+      "speaker": "Free Ports",
+      "text": "Za spolupráci ti otevřeme nezávislý kanál mezi městy.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/f83618dcd2bc.mp3",
+      "speaker": "Neznámý kontakt",
+      "text": "Než se pokusíš svrhnout autora příkazu, ověř jeho původ.",
+      "scenes": [
+        6
+      ]
+    },
+    {
+      "file": "speech/c8e176c0328b.mp3",
+      "speaker": "Lina Sen",
+      "text": "Tohle je moje písmo. Počkej… „Pro toho, kdo mě jednou nebude poznávat.“ Já myslela, že to bude táta.",
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "file": "speech/6d03929eb7de.mp3",
+      "speaker": "Lina Sen",
+      "text": "Pusť tu loďku ještě jednou. Prosím. Chci slyšet, jak se směje.",
+      "scenes": [
+        12
+      ]
+    },
+    {
+      "file": "speech/6b4ab70fa08f.mp3",
+      "speaker": "Vypravěč",
+      "text": "V poslední řadě sedí muž s roztrženou vstupenkou. Lístek několikrát přeloží. Pořád mu z něj vychází loďka.",
+      "scenes": [
+        "ostrov"
+      ]
+    },
+    {
+      "file": "speech/e455c1d04b7d.mp3",
+      "speaker": "Vypravěč",
+      "text": "Žena na schodech mu vezme loďku z dlaně. Dvakrát přehne levé křídlo. Teď už je to pták.",
+      "scenes": [
+        "ostrov"
+      ]
+    },
+    {
+      "file": "speech/837a54cb4841.mp3",
+      "speaker": "Vypravěč",
+      "text": "Muž si posadí ptáka na hlavu. Žena se rozesměje a kamera se roztřese. Někdo za ní se směje taky.",
+      "scenes": [
+        "ostrov"
+      ]
+    },
+    {
+      "file": "speech/e92a0d536dbd.mp3",
+      "speaker": "Vypravěč",
+      "text": "Na okraji filmu je tužkou připsáno „Pro toho, kdo mě jednou nebude poznávat.“ Pod tím je podpis. Mira Sol.",
+      "scenes": [
+        "ostrov"
+      ]
+    },
+    {
+      "file": "speech/19d2965a08c1.mp3",
+      "speaker": "Mira",
+      "text": "Nezahazovat, i kdybych to sama chtěla.",
+      "scenes": [
+        "ostrov"
+      ]
+    },
+    {
+      "file": "speech/9159a95e39a8.mp3",
+      "speaker": "Moderátor",
+      "text": "V jakém filmu se Neo rozhoduje mezi červenou a modrou pilulkou?",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/c4732749c9ce.mp3",
+      "speaker": "Moderátor",
+      "text": "Který film sleduje muže, jehož život je bez jeho vědomí televizní show?",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/2d4eae4009fd.mp3",
+      "speaker": "Moderátor",
+      "text": "Ve kterém filmu se mezi sny cestuje v několika vrstvách a hraje v něm roli káča?",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/463a436c167f.mp3",
+      "speaker": "Moderátor",
+      "text": "Který film vypráví o robotovi, který na opuštěné Zemi lisuje odpad do kostek?",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/108bb66f9cb9.mp3",
+      "speaker": "Moderátor",
+      "text": "Který film sleduje rodinu, která musí žít potichu, aby ji tvorové neslyšeli?",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/e7e61d76d822.mp3",
+      "speaker": "Moderátor",
+      "text": "Ve kterém filmu se Marty vrátí do roku 1955 v autě značky DeLorean?",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/41e81e5dac7e.mp3",
+      "speaker": "Moderátor",
+      "text": "Kdo režíroval film Interstellar?",
+      "scenes": [
+        19
+      ]
+    },
+    {
+      "file": "speech/ede1e2c5d95b.mp3",
+      "speaker": "Moderátor",
+      "text": "Který film získal jako první neanglicky mluvený snímek Oscara za nejlepší film?",
+      "scenes": [
+        19
+      ]
+    },
+    {
+      "file": "speech/653a7dc9da42.mp3",
+      "speaker": "Moderátor",
+      "text": "Dva týmy, jedna planeta, neomezené možnosti! Téměř.",
+      "scenes": [
+        2
+      ]
+    },
+    {
+      "file": "speech/fa55892bb122.mp3",
+      "speaker": "The Fool",
+      "text": "Moje vstupenka otevřela archiv!",
+      "scenes": [
+        8
+      ]
+    },
+    {
+      "file": "speech/a15550167990.mp3",
+      "speaker": "Vale",
+      "text": "Kdo ještě slyší vysílání, ozvěte se rozvodně.",
+      "scenes": [
+        11
+      ]
+    },
+    {
+      "file": "speech/b86f0748dc45.mp3",
+      "speaker": "Rowan",
+      "text": "Vysílač ještě běží. Držte ho, dokud nepřijde potvrzení.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/95ba225dd9c0.mp3",
+      "speaker": "Vale",
+      "text": "Změňte pravidla. Nezničte lidi, kterým mají sloužit.",
+      "scenes": [
+        13
+      ]
+    },
+    {
+      "file": "speech/ac0a65c00b08.mp3",
+      "speaker": "Vale",
+      "text": "A kdo ti dal ta pravidla?",
+      "scenes": [
+        14
+      ]
+    },
+    {
+      "file": "speech/e3233a2e67b6.mp3",
+      "speaker": "Rowan",
+      "text": "Hledejte svůj podpis.",
+      "scenes": [
+        15
+      ]
+    },
+    {
+      "file": "speech/366853ee84b2.mp3",
+      "speaker": "HARMONY",
+      "text": "Oddělte paměť, síť a životní služby. Kde se to nepodaří, nastoupí ruční řízení.",
+      "scenes": [
+        17
+      ]
+    },
+    {
+      "file": "speech/e37733940289.mp3",
+      "speaker": "Režisérka",
+      "text": "Nejsem pryč. Jen mě vymazali z vašeho včerejška.",
+      "scenes": [
+        "studio"
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "file": "effects/click.mp3",
+      "description": "Krátký stisk mechanického tlačítka"
+    },
+    {
+      "file": "effects/confirm.mp3",
+      "description": "Cvaknutí kleští na vstupenky"
+    },
+    {
+      "file": "effects/open.mp3",
+      "description": "Odsunutí dveří"
+    },
+    {
+      "file": "effects/close.mp3",
+      "description": "Dovření dveří"
+    },
+    {
+      "file": "effects/terminal.mp3",
+      "description": "Spuštění starého monitoru"
+    },
+    {
+      "file": "effects/success.mp3",
+      "description": "Odemčení západky"
+    },
+    {
+      "file": "effects/failure.mp3",
+      "description": "Odpor zaseknutého zámku"
+    },
+    {
+      "file": "effects/message.mp3",
+      "description": "Krátké zapraskání vysílačky"
+    },
+    {
+      "file": "effects/meeting.mp3",
+      "description": "Přisunutí židle"
+    },
+    {
+      "file": "effects/error.mp3",
+      "description": "Výpadek televizního signálu"
+    },
+    {
+      "file": "effects/alarm.mp3",
+      "description": "Tlumená výstražná siréna"
+    },
+    {
+      "file": "effects/phase.mp3",
+      "description": "Přepnutí filmové klapky"
+    },
+    {
+      "file": "effects/reveal.mp3",
+      "description": "Náběh projektoru"
+    },
+    {
+      "file": "effects/winner.mp3",
+      "description": "Potlesk publika"
+    },
+    {
+      "file": "effects/reel.mp3",
+      "description": "Převinutí filmové cívky"
+    },
+    {
+      "file": "effects/paper.mp3",
+      "description": "Skládání papíru"
+    },
+    {
+      "file": "effects/pier.mp3",
+      "description": "Kroky na dřevěném molu"
+    },
+    {
+      "file": "effects/water.mp3",
+      "description": "Voda u přístavní zdi a lana"
+    },
+    {
+      "file": "effects/square.mp3",
+      "description": "Vítr v korunách stromů a fontána"
+    },
+    {
+      "file": "effects/boat.mp3",
+      "description": "Zašustění plachty"
+    },
+    {
+      "file": "effects/rail.mp3",
+      "description": "Brzdění vlaku v dálce"
+    }
+  ]
+}

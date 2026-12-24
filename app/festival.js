@@ -69,6 +69,11 @@ function next(r, now) {
     if (f.independent) f.autonomy++;
   }
   f.scene++;
+  delete f.channels;
+  if ([5, 13].includes(f.scene) && r.players.length > 1) {
+    // Rotate recipients between missions, including odd-sized teams.
+    f.channels = r.players.map(() => makeBoard(f.scene));
+  }
   f.started = now;
   for (const player of r.players) {
     player.complete = false;
@@ -201,7 +206,15 @@ export function festival(r, b, p, admin, now) {
       ) {
         if (r.rehearsal && stations[scene] && !p.task && b.action === "travel")
           Object.assign(p, destination(scene));
-        investigate(p, i, scene, b, time, stations[scene] && near());
+        investigate(
+          p,
+          i,
+          scene,
+          b,
+          time,
+          stations[scene] && near(),
+          f.channels?.[i],
+        );
       }
       if (
         scene <= 3 &&
@@ -288,6 +301,29 @@ export function festival(r, b, p, admin, now) {
     !p.complete &&
     !p.task;
   const quiz = p && current === 2 && p.quizStart != null && !p.complete;
+  const task = taskView(p, i, current, time);
+  let radio = null;
+  if (i >= 0 && f.channels) {
+    const shift = current === 5 ? 1 : list.length - 1;
+    const dest = (i + shift) % list.length;
+    const source = (i + list.length - shift) % list.length;
+    radio = {
+      to: list[dest].name,
+      from: list[source].name,
+      values: f.channels[dest].target,
+    };
+    if (task?.board) {
+      const wait = Math.max(0, Math.ceil(20 - (time - p.task.start) / 1000));
+      if (!r.rehearsal && wait) {
+        task.board = {
+          kind: task.board.kind,
+          cells: task.board.cells,
+          blind: true,
+        };
+        radio.wait = wait;
+      } else radio.backup = !r.rehearsal;
+    }
+  }
   return {
     admin,
     me: i,
@@ -359,7 +395,8 @@ export function festival(r, b, p, admin, now) {
         (current < 4 || !!stations[current]) &&
         !p.task &&
         !quiz,
-      task: taskView(p, i, current, time),
+      task,
+      radio,
       success: p?.investigations?.[current],
       previousSuccess: [6, 8, 9, 12, 14, 18].includes(current)
         ? p?.investigations?.[current - 1]
