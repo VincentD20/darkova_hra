@@ -9,9 +9,9 @@ const view = (scene, story = {}, x = 16) => ({
   me: 0,
 });
 test("Dveře znějí pouze při průchodu, ne při synchronizaci či skoku", () => {
-  const room = view(2),
-    door = view(2, {}, 17),
-    hall = view(2, {}, 18);
+  const room = view(2, {}, 17),
+    door = view(2, {}, 18),
+    hall = view(2, {}, 19);
   assert.equal(cueFor(room, door), "open");
   assert.equal(cueFor(door, door), undefined);
   assert.equal(cueFor(door, hall), "close");

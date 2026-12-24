@@ -28,13 +28,8 @@ export function VoiceCaption({ f, fallback, paused }) {
   }, [index, paused, text, lines.length]);
   return (
     <p className="caption">
-      <strong>{name}</strong> · {text}
-      {fallback && (
-        <>
-          <br />
-          {fallback}
-        </>
-      )}
+      <strong>{name}</strong> {text}
+      {fallback && <span className="moveHint">{fallback}</span>}
     </p>
   );
 }

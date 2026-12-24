@@ -25,13 +25,13 @@ try {
     await p.setViewportSize({ width: 390, height: 844 });
   }
   for (const label of [
-    "Potvrdit · E",
-    "Zahájit test · E",
-    "Oslovit Miru · E",
+    "Vzít lístek",
+    "Spustit kvíz",
+    "Oslovit Miru",
   ]) {
-    await button("K cíli").click();
+    await button("Přeskočit cestu").click();
     await button(label).click();
-    if (label.startsWith("Zahájit")) await button("Matrix").click();
+    if (label === "Spustit kvíz") await button("Matrix").click();
   }
   await p.getByText(/modrý odznak/).waitFor();
   await p.reload();
@@ -41,7 +41,7 @@ try {
   assert.equal(await p.locator("table").count(), 0);
   const station = async () => {
     await button("Jít k cíli").click();
-    await button("Prověřit · E").click();
+    await button("Prověřit").click();
   };
   await station();
   await button("Nejméně jeden záznam byl změněn").click();
@@ -57,7 +57,7 @@ try {
   ])
     await button(label).click();
   await button("Jít k cíli").click();
-  await button("Prověřit · E").click();
+  await button("Prověřit").click();
   for (const label of [
     "Dlouhé konflikty",
     "Propojený kolaps",
@@ -117,7 +117,7 @@ try {
   await p.getByText("Dárek získává Alex").waitFor();
   await button("Hrát znovu").click();
   await p.locator(".map").click({ position: { x: 165, y: 360 } });
-  await button("Potvrdit · E").waitFor();
+  await button("Vzít lístek").waitFor();
   console.log("PASS Harmony Live");
 } finally {
   await browser.close();

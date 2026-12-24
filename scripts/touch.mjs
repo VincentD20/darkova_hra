@@ -35,17 +35,17 @@ try {
   await p.waitForTimeout(250);
   assert.equal(await read(), stopped);
   await p.locator(".map").tap({ position: { x: 177, y: 310 } });
-  await tap("Potvrdit · E");
-  await tap("K cíli");
-  await tap("Zahájit test · E");
+  await tap("Vzít lístek");
+  await tap("Přeskočit cestu");
+  await tap("Spustit kvíz");
   await p.addInitScript(() => {
     const original = Date.now;
     Date.now = () => original() + 3600000;
   });
   await p.reload();
   await tap("Matrix");
-  await tap("K cíli");
-  await tap("Oslovit Miru · E");
+  await tap("Přeskočit cestu");
+  await tap("Oslovit Miru");
   await p.getByText(/modrý odznak/).waitFor();
   await tap("Zkouška +");
   await tap("Pozastavit");
@@ -58,8 +58,8 @@ try {
   if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/seq.png" });
   await tap("Přijmout původ");
   await tap("Přejít k modulům");
-  await tap("K cíli");
-  await tap("Prověřit · E");
+  await tap("Přeskočit cestu");
+  await tap("Prověřit");
   if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/modules.png" });
   for (const name of [
     "Čerpadla · Zachovat",

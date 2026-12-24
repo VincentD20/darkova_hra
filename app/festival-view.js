@@ -14,9 +14,9 @@ import City from "./city";
 
 const titles = [
   "",
-  "Všechno je tak, jak má být",
-  "Harmony Live",
-  "Obyčejná setkání",
+  "Vítej na festivalu",
+  "Filmový kvíz",
+  "Hlas v davu",
   "ERROR · Záznam neexistuje",
   "Tři verze stejné události",
   "Čtyři nabídky",
@@ -329,11 +329,11 @@ export default function FestivalView({
                 <>
                   <p>
                     {n === 1
-                      ? "Informační kiosek"
+                      ? "Vyzvedni si vstupenku"
                       : n === 2
-                        ? "Herní aréna"
+                        ? "Přihlas se do kvízu"
                         : n === 3
-                          ? "Setkání s Mirou"
+                          ? "Najdi Miru v davu"
                           : station}
                   </p>
                   {near ? (
@@ -343,14 +343,29 @@ export default function FestivalView({
                     >
                       {n >= 5
                         ? "Prověřit"
-                        : ["", "Potvrdit", "Zahájit test", "Oslovit Miru"][
+                        : ["", "Vzít lístek", "Spustit kvíz", "Oslovit Miru"][
                             n
                           ]}{" "}
-                      · E
+                      <kbd aria-hidden="true">E</kbd>
                     </button>
                   ) : (
                     <>
-                      <button onClick={navigate}>
+                      <button className="walkTo" onClick={navigate}>
+                        <svg
+                          aria-hidden="true"
+                          width="17"
+                          height="17"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                        >
+                          <path
+                            d={
+                              following
+                                ? "M5 5H19V19H5Z"
+                                : "M2 11L22 2L13 22L10 14Z"
+                            }
+                          />
+                        </svg>
                         {following ? "Zastavit" : "Jít k cíli"}
                       </button>
                       {demo && (
@@ -358,7 +373,7 @@ export default function FestivalView({
                           className="outline"
                           onClick={() => send("travel")}
                         >
-                          K cíli
+                          Přeskočit cestu
                         </button>
                       )}
                     </>
@@ -373,9 +388,7 @@ export default function FestivalView({
               f={f}
               paused={s.paused}
               fallback={
-                n === 1 && !near
-                  ? "Klepni na mapu, nebo použij joystick či WASD."
-                  : null
+                n === 1 && !near ? "Klepnutím na mapu dojdeš ke stánku." : null
               }
             />
           )}

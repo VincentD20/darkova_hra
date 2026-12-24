@@ -38,12 +38,12 @@ try {
   console.log(stats);
   assert.ok(stats.updates >= 5);
   await click("Jít k cíli");
-  await click("Potvrdit · E");
+  await click("Vzít lístek");
   await click("Jít k cíli");
-  await click("Zahájit test · E");
+  await click("Spustit kvíz");
   await click("Matrix");
   await click("Jít k cíli");
-  await click("Oslovit Miru · E");
+  await click("Oslovit Miru");
   await click("Pátrat samostatně");
   await p.getByText(/Rowan posílá souřadnice/).waitFor();
   assert.equal(requests, 0);

@@ -3,7 +3,16 @@ import { dialogue, epilogue, memories } from "./story.js";
 import { special, abilityView, alternate, feed } from "./abilities.js";
 import { finishScene, decide, duel, jobs, questions } from "./campaign.js";
 import { consume } from "./motion.js";
-import { inReach, spawn, target, point, walker, stations } from "./plan.js";
+import {
+  access,
+  clear,
+  inReach,
+  spawn,
+  target,
+  point,
+  walker,
+  stations,
+} from "./plan.js";
 import { resolve, investigate, taskView } from "./investigation.js";
 const goalScenes = [
   [5, 12],
@@ -63,6 +72,15 @@ export function festival(r, b, p, admin, now) {
     next(r, now);
   }
   const f = r.festival;
+  // An old save can place a player inside a newly built wall.
+  if (!f.districtLayout) {
+    const zone = access(f.scene);
+    if (zone !== "archive" && zone !== "origin")
+      list.forEach((a, j) => {
+        if (!clear(a.x, a.y, zone)) Object.assign(a, point(spawn[j]));
+      });
+    f.districtLayout = true;
+  }
   if (b.action === "pause") {
     if (r.paused) f.pauseTime = now;
     else {

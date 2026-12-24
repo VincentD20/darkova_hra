@@ -1,14 +1,189 @@
-export const rooms = [
-  "Broadcast Studio",
-  "Administrativa",
-  "Informace",
-  "Game Arena",
-  "Central Plaza",
-  "Servis",
-  "Energetické jádro",
-  "Ostraha",
-  "Zakázaná zóna",
+// Each footprint is a union of inclusive floor rectangles. A one-tile
+// perimeter forms the facade. Entrances cut through it at street level.
+export const venues = [
+  {
+    name: "Studio 07",
+    label: [9, 2],
+    floor: [
+      [3, 3, 15, 7],
+      [6, 7, 11, 9],
+      [16, 5, 18, 7],
+    ],
+    doors: [
+      [8, 10],
+      [9, 10],
+      [19, 6],
+    ],
+  },
+  {
+    name: "Radnice",
+    label: [31, 2],
+    floor: [
+      [24, 5, 30, 8],
+      [28, 3, 36, 7],
+      [33, 8, 36, 10],
+    ],
+    doors: [
+      [25, 9],
+      [26, 9],
+      [34, 11],
+      [35, 11],
+    ],
+  },
+  {
+    name: "Infocentrum",
+    label: [48, 4],
+    floor: [
+      [43, 6, 47, 9],
+      [46, 5, 55, 8],
+      [52, 4, 55, 4],
+    ],
+    doors: [
+      [44, 10],
+      [45, 10],
+      [51, 9],
+    ],
+  },
+  {
+    name: "Aréna",
+    label: [8, 13],
+    floor: [
+      [3, 15, 15, 19],
+      [6, 14, 13, 14],
+      [5, 20, 11, 21],
+      [16, 16, 17, 18],
+    ],
+    doors: [
+      [18, 16],
+      [3, 20],
+      [18, 17],
+      [12, 13],
+      [13, 13],
+      [9, 22],
+      [10, 22],
+    ],
+  },
+  {
+    name: "Servisní dvůr",
+    label: [45, 14],
+    floor: [
+      [44, 15, 51, 19],
+      [48, 14, 52, 17],
+      [52, 16, 56, 21],
+      [41, 17, 44, 19],
+    ],
+    doors: [
+      [49, 13],
+      [50, 13],
+      [40, 18],
+      [54, 22],
+    ],
+    restricted: true,
+  },
+  {
+    name: "Elektrárna",
+    label: [13, 25],
+    floor: [
+      [4, 27, 9, 31],
+      [8, 26, 15, 30],
+      [16, 28, 18, 30],
+    ],
+    doors: [
+      [9, 25],
+      [10, 25],
+    ],
+    restricted: true,
+  },
+  {
+    name: "Strážnice",
+    label: [26, 27],
+    floor: [
+      [24, 28, 35, 30],
+      [28, 26, 31, 28],
+      [33, 30, 35, 31],
+    ],
+    doors: [
+      [29, 25],
+      [30, 25],
+      [23, 28],
+    ],
+    restricted: true,
+  },
+  {
+    name: "Staré depo",
+    label: [45, 26],
+    floor: [
+      [45, 27, 54, 30],
+      [48, 26, 51, 26],
+      [42, 28, 46, 31],
+    ],
+    doors: [
+      [49, 25],
+      [50, 25],
+    ],
+    restricted: true,
+    vault: true,
+  },
 ];
+export const gardens = [
+  [20, 12],
+  [21, 12],
+  [21, 13],
+  [37, 13],
+  [38, 13],
+  [38, 14],
+  [31, 14],
+  [31, 15],
+  [32, 14],
+  [32, 15],
+  [22, 21],
+  [23, 21],
+  [23, 22],
+  [36, 21],
+  [37, 21],
+  [38, 21],
+  [18, 22],
+  [19, 22],
+  [20, 22],
+  [41, 8],
+  [41, 9],
+  [17, 10],
+  [3, 12],
+  [4, 12],
+  [5, 12],
+  [56, 11],
+  [56, 12],
+];
+export const district = Array.from({ length: 34 }, (_, y) =>
+  Array.from({ length: 60 }, (_, x) =>
+    x < 2 || x > 57 || y < 2 || y > 32 ? "void" : "hall",
+  ),
+);
+for (const [index, venue] of venues.entries()) {
+  for (const [x, y, right, bottom] of venue.floor)
+    for (let j = y - 1; j <= bottom + 1; j++)
+      for (let i = x - 1; i <= right + 1; i++) {
+        if (i >= x && i <= right && j >= y && j <= bottom)
+          district[j][i] = index;
+        else if (typeof district[j][i] !== "number") district[j][i] = "wall";
+      }
+}
+for (const venue of venues)
+  for (const [x, y] of venue.doors) district[y][x] = venue;
+for (const [x, y] of gardens) district[y][x] = "garden";
+export const bridges = [
+  [2, 2],
+  [34, 2],
+  [8, 4],
+  [22, 3],
+  [28, 4],
+  [50, 4],
+];
+for (const y of [23, 24]) {
+  for (let x = 2; x <= 57; x++)
+    if (!bridges.some(([start, width]) => x >= start && x < start + width))
+      district[y][x] = "water";
+}
 export const spawn = [
   [25, 18],
   [27, 18],
@@ -39,27 +214,13 @@ export function tile(x, y, opened = false) {
     return x >= 1 && x <= 30 && y >= 1 && y <= 18 ? "floor" : "wall";
   if (opened === "archive")
     return x >= 1 && x <= 26 && y >= 1 && y <= 15 ? "floor" : "wall";
-  if (opened === "service" && x >= 49 && x <= 50 && y === 25) return "locked";
-  if (x < 2 || x > 57 || y < 2 || y > 32) return "void";
-  if ((y >= 10 && y <= 12) || (y >= 22 && y <= 24)) return "hall";
-  const col = Math.floor((x - 2) / 20),
-    dx = x - 2 - col * 20;
-  if (dx >= 16) return y >= 13 && y <= 21 ? "hall" : "void";
-  const middle = y >= 13 && y <= 21;
-  const top = middle ? 13 : y < 10 ? 2 : 25;
-  const bottom = middle ? 21 : top + 7;
-  if (col === 1 && y === 6)
-    return opened && (dx === 7 || dx === 8) ? "door" : "wall";
-  const doorway =
-    ((dx === 7 || dx === 8) &&
-      ((y === top && top !== 2) || (y === bottom && bottom !== 32))) ||
-    (middle &&
-      (y === 16 || y === 17) &&
-      ((dx === 0 && col > 0) || (dx === 15 && col < 2)));
-  if (doorway)
-    return (top === 25 || (middle && col === 2)) && !opened ? "locked" : "door";
-  if (dx === 0 || dx === 15 || y === top || y === bottom) return "wall";
-  return "floor";
+  const cell = district[y]?.[x] ?? "void";
+  if (typeof cell === "number") return "floor";
+  if (typeof cell === "object")
+    return cell.restricted && (!opened || (opened === "service" && cell.vault))
+      ? "locked"
+      : "door";
+  return cell === "garden" ? "wall" : cell;
 }
 export function clear(x, y, opened = false) {
   for (const a of [x - 12, x + 12])

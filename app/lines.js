@@ -154,7 +154,7 @@ export function narration(f) {
     return "Až se vás jednou zeptají, kdy jste poznali, že se město změnilo, možná si vzpomenete na dvě děti u tabule.";
   switch (f.scene) {
     case 1:
-      return "Po kolapsu svěřili lidé město systému HARMONY. Vy jste sem dnes přišli vyhrát festivalovou hru. Já vím. Taky bych si koupil lístek.";
+      return "U stánku vám schovali poslední lístky. V davu už někdo volá, že jeden ztratil.";
     case 2:
       return "Začíná filmový kvíz. Všichni sledují plátno. Jen jedna žena se dívá přímo do kamery.";
     case 3:

@@ -87,7 +87,7 @@ test("Pauza pozastaví čas, při limitu dostanou hráči vzpomínku a bezpečno
   assert.equal(act(1, "sync", {}, 1300100).story.independent, false);
 });
 
-import { access, walker } from "./app/plan.js";
+import { access, walker, district, venues } from "./app/plan.js";
 test("Trasy druhé fáze pro všech šest hráčů, omezený výtah", () => {
   assert.equal(tile(49, 25, access(5)), "locked");
   for (let i = 0; i < 6; i++) {
@@ -471,4 +471,24 @@ test("Filmový kvíz nepřijme cizí odpověď ani druhý pokus", () => {
   assert.equal(act(1, "answer", { answer: 32 }).story.complete, false);
   assert.equal(act(1, "answer", { answer: "Počátek" }).story.testPassed, false);
   assert.equal(act(1, "answer", { answer: "Matrix" }).story.testPassed, false);
+});
+
+test("Na každé přístupné místo vede cesta z náměstí", () => {
+  for (const mode of [false, "service", true]) {
+    const plaza = point([25, 18]);
+    for (let y = 2; y <= 32; y++)
+      for (let x = 2; x <= 57; x++) {
+        const cell = tile(x, y, mode);
+        if (["hall", "floor", "door"].includes(cell)) {
+          const venue = venues[district[y][x]];
+          const closed =
+            venue?.restricted && (!mode || (mode === "service" && venue.vault));
+          assert.equal(
+            route(point([x, y]), plaza, mode).length > 0,
+            !closed,
+            `${mode} ${x} ${y}`,
+          );
+        }
+      }
+  }
 });
