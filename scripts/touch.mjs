@@ -43,7 +43,7 @@ try {
     Date.now = () => original() + 3600000;
   });
   await p.reload();
-  await tap("32");
+  await tap("Matrix");
   await tap("K cíli");
   await tap("Oslovit Miru · E");
   await p.getByText(/modrý odznak/).waitFor();

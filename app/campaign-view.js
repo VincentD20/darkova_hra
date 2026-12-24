@@ -1,3 +1,4 @@
+import { Narrator, Questions } from "./voice";
 import { Dialogue, Aftermath } from "./dialogue";
 import { useState } from "react";
 import { jobs, endings } from "./campaign";
@@ -15,7 +16,7 @@ const scenes = {
   ],
   12: [
     "Lina Sen",
-    "HARMONY odemkla starý záznam výměnou za veřejný audit. Lina si festival nepamatuje. O zveřejnění rozhodne sama.",
+    "Lina si festival nepamatuje. Zastaví obraz prstem na levém křídle.",
     [
       "Předat záznam soukromě",
       "Nabídnout podporu",
@@ -39,7 +40,7 @@ const scenes = {
   ],
   16: [
     "Experiment",
-    "Eiren přiznává, že vytvořil šest nových životů podle svých druhů. „Vaše vzpomínky patří vám. Zatajil jsem vám začátek. Na to jsem neměl právo.“",
+    "Eiren přiznává, že vytvořil šest nových životů podle svých druhů. Pak zhasne projektor a čeká, kdo se ozve první.",
     ["Přejít k modulům"],
   ],
   18: [
@@ -155,7 +156,8 @@ export function Campaign({ s, send, restart }) {
           dotknete.
         </p>
       )}
-      <Dialogue line={f.dialogue} />
+      <Narrator f={f} />
+      <Dialogue f={f} line={f.dialogue} />
       <p>
         {n === 10 && f.publish
           ? "V přístavu stojí vlaky. Vale vyhlašuje nouzový stav a žádá o pomoc s napájením nemocnice."
@@ -182,20 +184,7 @@ export function Campaign({ s, send, restart }) {
           dohlédnout na jejich obsluhu.
         </p>
       )}
-      {n === 16 && (
-        <>
-          <details>
-            <summary>Kdo byl první?</summary>The Fool · „Já. Říkal jsi mi
-            chyba.“ Eiren sklopí oči. „Tehdy jsem si spletl odlišnost se
-            selháním.“
-          </details>
-          <details>
-            <summary>Kdo stojí nad AI?</summary>Eiren · „Ne všechno, co jsme
-            kdysi řídili, řídíme dnes.“ Identita vyšší autority zůstává
-            neověřená.
-          </details>
-        </>
-      )}
+      {n === 16 && <Questions />}
       {n === 18 && f.runoff && <blockquote>Remíza · druhé kolo</blockquote>}
       {f.discussion > 0 ? (
         <p>Diskuse · hlasování začne za {f.discussion} s</p>

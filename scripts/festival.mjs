@@ -10,6 +10,7 @@ try {
   const button = (name) => p.getByRole("button", { name, exact: true });
   await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
   await button("Spustit zkoušku").click();
+  await p.getByText("Vypravěč", { exact: true }).waitFor();
   await p.locator(".map").waitFor();
   if (process.env.CAPTURE) {
     await p.waitForTimeout(4500);
@@ -30,7 +31,7 @@ try {
   ]) {
     await button("K cíli").click();
     await button(label).click();
-    if (label.startsWith("Zahájit")) await button("32").click();
+    if (label.startsWith("Zahájit")) await button("Matrix").click();
   }
   await p.getByText(/modrý odznak/).waitFor();
   await p.reload();
@@ -93,8 +94,10 @@ try {
     "Záznam kamery i analogového čidla",
     "Udržet nezávislé spojení",
     "Žádat vysvětlení",
-    "Přejít k modulům",
+    "Kdo byl první?",
   );
+  await p.getByText(/A tys to zapsal/).waitFor();
+  await choose("Přejít k modulům");
   await station();
   await choose(
     "Čerpadla · Zachovat",

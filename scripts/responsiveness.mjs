@@ -41,7 +41,7 @@ try {
   await click("Potvrdit · E");
   await click("Jít k cíli");
   await click("Zahájit test · E");
-  await click("32");
+  await click("Matrix");
   await click("Jít k cíli");
   await click("Oslovit Miru · E");
   await click("Pátrat samostatně");

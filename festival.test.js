@@ -1,3 +1,4 @@
+import { festivalFilms } from "./app/films.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { room, play } from "./app/game.js";
@@ -55,7 +56,7 @@ for (const count of [4, 5, 6])
       for (let i = 1; i <= count; i++) {
         Object.assign(r.players[i - 1], target(n, i - 1));
         act(i, "interact");
-        if (n === 2) act(i, "answer", { answer: 16 * (i + 1) });
+        if (n === 2) act(i, "answer", { answer: festivalFilms[i - 1][2] });
       }
       assert.equal(r.festival.scene, n + 1);
     }
@@ -194,9 +195,14 @@ test("S18 opakovaná remíza, S19 stejná otázka a jediný vítěz", () => {
   for (let i = 1; i <= 4; i++) act(i, "credits", {}, 30101);
   assert.equal(act(0, "sync", {}, 30101).story.results.question, null);
   for (let i = 1; i <= 4; i++)
-    act(i, "duel", { answer: i === 2 ? 35 : 34, round: 0 }, 30102);
+    act(
+      i,
+      "duel",
+      { answer: i === 2 ? "Christopher Nolan" : "Ridley Scott", round: 0 },
+      30102,
+    );
   assert.equal(r.festival.winner, 1);
-  act(1, "duel", { answer: 35, round: 0 }, 30103);
+  act(1, "duel", { answer: "Christopher Nolan", round: 0 }, 30103);
   assert.equal(r.festival.winner, 1);
 });
 test("Šest úkolů, dvě osobní podmínky, týmový průměr a žádné body za S17", () => {
@@ -451,4 +457,18 @@ test("Při nulové účasti se příběh uzavře i bez ověřených důkazů", (
   assert.equal(r.festival.publicStory, false);
   assert.equal(r.festival.servicesHeld, false);
   assert.ok(end.story.results.rows.every((x) => x.units === 0));
+});
+
+test("Filmový kvíz nepřijme cizí odpověď ani druhý pokus", () => {
+  const { act, r } = game(4);
+  for (let i = 1; i <= 4; i++) {
+    Object.assign(r.players[i - 1], target(1, i - 1));
+    act(i, "interact");
+  }
+  Object.assign(r.players[0], target(2, 0));
+  const quiz = act(1, "interact").story.quiz;
+  assert.deepEqual(quiz.options, festivalFilms[0][1]);
+  assert.equal(act(1, "answer", { answer: 32 }).story.complete, false);
+  assert.equal(act(1, "answer", { answer: "Počátek" }).story.testPassed, false);
+  assert.equal(act(1, "answer", { answer: "Matrix" }).story.testPassed, false);
 });

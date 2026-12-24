@@ -1,108 +1,115 @@
-// Only the current scene's dialogue travels in a player's snapshot.
+export const memories = [
+  "Jejda, můj modrý odznak! Díky. Čtyři jedna sedm. Pamatuju si to líp než vlastní telefon.",
+  "Podržíte mi dveře? Měla jsem tu být ve dvanáct nula čtyři. Ten vzkaz mi přišel o minutu později!",
+  "Tu mapu si nechte. Tady, ta čárka tužkou. V telefonu mi ta cesta pokaždé zmizí.",
+  "Vidíte to razítko? Včera mě na něj pustili. Dneska mi tvrdí, že ho nikdy nepoužívali.",
+  "Podržte mi to, prosím. Vidíte ten snímek? A teď přepnu zpátky. Vidíte? Je pryč.",
+  "Na, pro štěstí. To levé křídlo musíte přehnout dvakrát, jinak vám ptáček padá na nos.",
+];
 const replies = [
-  "Necháváš mi tu ten záznam? Dobře. Pustím si ho doma. A prosím, neříkej mi, jak se mám při poslechu cítit.",
-  "Díky za nabídku. Až si to pustím, sedneš si vedle mě? Chci vědět, jestli se pořád směju stejně.",
-  "Tak nejdřív vypneme kameru. Až budu vědět, co chci říct, zapnu ji sama.",
+  "Necháš mi tu ten záznam? Já si ho radši pustím doma. Tady se všichni dívají, jestli se rozbrečím.",
+  "Díky za nabídku. Můžeme si to pustit spolu? Mám strach, že se na tom videu zasměju a ten smích nepoznám.",
+  "Tak jo. Nejdřív bych ráda vypnula tu kameru. Kde se to… Aha. To tlačítko jsem našla i poslepu.",
 ];
 const reactions = [
-  "Přijímáš svůj původ. Já se s tím svým smiřoval roky. Víš, co mi pomohlo? Nikdo z nich neuměl pískat na dva prsty.",
-  "Máš pravdu. Na štítku může být napsáno cokoli. Jak ti mám říkat, o tom rozhoduješ ty.",
-  "Dlužím ti vysvětlení. Chtěl jsem vědět, jestli by se moji přátelé v našem dokonalém světě rozhodli stejně.",
+  "Ty to bereš nějak klidně. Já tenkrát ukradl svou složku a tři dny ji vozil v tramvaji. Zavřenou.",
+  "Tak tu cedulku sundej. Já ti ji podržím. Jak ti mám říkat?",
+  "Chceš vědět proč? Chyběli mi. A já si namluvil, že když vás nechám vyrůst tady, pochopím, kde jsme tenkrát udělali chybu.",
 ];
 export function dialogue(f, p) {
   switch (f.scene) {
     case 4:
-      if (!p) return null;
-      return [
-        "Rowan",
-        "Všimněte si hodin za ní. Jdou dál, i když z obrazu zmizela. Schovejte si, co máte. Říkejte mi Rowan.",
-      ];
+      return p
+        ? [
+            "Rowan",
+            "Psst. Vrať si to o vteřinu. Vidíš? Hodiny běží dál. A ona je pryč. Jsem Rowan. Ten záznam si schovej.",
+          ]
+        : null;
     case 6:
       return [
         "Rowan",
         f.verified >= 2
-          ? "Kamera a registr se můžou rozbít. Ale proč někdo nařídil opravu právě téhle minuty?"
-          : "Máme jen část stopy. V servisní frontě zůstal příkaz k opravě. Zjistěte, odkud přišel.",
+          ? "Před půl hodinou bych se s tebou hádal, že je rozbitá kamera. Jenže někdo dal příkaz opravit zrovna tuhle minutu."
+          : "Moc toho nemáme. Ale někdo zapomněl smazat žádost o opravu. A dole je podpis.",
       ];
     case 9:
       return [
         "The Fool",
         f.fool
-          ? "Moje vstupenka otevřela archiv. Na rubu je včerejší datum. Tenhle papír ale nosím v kapse už roky."
-          : "Ty dveře jsem znal. Pamatoval jsem si i ten škrábanec pod klikou. Tak proč si nepamatuju, co je za nimi?",
+          ? "Ta vstupenka, co mi otevřela archiv… Je na ní včerejší datum. Mám ji v kapse už roky."
+          : "Hned pod klikou je škrábanec. Věděl jsem, že tam bude, ještě než jsme otevřeli. Proč si sakra nepamatuju, co je za těmi dveřmi?",
       ];
     case 10:
       return f.publish
         ? [
             "Rowan",
-            "Důkazy jsou venku. Z nádraží nám volají dvě směny. Jedna chce vlaky zastavit, druhá odvézt lidi domů. Obě mají platný rozkaz.",
+            "Důkazy jsou venku. Počkej, někdo mi volá… Ano? Oba vlaky? Proboha, tak je zastavte!",
           ]
         : [
             "Vale",
-            "Než jsme odvysílali zprávu, přepojili jsme nemocnici na zálohu. Teď se mě sestra z příjmu ptá, jak má vědět, jestli tam včera opravdu sloužila.",
+            "Volala mi sestra z příjmu. Myslel jsem, že chce další baterie. Ptala se mě, jestli tam včera opravdu měla službu.",
           ];
     case 11:
       if (p?.factionChoice === "free_ports")
         return [
           "Free Ports",
-          "Slíbili jsme vám vlastní kanál. Tady je. Na druhém konci čeká výpravčí z přístavu. Potřebuje vědět, která trať má proud.",
+          "Slíbili jsme vám vlastní kanál. Tady je. Slyšíte mě? Mám na peróně dvě stovky lidí a poslední baterku.",
         ];
       if (p?.factionChoice === "public_oversight")
         return [
           "Vale",
-          "Chtěli jste veřejný dohled. Otevírám vám knihu zásahů. Jestli tam chybí druhý podpis, zastavte příkaz. I kdyby byl můj.",
+          "Máte přístup ke všem příkazům. Chybí druhý podpis? Tak ten příkaz zastavte. Ano, i můj.",
         ];
       if (p?.factionChoice === "unknown")
         return [
           "Neznámý kontakt",
-          "Už víte, jak pozdě přišel souhlas vlády. Teď si hlídejte, kdo podepisuje nouzové rozkazy.",
+          "Už víš, jak pozdě to vláda podepsala. Teď si dobře prohlédni podpisy na těch nouzových příkazech.",
         ];
       if (p?.factionChoice === "rowan")
         return [
           "Rowan",
-          "Díky, že jste se za mě postavili. Teď mám ve sluchátkách jen ticho. Potřebuju spojení s přístavem.",
+          "Haló? Jestli mě ještě slyšíš, zkus nahodit spojení s přístavem. Uprostřed věty mi vypadla celá směna.",
         ];
       return [
         "HARMONY",
         f.publish
-          ? "Dva protichůdné pokyny. Výhybky uzamčeny. Proud pro nemocnici klesá. Žádám lidské rozhodnutí."
-          : "Záložní baterie se vybíjí. Správa přístavu odmítla uvolnit další zdroj bez nezávislé kontroly.",
+          ? "Dva platné rozkazy. Jeden vlak má odjet. Druhý má na stejnou kolej přijet. Výhybky jsem zamkla."
+          : "Záložní baterie se vybíjí. Přístav čeká na povolení. Nemocnice čekat nemůže.",
       ];
     case 12:
       return [
         "Lina Sen",
-        "Promiňte, známe se? Ten papírový pták… Vždycky ohýbám levé křídlo dvakrát. Jak to, že to ta žena na záznamu dělá taky?",
+        "Počkejte. Pusťte to ještě jednou. Tady, to levé křídlo. Ona ho taky přehýbá dvakrát.",
       ];
     case 13:
-      return p?.response != null
-        ? ["Lina Sen", replies[p.response]]
-        : [
-            "Lina Sen",
-            "Dejte mi chvíli. Než tu nahrávku někomu pošlete, chci ji slyšet sama.",
-          ];
+      return [
+        "Lina Sen",
+        replies[p?.response] ??
+          "Můžete mi dát chvilku? Ráda bych si tu nahrávku poslechla jako první.",
+      ];
     case 14:
       return [
         "HARMONY",
-        "Dvoje servisní dveře jsem vám otevřela já. I vysílač. Smím požádat lidi o přezkoumání pravidla, které sama změnit nesmím.",
+        "Ty dveře do servisu jsem vám otevřela já. A vysílač taky.",
       ];
     case 15:
       return [
         "The Fool",
-        "Našel jsem tu kdysi svoji kartu. V kolonce místo narození bylo číslo místnosti. Teď už víte, proč jsem tam vždycky psal nádraží.",
+        "Do kolonky místo narození jsem vždycky psal nádraží. Přišlo mi to vtipnější než číslo téhle místnosti.",
       ];
     case 16: {
       const answer = p?.decision?.[15];
       return answer == null
         ? [
             "Eiren",
-            "Do záznamů jsem napsal, že první pokus selhal. Nikdy jsem se ho nezeptal, jak se mu žije.",
+            "Do protokolu jsem napsal, že první pokus selhal. Nikdy jsem se ho nezeptal, jak se mu žije.",
           ]
         : [answer === 2 ? "Eiren" : "The Fool", reactions[answer]];
     }
     case 18:
       return [
         "The Fool",
-        "Když jsem byl malý, ptali se mě, kterou odpověď chci vymazat. Co kdybychom tentokrát nechali na tabuli obě?",
+        "Ve škole jsme jednou napsali na tabuli dvě různá řešení. Než jsem doběhl pro učitelku, jedno zmizelo.",
       ];
     default:
       return null;
@@ -133,7 +140,7 @@ export function epilogue(f) {
         ? "Vznikají místní rádia. Každé vysílá trochu jinou verzi zpráv."
         : "Ve vysílání mají pořád hlavní slovo staré úřady.",
     mira: f.publicStory
-      ? "Kameru jsem zapnula sama. Řekla jsem obě jména. A pak jsem ukázala, jak se skládá ten pták."
-      : "Kamera zůstala vypnutá. Dnes jsme si s někým, komu věřím, pustili první minutu. Zbytek počká.",
+      ? "Kameru jsem zapnula sama. Začala jsem třikrát. Nakonec jsem řekla obě jména a ukázala jim, jak se skládá ten pták."
+      : "Kamera zůstala vypnutá. Dneska jsem zvládla první minutu. Zítra si možná pustím druhou.",
   };
 }

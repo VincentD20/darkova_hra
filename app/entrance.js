@@ -198,9 +198,12 @@ export function Entrance({ demo, send, prologue }) {
           <h2>{prologue ? "Harmony Live · 19 scén" : "Zkouška pro jednoho"}</h2>
           <p>
             {prologue
-              ? "Klepni na mapu a postava dojde k cíli. Dalším klepnutím spustíš úkol. V nabídce Zkouška + můžeš pozastavit čas nebo přeskočit na další fázi."
+              ? "Vypravěč · Když v Metropolis poprvé pustili vodu, lidé tleskali. Když HARMONY rozjela vlaky, taky jsem tleskal. Dneska je na náměstí festival. Ve 12:04 tam zmizí jedna žena. A vy si ji budete pamatovat."
               : "Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy doplní hra."}
           </p>
+          {prologue && (
+            <small>Klepnutím na mapu dojdeš k cíli. Dalším spustíš úkol.</small>
+          )}
           <button disabled={!ready} onClick={() => send("demo")}>
             {ready ? "Spustit zkoušku" : "Načítám hru…"}
           </button>

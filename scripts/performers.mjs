@@ -51,7 +51,7 @@ try {
   await click("Zahájit test · E");
   await p.locator(".local [data-working]").waitFor();
   await p.waitForFunction((count) => window.tones >= count + 3, before);
-  await click("32");
+  await click("Matrix");
   await p.locator(".paperBird").waitFor();
   await click("K cíli");
   await p.waitForTimeout(1400);

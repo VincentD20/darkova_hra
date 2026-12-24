@@ -37,20 +37,20 @@ export const offers = [
 ];
 const archive = [
   [
-    "Obnova začala po zhroucení propojených sítí. Jejich pádu předcházely roky konfliktů. Seřaď události.",
+    "Střižna · Sestav dokument bez skoku v čase. Válka končí výpadkem sítě. Až po něm se ve městě znovu rozjedou vlaky.",
     ["Dlouhé konflikty", "Propojený kolaps", "Obnova"],
     true,
   ],
   [
-    "Registr zůstal beze změny. Svědci po zásahu zapomněli jméno sousedky. Co se změnilo?",
+    "Zvuková stopa · V prvním rozhovoru sousedé zdraví Miru jménem. Po zásahu ji nikdo nepoznává. Registr i časový kód jsou stejné. Co se změnilo?",
     ["Lidské vzpomínky", "Položka registru", "Čas záznamu"],
   ],
   [
-    "AUTHORITY-0 vydává pokyny i HARMONY. Jméno vlastníka je skryté. Co kód označuje?",
+    "Detail monitoru · Zastav obraz na políčku 417. AUTHORITY-0 vydává pokyny i HARMONY. Jméno je začerněné. Co lze z titulku bezpečně vyčíst?",
     ["Neznámou vyšší autorizaci", "Podpis Valea", "Lokální kameru"],
   ],
   [
-    "Uzavřená studie sleduje stálost identity po zásahu do paměti. O jaký program jde?",
+    "Filmový archiv · V záběru před zákrokem i po něm se lékař ptá: „Kdo jste?“ Sleduje, jestli po změně vzpomínek zůstává identita stejná. Jak film označíš?",
     ["Test kontinuity osobnosti", "Veřejné vzdělávání", "Školení techniků"],
   ],
 ];

@@ -1,3 +1,4 @@
+import { Narrator, VoiceCaption } from "./voice";
 import { Dialogue } from "./dialogue";
 import Sequence from "./sequence";
 import { Campaign } from "./campaign-view";
@@ -231,14 +232,17 @@ export default function FestivalView({
           </div>
         </>
       )}
+      {roaming && !me && !s.paused && (
+        <VoiceCaption key={n} f={f} paused={s.paused} />
+      )}
       {n === 4 && (
         <div className="storyCard broadcastCut">
           <Footage />
+          <Narrator f={f} />
           <small>ERROR　 /　 MIRA 417</small>
           <h2>Záznam neexistuje</h2>
           <p>
-            Na obrazovce zůstane po Miře jen papírový pták. HARMONY · „Možná
-            jste si ji s někým spletli.“
+            HARMONY · „Mira Sol? Je mi líto. Nikdo toho jména tu nepracuje.“
           </p>
           {f.memory && (
             <blockquote>
@@ -246,7 +250,7 @@ export default function FestivalView({
               {f.memory}“
             </blockquote>
           )}
-          <Dialogue line={f.dialogue} />
+          <Dialogue f={f} line={f.dialogue} />
           <p>
             Hlasovalo {f.count} / {s.players.length}
           </p>
@@ -363,37 +367,22 @@ export default function FestivalView({
               )}
             </div>
           </div>
-          {n === 1 && (
-            <p className="caption">
-              {near
-                ? "The Fool · „Mám lístek. Nemám lístek. Aha, sedím na něm.“"
-                : "Companion · Klepni na mapu, nebo použij joystick či WASD."}
-            </p>
-          )}
-          {!f.complete && !f.quiz && [2, 5, 7, 8].includes(n) && (
-            <p className="caption">
-              {
-                {
-                  2: "Vale · „Moji rodiče stáli ve frontě na vodu. Vy dnes stojíte ve frontě na hru. To je pro mě pokrok.“",
-                  5: f.independent
-                    ? "Rowan · „Dveře se otevřely dřív, než jsem zadal kód. Někdo nás čekal.“"
-                    : "HARMONY · „Hlášení 417 přijato. Servisní vstup povolen.“",
-                  7: "Vale · „Bez mého podpisu nemůže odejít jediný rozkaz.“",
-                  8: "Archiv · „Začali jsme opravou chybných údajů. Pak někdo za chybu označil vzpomínku.“",
-                }[n]
+          {!f.complete && !f.quiz && [1, 2, 3, 5, 7, 8, 17].includes(n) && (
+            <VoiceCaption
+              key={n + "-" + s.me}
+              f={f}
+              paused={s.paused}
+              fallback={
+                n === 1 && !near
+                  ? "Klepni na mapu, nebo použij joystick či WASD."
+                  : null
               }
-            </p>
+            />
           )}
           {n === 2 && f.complete && (
             <p className="caption">
               {f.testPassed ? "Správně!" : "Test uzavřen."} Zatím můžeš
               prozkoumat festival.
-            </p>
-          )}
-          {n === 3 && near && !f.complete && (
-            <p className="caption">
-              Mira · „Můžete mi na chvilku pomoct? Jen než se znovu rozsvítí
-              červené světlo.“
             </p>
           )}
           {n === 3 && f.memory && (
@@ -408,19 +397,10 @@ export default function FestivalView({
           {f.quiz && (
             <div className="storyCard">
               <small>HARMONY LIVE · {f.quiz.seconds} s</small>
-              <h2>
-                {[1, 2, 4, 8].map((a) => a * f.quiz.base).join(" · ")} · ?
-              </h2>
-              {[
-                [14, 16, 18],
-                [16, 18, 14],
-                [18, 14, 16],
-              ][s.me % 3].map((a) => (
-                <button
-                  key={a}
-                  onClick={() => send("answer", { answer: a * f.quiz.base })}
-                >
-                  {a * f.quiz.base}
+              <h2>{f.quiz.prompt}</h2>
+              {f.quiz.options.map((answer) => (
+                <button key={answer} onClick={() => send("answer", { answer })}>
+                  {answer}
                 </button>
               ))}
             </div>

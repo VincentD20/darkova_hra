@@ -66,8 +66,16 @@ export const challenges = {
 };
 export const endings = ["Svobodný přechod", "Nová dohoda", "Kontinuita"];
 export const questions = [
-  ["7 · 14 · 21 · 28 · ?", [34, 35, 42], 35],
-  ["1 · 4 · 9 · 16 · ?", [25, 21, 32], 25],
+  [
+    "Kdo režíroval film Interstellar?",
+    ["Ridley Scott", "Christopher Nolan", "James Cameron"],
+    "Christopher Nolan",
+  ],
+  [
+    "Který film získal jako první neanglicky mluvený snímek Oscara za nejlepší film?",
+    ["Parazit", "Roma", "Amélie z Montmartru"],
+    "Parazit",
+  ],
 ];
 export function score(players) {
   const hits = (p) =>

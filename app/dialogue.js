@@ -1,3 +1,5 @@
+import { Narrator } from "./voice";
+import { conversation } from "./lines";
 const faces = {
   Rowan: [
     "#a5e5e1",
@@ -30,13 +32,18 @@ const faces = {
     "M9 46Q-2 2 32 4Q64 2 55 46L46 35L44 17L34 12L17 23L16 37Z",
   ],
 };
-export function Dialogue({ line }) {
+export function Dialogue({ line, f }) {
+  const lines = conversation(f);
   if (!line) return null;
   const [speaker, text] = line;
   const face = faces[speaker],
     accent = face?.[0] ?? "#75ebff";
   return (
-    <div className="transmission" style={{ "--accent": accent }}>
+    <div
+      className="transmission"
+
+      style={{ "--accent": accent }}
+    >
       <svg viewBox="0 0 64 72" aria-hidden="true">
         <rect width="64" height="72" fill={accent} opacity=".14" />
         {face ? (
@@ -89,6 +96,12 @@ export function Dialogue({ line }) {
       </svg>
       <div>
         <strong>{speaker}</strong>„{text}“
+        {lines[0]?.[1] === text &&
+          lines.slice(1).map(([name, reply]) => (
+            <div key={reply} className="answerLine">
+              <strong>{name}</strong>„{reply}“
+            </div>
+          ))}
       </div>
     </div>
   );
@@ -106,7 +119,7 @@ export function Aftermath({ s, send }) {
           : ["První vlak", "Právo odmítnout", "Čas na obnovu"][e.index]}
       </h2>
       <p>{e.ending}</p>
-      <Dialogue line={["Lina Sen", e.mira]} />
+      <Narrator f={f} />
       <p>
         {e.services} {e.records} {e.voices}
       </p>
@@ -114,6 +127,7 @@ export function Aftermath({ s, send }) {
         U monumentu se dvě děti přou, kudy má vést nová trať. Na tabuli nakreslí
         dvě čáry. Čekají. Ani jedna nezmizí.
       </p>
+      <Dialogue f={f} line={["Lina Sen", e.mira]} />
       {s.me >= 0 && !f.complete ? (
         <button onClick={() => send("credits")}>Přejít k výsledkům</button>
       ) : (

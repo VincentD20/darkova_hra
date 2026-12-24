@@ -1,17 +1,10 @@
-import { dialogue, epilogue } from "./story.js";
+import { festivalFilms } from "./films.js";
+import { dialogue, epilogue, memories } from "./story.js";
 import { special, abilityView, alternate, feed } from "./abilities.js";
 import { finishScene, decide, duel, jobs, questions } from "./campaign.js";
 import { consume } from "./motion.js";
 import { inReach, spawn, target, point, walker, stations } from "./plan.js";
 import { resolve, investigate, taskView } from "./investigation.js";
-const memories = [
-  "Upadl mi modrý odznak. Děkuju. Čtyři jedna sedm. To není moje nové číslo. To je moje původní.",
-  "Podržíte mi dveře? Příkaz do servisu přišel ve 12:05, ale odejít jsem měla ve 12:04.",
-  "Nechte si tu papírovou mapu. Digitální mapa mi servisní cestu pořád maže.",
-  "Vidíte to razítko? Platné. A teď mi říkají, že tu nikdy neplatilo.",
-  "Podržte mi obrazovku. Vidíte ten záložní snímek? Když přepnu zpátky, už tam není.",
-  "Papírový pták pro štěstí. Kdyby se něco ztratilo ze záznamu, aspoň něco zůstane.",
-];
 const goalScenes = [
   [5, 12],
   [11, 12],
@@ -140,9 +133,9 @@ export function festival(r, b, p, admin, now) {
             scene === 2 &&
             p.quizStart != null &&
             b.action === "answer" &&
-            Number.isInteger(b.answer)
+            festivalFilms[i][1].includes(b.answer)
           ) {
-            p.credit = b.answer === (i + 2) * 16;
+            p.credit = b.answer === festivalFilms[i][2];
             p.complete = true;
           }
         }
@@ -224,7 +217,11 @@ export function festival(r, b, p, admin, now) {
           ? memories[i]
           : null,
       quiz: quiz
-        ? { base: i + 2, seconds: Math.ceil(30 - (time - p.quizStart) / 1000) }
+        ? {
+            prompt: festivalFilms[i][0],
+            options: festivalFilms[i][1],
+            seconds: Math.ceil(30 - (time - p.quizStart) / 1000),
+          }
         : null,
       independent: current >= 5 ? f.independent : null,
       canMove:

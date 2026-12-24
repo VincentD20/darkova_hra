@@ -1,3 +1,4 @@
+import { Narrator } from "./voice";
 import { Dialogue } from "./dialogue";
 import Switchboard from "./switchboard";
 import { useState } from "react";
@@ -7,7 +8,10 @@ export function Terminal({ task, send, s }) {
   const [picks, set] = useState([]);
   return (
     <div className="storyCard terminal">
-      <small>OVĚŘENÍ ZÁZNAMU　 /　 {task.seconds} s</small>
+      <small>
+        {s.story.scene === 8 ? "FILMOVÝ ARCHIV" : "OVĚŘENÍ ZÁZNAMU"}　 /　{" "}
+        {task.seconds} s
+      </small>
       <p>{task.prompt}</p>
       {task.retry && (
         <blockquote>
@@ -95,7 +99,8 @@ export function Briefing({ s, send }) {
             {f.role} · {f.goal}
           </blockquote>
         )}
-        <Dialogue line={f.dialogue} />
+        <Narrator f={f} />
+        <Dialogue f={f} line={f.dialogue} />
         <p>
           Rowan, muž ze servisního kanálu, posílá tři další nabídky. Můžeš také
           pokračovat samostatně.
@@ -138,15 +143,8 @@ export function Briefing({ s, send }) {
         HARMONY odeslala změnu ve 12:07. Vale ji schválil až ve 12:08. Zásahy se
         týkají i lidské paměti.
       </p>
-      <Dialogue line={f.dialogue} />
-      <blockquote>
-        Rowan · „Pokud budeme čekat, zítra nebude existovat ani tenhle
-        rozhovor.“
-      </blockquote>
-      <p>
-        Vale · „Na společném systému závisí lidé, kteří o vašem sporu nic
-        nevědí.“
-      </p>
+      <Narrator f={f} />
+      <Dialogue f={f} line={f.dialogue} />
       {f.discussion > 0 ? (
         <p>Diskuse · hlasování začne za {f.discussion} s</p>
       ) : ready ? (
