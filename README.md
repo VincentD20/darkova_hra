@@ -94,7 +94,7 @@ Lokální kontrola běžícího serveru pomocí `node scripts/meeting.mjs` vytvo
 
 ### Interaktivní úkoly v Harmony Live
 
-Ve scénách 2, 5, 7, 8, 11, 13 a 17 se nejprve řeší interaktivní úloha. Po jejím dokončení následuje otázka, řazení důkazů nebo rozhodnutí o zapojení. Obě části sdílejí čas. Obnovit vrátí původní zadání bez přidání času. Server ověřuje posloupnost tahů. Rozpracované tahy jsou lokální a při obnovení stránky se ztratí.
+Ve scénách 2, 5, 7, 8, 11, 13 a 17 se nejprve řeší interaktivní úloha. Po jejím dokončení následuje otázka, řazení důkazů nebo rozhodnutí o zapojení. Obě části sdílejí čas. Obnovit vrátí původní zadání bez přidání času. Server ověřuje posloupnost tahů. Potvrzené tahy první části se ukládají do sessionStorage podle hry, hráče a scény. Obnovení stejné karty je zachová, dokud úkol běží. Samotný výběr prvního dílku ani rozepsaná odpověď druhé části se neukládají.
 
 Po změně statické kresby Terrain spusťte `node scripts/terrain.mjs` (Node 24, Chromium) a uložte aktualizovaný soubor `public/district.webp`. Při selhání obrázku a během krize hra použije živou kresbu SVG.
 
@@ -135,3 +135,9 @@ Ve scénách 5 a 7 otevři před hlavním terminálem **Batoh · Stopy**. V obou
 Předání snímku Rowanovi spustí dobrovolný přenos do přístavu, pokud do konce scény zbývá alespoň 10 sekund. Přenos trvá nejvýše 40 sekund a končí nejpozději s danou scénou. Hráč s negativem skládá pás A podle pokynů spoluhráčů a čte jim vzor B. Ostatní skládají pás B a vidí vzor A. Přenos otevřete v batohu nebo na terminálu. Od poloviny limitu může kdokoli dokončit oba pásy. V sólo zkoušce je tato možnost dostupná ihned.
 
 Potvrzené pásy přežijí obnovení stránky. Neodeslané přesuny jsou místní. Úspěch přidá jednou bod autonomie (nejvýše pět) a Rowanovu zprávu ve scéně 9. Při neúspěchu zůstává původní snímek u Rowana. Test `node scripts/darkroom.mjs` zahrnuje i přenos.
+
+### Hlídka v archivu
+
+Po výběru desky ve scéně 8 sledujte světelný kužel dronu. Regály poskytují kryt. Po sekundě v zorném poli se čtení daného hráče zablokuje na pět sekund a na desce se pak automaticky obnoví. Skrýt se chrání na čtyři sekundy, další použití je možné po dvanácti sekundách od aktivace. Hlídka neblokuje hlavní úkol. Stav volných desek a jméno čekajícího hráče jsou viditelné i ostatním členům týmu.
+
+Příkaz `RELOAD_BOARD=1 VAULT=1 RESERVE=1 node scripts/festival.mjs` ověří průchod včetně skrytí a obnovy první části sedmi úkolů po načtení stránky.

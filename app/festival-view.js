@@ -352,12 +352,16 @@ export default function FestivalView({
             <strong>✓ Záznam 417 obnoven · +1 pravda</strong>
           ) : (
             <>
-              <span>
-                {f.vault.seconds != null
-                  ? "Čtení · zůstaň stát " + f.vault.seconds + " s"
-                  : demo
-                    ? "Bonus · stůj 3 s na každé desce"
-                    : "Bonus · obsaďte A a B současně na 3 s"}
+              <span role="status">
+                {pad != null && f.vault.blocked
+                  ? "Hlídka blokuje čtení · " + f.vault.blocked + " s"
+                  : pad != null && f.vault.warning
+                    ? "Hlídka tě vidí! Ustup nebo se skryj."
+                    : f.vault.seconds != null
+                      ? "Čtení · zůstaň stát " + f.vault.seconds + " s"
+                      : demo
+                        ? "Bonus · stůj 3 s na každé desce"
+                        : "Bonus · obsaďte A a B současně na 3 s"}
               </span>
               <div>
                 {["A", "B"].map((label, i) => (
@@ -377,6 +381,19 @@ export default function FestivalView({
                 {pad != null && (
                   <button
                     className="outline"
+                    disabled={!!f.vault.cooldown}
+                    onClick={() => send("hide")}
+                  >
+                    {f.vault.hidden
+                      ? "Skrytí " + f.vault.hidden + " s"
+                      : f.vault.cooldown
+                        ? "Obnova " + f.vault.cooldown + " s"
+                        : "Skrýt se"}
+                  </button>
+                )}
+                {pad != null && (
+                  <button
+                    className="outline"
                     onClick={() => {
                       if (following) navigate();
                       send("pad", { choice: -1 });
@@ -386,6 +403,20 @@ export default function FestivalView({
                   </button>
                 )}
               </div>
+              {pad == null &&
+                f.vault.seconds == null &&
+                !demo &&
+                f.vault.operators.map(
+                  (name, i) =>
+                    name && (
+                      <small key={i}>
+                        {name} čeká na desce {"AB"[i]} · přidej se na {"BA"[i]}
+                      </small>
+                    ),
+                )}
+              {pad != null && !f.vault.warning && !f.vault.blocked && (
+                <small>Vyhni se kuželu světla. Krytí vydrží 4 s.</small>
+              )}
             </>
           )}
         </div>
@@ -578,6 +609,8 @@ export default function FestivalView({
       {activeBoard && (
         <Activity
           key={n + "-" + s.me}
+          draftId={f.draftId}
+          storageKey={"festival:draft:" + s.me + ":" + n}
           board={activeBoard}
           link={f.link}
           task={f.task}
@@ -662,9 +695,17 @@ export default function FestivalView({
                   </p>
                   {near && pad != null ? (
                     <small>
-                      {demo
-                        ? "Čtečka aktivní"
-                        : "Zůstaň na desce a zavolej druhého hráče."}
+                      {f.vault.blocked
+                        ? "Zůstaň na místě. Čtení se obnoví samo."
+                        : demo
+                          ? "Čtečka aktivní"
+                          : f.vault.operators[1 - pad]
+                            ? "Druhou desku drží " +
+                              f.vault.operators[1 - pad] +
+                              ". Zůstaň stát."
+                            : "Čekáš na desku " +
+                              (pad === 0 ? "B" : "A") +
+                              ". Požádej někoho o pomoc."}
                     </small>
                   ) : near ? (
                     <button className="interact" onClick={interact}>

@@ -10,6 +10,7 @@ export const Walker = memo(function Walker({
   name,
   online,
   mine,
+  concealed,
   scene,
   paused,
   working,
@@ -55,6 +56,16 @@ export const Walker = memo(function Walker({
       style={{ transform: "translate(" + x + "px," + y + "px)" }}
       opacity={online ? 1 : 0.45}
     >
+      {concealed && (
+        <circle
+          cy="-20"
+          r="36"
+          stroke="#90ffee"
+          strokeWidth="2"
+          fill="#4dddc42e"
+          strokeDasharray="5 3"
+        />
+      )}
       <ellipse
         rx="23"
         ry="10"
@@ -66,6 +77,7 @@ export const Walker = memo(function Walker({
         <g
           ref={sprite}
           className="performer"
+          opacity={concealed ? 0.45 : 1}
           data-ready={ready || undefined}
           data-working={working || undefined}
         >

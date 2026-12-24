@@ -1,3 +1,4 @@
+import { patrol, watch } from "./patrol.js";
 import { broadcast, channel } from "./transmission.js";
 import { rooms, examine } from "./negative.js";
 import { pack, nextFrame, plot, recover, taskSeconds } from "./pack.js";
@@ -115,6 +116,7 @@ export function festival(r, b, p, admin, now) {
     next(r, now);
   }
   const f = r.festival;
+  f.runId ??= now.toString(36) + "-" + Math.random().toString(36).slice(2);
   // An old save can place a player inside a newly built wall.
   if (!f.districtLayout) {
     const zone = access(f.scene);
@@ -249,6 +251,7 @@ export function festival(r, b, p, admin, now) {
         else if ([0, 1].includes(b.choice) && b.choice !== f.latched)
           p.pad = b.choice;
       }
+      if (scene === 8) patrol(f, p, b, time);
       if (b.action === "punch" && acceptsTicket(p, f)) p.punched = scene;
       const wasShared = f.printShared;
       examine(p, f, b, near);
@@ -446,6 +449,10 @@ export function festival(r, b, p, admin, now) {
     })),
     story: {
       scene: current,
+      draftId:
+        task?.board || (quiz && p.quizBoard)
+          ? f.runId + "-" + current
+          : undefined,
       remaining:
         current === 19
           ? f.winner == null
@@ -457,7 +464,9 @@ export function festival(r, b, p, admin, now) {
       vault:
         current === 8
           ? {
+              ...watch(f, p, time),
               pad: p?.pad,
+              operators: f.operators ?? [null, null],
               lights: f.lights ?? [false, false],
               latched: f.latched,
               seconds:

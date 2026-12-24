@@ -785,6 +785,10 @@ test("Archiv · přerušení kontaktu vynuluje čas a obě desky dají jediný d
     act(i + 1, "pad", { choice: i });
   }
   assert.equal(act(1, "sync", {}, 1100).story.vault.seconds, 2);
+  assert.deepEqual(act(3, "sync", {}, 1100).story.vault.operators, [
+    "Host 1",
+    "Host 2",
+  ]);
   assert.equal(act(2, "pad", { choice: -1 }, 1200).story.vault.seconds, null);
   act(2, "pad", { choice: 1 }, 1300);
   for (const time of [1800, 2800, 3800, 4299]) {
@@ -1038,4 +1042,53 @@ test("Druhá kopie · pauza, záložní přístup, vypršení bez ztráty původ
 test("Druhá kopie · respektuje konec scény", () => {
   assert.equal(openLink(165100).owner.seconds, 15);
   assert.equal(openLink(171100).owner, null);
+});
+
+import { guard, visible } from "./app/patrol.js";
+import { restoreDraft } from "./app/draft.js";
+test("Archiv · hlídka se otočí, regál zastaví světlo", () => {
+  assert.deepEqual(guard(0), guard(18000));
+  assert.equal(guard(8999).dir, 1);
+  assert.equal(guard(9000).dir, -1);
+  assert.equal(visible(guard(0), { x: 260, y: 304 }), true);
+  assert.equal(visible(guard(0), { x: 260, y: 240 }), false);
+  assert.equal(visible(guard(0), { x: 50, y: 304 }), false);
+});
+test("Archiv · odhalení dočasně blokuje jen bonusovou desku", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n < 8; n++) act(0, "advance");
+  Object.assign(r.players[0], { x: 280, y: 304 });
+  assert.equal(act(1, "pad", { choice: 0 }).story.vault.warning, true);
+  assert.equal(act(1, "sync", {}, 1099).story.vault.blocked, 0);
+  assert.equal(act(1, "sync", {}, 1100).story.vault.blocked, 5);
+  Object.assign(r.players[0], plates[0]);
+  assert.equal(act(1, "sync", {}, 1200).story.vault.lights[0], false);
+  assert.equal(act(1, "sync", {}, 6100).story.vault.lights[0], true);
+});
+test("Archiv · skrytí ukončí varování a čas se v pauze nehýbe", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n < 8; n++) act(0, "advance");
+  Object.assign(r.players[0], { x: 280, y: 304 });
+  act(1, "pad", { choice: 1 });
+  assert.equal(act(1, "hide", {}, 900).story.vault.warning, false);
+  act(0, "pause", {}, 1900);
+  assert.equal(act(1, "sync", {}, 11900).story.vault.hidden, 3);
+  act(0, "pause", {}, 11900);
+  const state = act(1, "hide", {}, 12900).story.vault;
+  assert.equal(state.hidden, 2);
+  assert.equal(state.cooldown, 10);
+  assert.equal(state.blocked, 0);
+});
+test("Rozehrané desky odmítnou cizí a poškozené tahy", () => {
+  for (const scene of [2, 5, 7, 8, 11, 13, 17]) {
+    const board = makeBoard(scene);
+    const moves = solution(board);
+    assert.deepEqual(restoreDraft(board, "a", { id: "a", moves }), moves);
+    assert.deepEqual(restoreDraft(board, "b", { id: "a", moves }), []);
+    for (const invalid of [[-1], [null], [999], Array(130).fill(1), false])
+      assert.deepEqual(
+        restoreDraft(board, "a", { id: "a", moves: invalid }),
+        [],
+      );
+  }
 });

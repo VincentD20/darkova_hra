@@ -1,3 +1,4 @@
+import { Patrol } from "./patrol-view";
 import { rooms } from "./negative";
 import { frames } from "./harbor";
 import { memo, useEffect, useState, useMemo } from "react";
@@ -69,6 +70,12 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
           ) : archive ? (
             <>
               <Archive />
+              {s.story.vault && !s.story.unsealed && (
+                <Patrol
+                  {...s.story.vault.guard}
+                  alert={s.story.vault.warning}
+                />
+              )}
               {s.story.vault &&
                 plates.map(({ x, y }, i) => (
                   <g
@@ -275,6 +282,7 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
               key={i}
               {...a}
               i={i}
+              concealed={i === s.me && !!s.story.vault?.hidden}
               mine={i === s.me}
               scene={s.story.scene}
               paused={s.paused}

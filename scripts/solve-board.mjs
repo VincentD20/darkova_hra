@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { stepBoard, verifyBoard, turn } from "../app/activities.js";
 
 // Test fixtures only. Replay each solution through the same user controls.
@@ -53,6 +54,7 @@ export async function playBoard(p) {
   const controls = panel.locator(
     ".propRows button,.cutBoard button,.relayGrid button",
   );
+  let first = true;
   for (const move of solution(board)) {
     if (board.target) {
       const input = panel.locator("input").nth(Math.floor(move / 9));
@@ -63,6 +65,24 @@ export async function playBoard(p) {
       await controls.nth(Math.floor(move / 10)).click();
       await controls.nth(move % 10).click();
     } else await controls.nth(move).click();
+    if (first && process.env.RELOAD_BOARD) {
+      first = false;
+      const snapshot = () =>
+        panel
+          .locator(".propRows button,.cutBoard button,.relayGrid button,input")
+          .evaluateAll((nodes) =>
+            nodes.map((el) => [
+              el.innerHTML,
+              el.style.backgroundPosition,
+              el.dataset.lit,
+              el.value,
+            ]),
+          );
+      const before = await snapshot();
+      await p.reload();
+      await panel.waitFor();
+      assert.deepEqual(await snapshot(), before);
+    }
   }
   await panel.getByRole("button", { name: "Pokračovat", exact: true }).click();
   await panel.waitFor({ state: "detached" });

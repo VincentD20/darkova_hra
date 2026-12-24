@@ -1,6 +1,7 @@
 import Transmission from "./transmission-view";
 import { Ticket } from "./pack-view";
-import { useState } from "react";
+import { restoreDraft } from "./draft";
+import { useState, useEffect } from "react";
 import { powered, stepBoard, solved } from "./activities";
 const guide = {
   films: [
@@ -208,6 +209,8 @@ export function Radio({ radio }) {
 }
 export default function Activity({
   board,
+  draftId,
+  storageKey,
   link,
   seconds,
   send,
@@ -216,8 +219,30 @@ export default function Activity({
   coupling,
   task,
 }) {
-  const [moves, set] = useState([]),
+  const [moves, set] = useState(() => {
+      try {
+        return restoreDraft(
+          board,
+          draftId,
+          JSON.parse(sessionStorage.getItem(storageKey)),
+        );
+      } catch {
+        return [];
+      }
+    }),
     [selected, select] = useState(null);
+  useEffect(() => {
+    try {
+      if (moves.length)
+        sessionStorage.setItem(
+          storageKey,
+          JSON.stringify({ id: draftId, moves }),
+        );
+      else sessionStorage.removeItem(storageKey);
+    } catch {
+      /* An unavailable storage area must not prevent play. */
+    }
+  }, [draftId, storageKey, moves]);
   const cells = moves.reduce(
     (state, move) => stepBoard(board, state, move),
     board.cells,

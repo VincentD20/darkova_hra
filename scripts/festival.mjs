@@ -65,8 +65,14 @@ try {
   if (process.env.VAULT) {
     for (const label of ["A", "B"]) {
       await button("Deska " + label).click();
+      if (label === "A") {
+        await p.locator(".archiveDrone").waitFor();
+        await button("Skrýt se").click();
+        await p.getByRole("button", { name: /^Skrytí/ }).waitFor();
+      }
       await button("Jít k cíli").click();
-      if (label === "A") await p.locator(".vaultBar button:disabled").waitFor();
+      if (label === "A")
+        await button("✓ Deska A").and(p.locator(":disabled")).waitFor();
       else await p.getByText(/Záznam 417 obnoven/).waitFor();
     }
   }

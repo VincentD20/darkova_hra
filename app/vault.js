@@ -25,14 +25,17 @@ export function scan(r, p, time) {
   if (f.charging != null && time - f.lastScan >= 1800) delete f.charging;
   f.lastScan = time;
   if (p) p.contact = time;
-  const occupied = plates.map((d, k) =>
-    r.players.some(
+  const operators = plates.map((d, k) =>
+    r.players.find(
       (a) =>
         a.pad === k &&
+        !(time - f.started < a.blockedUntil) &&
         time - a.contact < 1800 &&
         Math.hypot(d.x - a.x, d.y - a.y) <= 64,
     ),
   );
+  f.operators = operators.map((a) => a?.name ?? null);
+  const occupied = operators.map(Boolean);
   const active = occupied.map((v, k) => v || f.latched === k);
   f.lights = active;
   const ready = r.rehearsal
