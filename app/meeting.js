@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { Avatar } from "./crew";
 
+export function Waiting({ s }) {
+  const left = s.players.length - s.story.count;
+  if (left <= 0) return "Všichni mají hotovo";
+  return left === 1
+    ? "Čekáme na posledního hráče"
+    : "Čekáme na " + left + (left < 5 ? " hráče" : " hráčů");
+}
+
 function Roster({ s, rescue }) {
   return (
     <div className="assembly">
@@ -13,6 +21,15 @@ function Roster({ s, rescue }) {
           <span data-away={!a.online}>
             {a.online ? "Připojen" : "Bez spojení"}
           </span>
+          {a.progress && (
+            <span className="crewProgress" data-progress={a.progress}>
+              {a.progress === "done"
+                ? "✓ Hotovo"
+                : a.progress === "active"
+                  ? "Řeší úkol"
+                  : "Zatím nehotovo"}
+            </span>
+          )}
           {rescue && (
             <button className="outline" onClick={() => rescue(i)}>
               Vyprostit
@@ -51,7 +68,9 @@ export function Vote({ s, send, labels }) {
         </p>
       )}
       {player && f.complete ? (
-        <p role="status">Odpověď uložena. Čekáme na ostatní.</p>
+        <p role="status">
+          Odpověď uložena. <Waiting s={s} />.
+        </p>
       ) : (
         <div className="voteOptions">
           {[...options, ...(player ? [[-1, "Zdržet se"]] : [])].map(
@@ -162,10 +181,19 @@ export function PauseCard({ s, send }) {
           </p>
         )}
         {rescue && (
-          <p>
-            Vybraný hráč se vrátí na začátek zóny. Pokud má otevřený úkol,
-            přesune se k jeho stanici.
-          </p>
+          <p>Vyproštění vrátí hráče na start zóny nebo k rozdělanému úkolu.</p>
+        )}
+        {rescue && (
+          <div className="extraTime">
+            {f.extended ? (
+              <strong role="status">Čas prodloužen o 30 s</strong>
+            ) : (
+              <>
+                <button onClick={() => send("extend")}>Přidat 30 s všem</button>
+                <small>Jednou za scénu, i pro běžící úkoly.</small>
+              </>
+            )}
+          </div>
         )}
         <Roster s={s} rescue={rescue ? select : null} />
         {selected !== null && rescue && (

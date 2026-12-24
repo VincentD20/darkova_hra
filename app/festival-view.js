@@ -4,7 +4,7 @@ import Darkroom from "./darkroom";
 import { rooms, receipt } from "./negative";
 import { Keepsakes } from "./pack-view";
 import Activity, { Radio } from "./activity-view";
-import { Vote, Director, PauseCard } from "./meeting";
+import { Vote, Director, PauseCard, Waiting } from "./meeting";
 import { frames, restored } from "./harbor";
 import { Narrator, VoiceCaption } from "./voice";
 import { Dialogue } from "./dialogue";
@@ -266,6 +266,7 @@ export default function FestivalView({
       <small className="identity">
         S{String(n).padStart(2, "0")} ·{" "}
         {n < 19 || f.results?.winner == null ? clock : "FINÁLE"}{" "}
+        {f.extended && " (+30 s)"}
         {f.team && " · " + f.team}
       </small>
       {demo && (
@@ -676,7 +677,7 @@ export default function FestivalView({
               {f.complete ? (
                 <p>
                   {n < 5 ? "Hotovo" : f.success ? "Ověřeno" : "Neověřeno"} ·{" "}
-                  {f.count}/{s.players.length}
+                  <Waiting s={s} />
                 </p>
               ) : (
                 <>

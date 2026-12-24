@@ -1105,3 +1105,57 @@ test("Pauza zmrazí hru, ale dál ukazuje výpadek a návrat spojení", () => {
   assert.equal(current.players[1].online, false);
   assert.equal(current.story.remaining, start);
 });
+
+test("Hostitel prodlouží otevřený kvíz jednou a vidí stav bez odpovědí", () => {
+  const { act, r } = game(4);
+  act(0, "advance");
+  Object.assign(r.players[0], target(2, 0));
+  act(1, "interact");
+  assert.equal(act(0, "extend").story.extended, false);
+  const paused = act(0, "pause", {}, 10100);
+  assert.equal(paused.players[0].progress, "active");
+  assert.equal(paused.players[1].progress, "pending");
+  assert.equal(act(2, "extend", {}, 10100).story.extended, false);
+  assert.equal(act(0, "extend", { scene: 1 }, 10100).story.extended, false);
+  assert.equal(act(0, "extend", {}, 10100).story.remaining, 200);
+  assert.equal(act(0, "extend", {}, 15100).story.remaining, 200);
+  const player = act(1, "sync", {}, 15100);
+  assert.equal(player.story.quiz.seconds, 50);
+  assert.ok(player.players.every((a) => !("progress" in a)));
+  act(0, "pause", {}, 15100);
+  assert.equal(act(0, "sync", {}, 65099).story.count, 0);
+  assert.equal(act(0, "sync", {}, 65100).story.count, 1);
+  assert.equal(act(0, "pause", {}, 65100).players[0].progress, "done");
+  act(0, "pause", {}, 65100);
+  assert.equal(act(0, "advance", {}, 65100).story.extended, false);
+});
+test("Odpojený hráč po vypršení kvízu nezdržuje ostatní", () => {
+  const { act, r } = game(4);
+  act(0, "advance");
+  for (let i = 0; i < 4; i++) {
+    Object.assign(r.players[i], target(2, i));
+    act(i + 1, "interact");
+    if (i) act(i + 1, "answer", { answer: festivalFilms[i][2] });
+  }
+  assert.equal(act(0, "sync", {}, 30100).story.scene, 3);
+  assert.ok(!r.players[0].credit);
+  act(0, "advance", {}, 30100);
+  const vote = act(0, "pause", {}, 30100);
+  assert.ok(vote.players.every((a) => !("progress" in a)));
+  assert.equal(act(0, "extend", {}, 30100).story.extended, false);
+});
+
+test("Prodloužení platí i u terminálu a nevrací už uzavřené pokusy", () => {
+  const { act, r } = game(4, false);
+  for (let n = 1; n < 5; n++) act(0, "advance");
+  for (let i = 0; i < 2; i++) {
+    Object.assign(r.players[i], target(5, i));
+    act(i + 1, "interact", {}, 100 + i * 10000);
+  }
+  act(0, "pause", {}, 45100);
+  act(0, "extend", {}, 45100);
+  assert.equal(act(1, "sync", {}, 45100).story.complete, true);
+  assert.equal(act(2, "sync", {}, 45100).story.task.seconds, 40);
+  act(0, "pause", {}, 45100);
+  assert.equal(act(2, "sync", {}, 85100).story.complete, true);
+});

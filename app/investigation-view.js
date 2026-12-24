@@ -1,7 +1,7 @@
 import Transmission from "./transmission-view";
 import { Ticket } from "./pack-view";
 import { Radio, Coupling } from "./activity-view";
-import { Vote } from "./meeting";
+import { Vote, Waiting } from "./meeting";
 import { Narrator } from "./voice";
 import { Dialogue } from "./dialogue";
 import Switchboard from "./switchboard";
@@ -134,6 +134,12 @@ export function Briefing({ s, send }) {
         ) : (
           <p>
             Rozhodnuto {f.count} / {s.players.length}
+            {s.me >= 0 && (
+              <>
+                {" "}
+                · <Waiting s={s} />
+              </>
+            )}
           </p>
         )}
       </div>

@@ -1,5 +1,5 @@
 import Reserve from "./reserve-view";
-import { Vote } from "./meeting";
+import { Vote, Waiting } from "./meeting";
 import { screening } from "./harbor";
 import { Narrator, Questions } from "./voice";
 import { Dialogue, Aftermath } from "./dialogue";
@@ -273,6 +273,12 @@ export function Campaign({ s, send, restart }) {
       ) : s.me < 0 || f.complete ? (
         <p>
           Hotovo {f.count} / {s.players.length}
+          {s.me >= 0 && (
+            <>
+              {" "}
+              · <Waiting s={s} />
+            </>
+          )}
         </p>
       ) : (
         <>

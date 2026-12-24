@@ -150,7 +150,7 @@ export function investigate(p, i, scene, b, time, near, channel, family) {
   }
   if (scene === 5) p.evidenceCategory = categories[i % 4];
 }
-export function taskView(p, i, scene, time, family) {
+export function taskView(p, i, scene, time, family, extraSeconds = 0) {
   if (!p?.task || p.complete) return null;
   const [prompt, answers, ordered] = puzzle(scene, i, p, family);
   return {
@@ -166,7 +166,9 @@ export function taskView(p, i, scene, time, family) {
           ordered: !!ordered,
           options: p.task.order.map((j) => answers[j]),
         }),
-    seconds: Math.ceil(taskSeconds(p, scene) - (time - p.task.start) / 1000),
+    seconds: Math.ceil(
+      taskSeconds(p, scene) + extraSeconds - (time - p.task.start) / 1000,
+    ),
   };
 }
 export function resolve(r) {

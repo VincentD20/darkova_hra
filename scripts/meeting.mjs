@@ -49,6 +49,14 @@ try {
   }
   await click(admin, "Ukončit poradu");
   await click(admin, "Pauza");
+  await admin.locator(".crewProgress").first().waitFor();
+  assert.equal(await admin.locator(".crewProgress").count(), 4);
+  await click(admin, "Přidat 30 s všem");
+  await admin.getByText("Čas prodloužen o 30 s").waitFor();
+  for (const page of [tv, mobile]) {
+    await page.locator(".identity").filter({ hasText: "+30 s" }).waitFor();
+    assert.equal(await page.locator(".crewProgress").count(), 0);
+  }
   await admin.getByText("Vyprostit").first().click();
   await click(admin, "Potvrdit přesun · Ada");
   await admin.getByText(/Hráč na bezpečném místě/).waitFor();

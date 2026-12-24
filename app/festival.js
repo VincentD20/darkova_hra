@@ -66,14 +66,19 @@ function acceptsTicket(p, f) {
     !p.punched &&
     p.task &&
     !p.complete &&
-    p.task.start - f.started + (taskSeconds(p, f.scene) + 15) * 1000 <=
+    p.task.start -
+      f.started +
+      (taskSeconds(p, f.scene) + bonus(f) + 15) * 1000 <=
       limit(f) * 1000
   );
+}
+function bonus(f) {
+  return f.extended === f.scene ? 30 : 0;
 }
 function limit(f) {
   if (f.scene === 4) return 55;
   if (f.epilogue) return 35;
-  return f.scene === 18 && f.runoff ? 20 : durations[f.scene];
+  return f.scene === 18 && f.runoff ? 20 : durations[f.scene] + bonus(f);
 }
 function next(r, now) {
   const f = r.festival;
@@ -194,9 +199,30 @@ export function festival(r, b, p, admin, now) {
       f.rescued = j;
     }
   }
-  for (const a of list)
-    if (a.task && time - a.task.start >= taskSeconds(a, scene) * 1000)
+  // Check every deadline on every heartbeat, even if the owner went offline.
+  for (const a of list) {
+    if (
+      scene === 2 &&
+      a.quizStart != null &&
+      time - a.quizStart >= (30 + bonus(f)) * 1000
+    )
       a.complete = true;
+    if (
+      a.task &&
+      time - a.task.start >= (taskSeconds(a, scene) + bonus(f)) * 1000
+    )
+      a.complete = true;
+  }
+  if (
+    admin &&
+    b.action === "extend" &&
+    b.scene === scene &&
+    r.paused &&
+    !f.huddle &&
+    rescueZone &&
+    !bonus(f)
+  )
+    f.extended = scene;
   if (scene === 19 && !r.paused) duel(r, b, i, time);
   const destination = (n) =>
     p?.seek != null
@@ -348,9 +374,7 @@ export function festival(r, b, p, admin, now) {
       } else if (scene <= 3 && !p.complete && !p.frameCard) {
         if (r.rehearsal && b.action === "travel")
           Object.assign(p, destination(scene));
-        if (scene === 2 && p.quizStart != null && time - p.quizStart >= 30000)
-          p.complete = true;
-        else if (near()) {
+        if (near()) {
           if (
             scene === 2 &&
             b.action === "restore" &&
@@ -410,7 +434,7 @@ export function festival(r, b, p, admin, now) {
     !p.complete &&
     !p.task;
   const quiz = p && current === 2 && p.quizStart != null && !p.complete;
-  const task = taskView(p, i, current, time, r.family);
+  const task = taskView(p, i, current, time, r.family, bonus(f));
   if (task && p.ticket) {
     if (p.punched === current) task.bonus = "used";
     else if (acceptsTicket(p, f)) task.bonus = "ready";
@@ -442,7 +466,16 @@ export function festival(r, b, p, admin, now) {
     me: i,
     phase: "play",
     paused: r.paused,
-    players: list.map(({ name, x, y, last }) => ({
+    players: list.map(({ name, x, y, last, complete, task, quizStart }) => ({
+      ...(admin && r.paused && !voting(f) && !f.epilogue
+        ? {
+            progress: complete
+              ? "done"
+              : task || (current === 2 && quizStart != null)
+                ? "active"
+                : "pending",
+          }
+        : {}),
       name,
       x,
       y,
@@ -450,6 +483,7 @@ export function festival(r, b, p, admin, now) {
     })),
     story: {
       scene: current,
+      extended: !!bonus(f),
       draftId:
         task?.board || (quiz && p.quizBoard)
           ? f.runId + "-" + current
@@ -542,7 +576,7 @@ export function festival(r, b, p, admin, now) {
             board: p.quizBoard,
             prompt: (r.family?.quiz ?? festivalFilms)[i][0],
             options: (r.family?.quiz ?? festivalFilms)[i][1],
-            seconds: Math.ceil(30 - (time - p.quizStart) / 1000),
+            seconds: Math.ceil(30 + bonus(f) - (time - p.quizStart) / 1000),
           }
         : null,
       independent: current >= 5 ? f.independent : null,

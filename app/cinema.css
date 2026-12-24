@@ -899,3 +899,29 @@
 .immersive .festival .vaultBar button.outline{padding:7px 5px}
 @media(max-width:440px){.festival .vaultBar{padding:6px;max-width:96vw}.immersive .festival .vaultBar button.outline{font-size:12px;margin:4px 2px 0}}
 @media(prefers-reduced-motion:reduce){.archiveDrone{transition:none}}
+
+.festival .assembly .crewProgress { color: #d3dcf2; font-weight: 600; }
+.festival .assembly .crewProgress[data-progress="done"] { color: #83f6c6; }
+.festival .assembly .crewProgress[data-progress="active"] { color: #ffc97d; }
+.festival .extraTime { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:8px; border:1px solid #81ece538; border-radius:12px; }
+.festival .extraTime small { max-width:32ch; line-height:1.45; }
+.festival .extraTime strong { color:#83f6c6; }
+@media (max-width: 849px) {
+  .festival .storyCard.pausedCard {
+    top: 46%;
+    max-height: 73dvh;
+    padding: 12px;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+  .festival .pausedCard .pauseHeading { margin: 4px 0 8px; font-size: 23px; }
+  .festival .pausedCard p { margin: 6px 0; font-size: 13px; line-height: 1.35; }
+  .festival .pausedCard .extraTime { padding: 4px; gap: 4px; }
+  .festival .pausedCard .extraTime small { font-size: 10px; letter-spacing: normal; max-width: 120px; }
+  .immersive .festival .pausedCard .extraTime button { margin: 0; min-height: 42px; }
+  .festival .pausedCard .assembly { margin: 8px 0; gap: 4px; }
+  .festival .pausedCard .assembly>div { padding: 4px 2px; gap: 2px; }
+  .festival .pausedCard .assembly svg { width: 28px; }
+  .festival .pausedCard .assembly span { font-size: 11px; }
+  .immersive .festival .pausedCard .assembly button { margin: 2px 0; min-height: 38px; }
+}
