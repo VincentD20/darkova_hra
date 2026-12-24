@@ -286,6 +286,7 @@ export function festival(r, b, p, admin, now) {
           time,
           stations[scene] && near(),
           f.channels?.[i],
+          r.family,
         );
         if (switching && !p.task.board) {
           if (f.pulse && f.pulse.player !== i && time < f.pulse.until) {
@@ -373,9 +374,9 @@ export function festival(r, b, p, admin, now) {
             p.quizStart != null &&
             !p.quizBoard &&
             b.action === "answer" &&
-            festivalFilms[i][1].includes(b.answer)
+            (r.family?.quiz ?? festivalFilms)[i][1].includes(b.answer)
           ) {
-            p.credit = b.answer === festivalFilms[i][2];
+            p.credit = b.answer === (r.family?.quiz ?? festivalFilms)[i][2];
             p.complete = true;
           }
         }
@@ -409,7 +410,7 @@ export function festival(r, b, p, admin, now) {
     !p.complete &&
     !p.task;
   const quiz = p && current === 2 && p.quizStart != null && !p.complete;
-  const task = taskView(p, i, current, time);
+  const task = taskView(p, i, current, time, r.family);
   if (task && p.ticket) {
     if (p.punched === current) task.bonus = "used";
     else if (acceptsTicket(p, f)) task.bonus = "ready";
@@ -539,8 +540,8 @@ export function festival(r, b, p, admin, now) {
       quiz: quiz
         ? {
             board: p.quizBoard,
-            prompt: festivalFilms[i][0],
-            options: festivalFilms[i][1],
+            prompt: (r.family?.quiz ?? festivalFilms)[i][0],
+            options: (r.family?.quiz ?? festivalFilms)[i][1],
             seconds: Math.ceil(30 - (time - p.quizStart) / 1000),
           }
         : null,

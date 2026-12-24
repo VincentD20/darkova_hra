@@ -25,6 +25,7 @@ export const questions = [
   ],
 ];
 export function conversation(f) {
+  if (f.editionLines) return [...f.editionLines];
   const main = f.dialogue;
   if (f.epilogue)
     return [
@@ -184,6 +185,7 @@ export function conversation(f) {
 }
 
 export function narration(f) {
+  if (f.finalThought) return f.finalThought;
   if (f.epilogue)
     return "Až se vás jednou zeptají, kdy jste poznali, že se město změnilo, možná si vzpomenete na dvě děti u tabule.";
   switch (f.scene) {

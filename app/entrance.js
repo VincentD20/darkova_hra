@@ -1,3 +1,4 @@
+import PrivateRoom from "./private-room";
 import { hasSpeech, readScene } from "./recordings";
 import { conversation, narration } from "./lines";
 import { cueFor, playCue } from "./cues";
@@ -169,7 +170,11 @@ export function Entrance({ demo, send, prologue }) {
     const q = new URLSearchParams(location.search).get("room");
     if (q && !demo) {
       C(q);
-      show("join");
+      show(
+        new URLSearchParams(location.search).has("private")
+          ? "private"
+          : "join",
+      );
     }
   }, [demo]);
   return (
@@ -187,6 +192,8 @@ export function Entrance({ demo, send, prologue }) {
       </article>
       {screen === "settings" ? (
         <Settings close={() => show("home")} />
+      ) : screen === "private" ? (
+        <PrivateRoom send={send} back={() => show("home")} initial={code} />
       ) : screen === "join" ? (
         <form
           onSubmit={(e) => {
@@ -250,6 +257,9 @@ export function Entrance({ demo, send, prologue }) {
           <button className="outline" onClick={() => show("join")}>
             <span>→</span> Připojit se <small>HRÁČ</small>
           </button>
+          <button className="outline" onClick={() => show("private")}>
+            ◈　Soukromá hra
+          </button>
           <button className="outline" onClick={() => show("settings")}>
             <span>⚙</span> Nastavení
           </button>
@@ -262,7 +272,8 @@ export function Entrance({ demo, send, prologue }) {
 }
 
 export function Lobby({ s, send }) {
-  const url = location.origin + "/?room=" + s.code;
+  const url =
+    location.origin + "/?room=" + s.code + (s.family ? "&private=1" : "");
   const [copy, setCopy] = useState("");
   const me = s.players[s.me];
   const online = s.players.filter((p) => p.online).length;
@@ -272,6 +283,15 @@ export function Lobby({ s, send }) {
         <div>
           <small>{me ? "PŘIPOJENO / " + me.name : "KÓD MÍSTNOSTI"}</small>
           <h2>{s.code}</h2>
+          {s.invite && (
+            <details>
+              <summary>Ukázat pozvánku</summary>
+              <code>{s.invite}</code>
+              <p>
+                Pošli ji hráčům zvlášť. QR kód obsahuje jen číslo místnosti.
+              </p>
+            </details>
+          )}
           {!me && <p>Naskenuj QR kód nebo zadej kód na {location.host}</p>}
           {s.admin && (
             <button
@@ -312,6 +332,12 @@ export function Lobby({ s, send }) {
                 )}
               </svg>
               <strong>{a?.name || "Čekání"}</strong>
+              {a?.profile && (
+                <small style={{ color: a.profile.color }}>
+                  {a.profile.badge} {a.profile.title}
+                  {!a.profile.eligible && " · mimo soutěž"}
+                </small>
+              )}
               <small>
                 {!a
                   ? "0" + (i + 1)

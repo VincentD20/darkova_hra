@@ -90,7 +90,7 @@ function check(ok, msg = "Akce není dostupná.") {
   if (!ok) throw new Error(msg);
 }
 export function play(r, b, now = Date.now()) {
-  const { action, token, name, vote, answer } = b;
+  const { action, token, vote, answer } = b;
   check(
     typeof token === "string" && /^[a-f0-9]{48}$/.test(token),
     "Neplatné přihlášení.",
@@ -99,6 +99,15 @@ export function play(r, b, now = Date.now()) {
     list = r.players;
   let p = list.find((a) => a.token === token);
   if (action === "join" && !p && !admin) {
+    const profile = r.family?.profiles.find((x) => x.id === b.familyProfileId);
+    check(
+      !r.family ||
+        (r.family.invite === b.invite &&
+          profile &&
+          !list.some((a) => a.familyProfileId === profile.id)),
+      "Zkontroluj pozvánku a dostupnost profilu.",
+    );
+    const name = r.family ? profile.name : b.name;
     check(
       r.phase === "lobby" && list.length < 6,
       "Místnost je plná nebo hra už začala.",
@@ -112,6 +121,9 @@ export function play(r, b, now = Date.now()) {
     );
     p = {
       name: name.trim(),
+      ...(profile
+        ? { familyProfileId: profile.id, winnerEligible: profile.eligible }
+        : {}),
       token,
       x: 300 + (list.length % 3) * 60,
       y: list.length < 3 ? 160 : 200,
@@ -138,6 +150,11 @@ export function play(r, b, now = Date.now()) {
         r.phase === "lobby" &&
         list.filter((a) => now - a.last < 6000).length >= 4,
     );
+    if (r.family)
+      for (let k = list.length - 1; k > 0; k--) {
+        const j = Math.floor(Math.random() * (k + 1));
+        [list[k], list[j]] = [list[j], list[k]];
+      }
     assign(list);
     for (const a of list) a.moved = now - 100;
     r.phase = "play";

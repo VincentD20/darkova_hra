@@ -769,3 +769,18 @@ html[data-motion="off"] *::after {
 html[data-motion="off"] .director {
   opacity: 0;
 }
+
+.entrance form.privateRoom {
+  max-height: 85dvh;
+  overflow: auto;
+  min-width: 0;
+  width: min(415px, 100%);
+}
+.privateRoom input[type="checkbox"] { width: auto; accent-color: #64e6fa; }
+.privateRoom input[type="file"] { font: 14px var(--display); padding: 12px; }
+.entrance .privateRoom p { font-size: 15px; line-height: 1.5; margin: 12px 0; }
+.privateRoom button.outline { text-align: left; font-size: 15px; padding: 12px; }
+.invite details { color: #ffe4a6; cursor: pointer; margin: 10px 0; }
+.invite code { font: 20px var(--mono); user-select: all; }
+.winterGift { background: radial-gradient(ellipse at top, #95532045, transparent), #221c2288; border: 1px solid #ffda8644; border-radius: 16px; padding: 14px; }
+.winterGift p:nth-child(5) { color: #ffda86; font: bold 22px var(--display); }

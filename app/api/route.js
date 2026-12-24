@@ -1,3 +1,4 @@
+import { importEdition, decorateRoom } from "./edition";
 import { preview, rehearsal } from "./rehearsal";
 import { connect } from "../../database";
 import { randomBytes, randomInt } from "node:crypto";
@@ -19,11 +20,27 @@ export async function POST(req) {
         : room(b.token)
       : null;
     if (initial) initial.story = b.story === true;
+    if (initial?.story && b.action === "create" && b.edition != null)
+      initial.family = importEdition(b.edition, b.eligible);
     if (initial && !initial.rehearsal)
       initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {
       if (!r) throw Error("Místnost nenalezena.");
+      if (b.action === "profiles") {
+        if (!r.family || r.phase !== "lobby" || r.family.invite !== b.invite)
+          throw Error("Zkontroluj pozvánku a stav místnosti.");
+        return Response.json(
+          {
+            profiles: r.family.profiles.map((a) => ({
+              ...a,
+              taken: r.players.some((p) => p.familyProfileId === a.id),
+            })),
+          },
+          { headers: { "Cache-Control": "no-store" } },
+        );
+      }
       const view = r.rehearsal ? preview(r, b) : play(r, b);
+      if (r.family) decorateRoom(r, view);
       return Response.json(
         { ...view, code, token: b.token },
         { headers: { "Cache-Control": "no-store" } },

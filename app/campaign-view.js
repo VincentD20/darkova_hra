@@ -65,6 +65,13 @@ function Results({ s, send, restart }) {
           ? "Rozstřel · " + (r.round + 1)
           : "Dárek získává " + s.players[r.winner].name}
       </h2>
+      {s.story.gift && (
+        <div className="winterGift">
+          {s.story.gift.map((t, i) => (
+            <p key={i}>{t}</p>
+          ))}
+        </div>
+      )}
       {r.lot && <p>Po dvou shodných kolech rozhodl los.</p>}
       {r.question && (
         <div>
@@ -81,7 +88,10 @@ function Results({ s, send, restart }) {
       )}
       {r.rows.map((x) => (
         <div className="ranking" key={x.i}>
-          <span>{x.name}</span>
+          <span>
+            {x.name}
+            {s.players[x.i].profile?.eligible === false ? " · mimo soutěž" : ""}
+          </span>
           <strong>{(x.units / 18).toFixed(2)} b.</strong>
         </div>
       ))}
@@ -112,7 +122,7 @@ export function Campaign({ s, send, restart }) {
       <small>
         {n < 15 ? "THE GREAT COLLAPSE" : "THE TRUTH BEYOND"}　 /　 S{n}
       </small>
-      <h2>{title}</h2>
+      <h2>{f.editionTitle ?? title}</h2>
       {f.previousSuccess != null && (
         <p
           role="status"

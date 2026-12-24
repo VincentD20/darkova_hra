@@ -115,8 +115,9 @@ export function score(players) {
 function freeze(r, now) {
   const f = r.festival;
   const rows = (f.rows = score(r.players)),
-    top = rows[0];
-  f.contenders = rows
+    eligible = rows.filter((x) => r.players[x.i].winnerEligible !== false),
+    top = eligible[0];
+  f.contenders = eligible
     .filter(
       (x) =>
         x.units === top.units &&

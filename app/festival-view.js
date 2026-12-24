@@ -220,7 +220,7 @@ export default function FestivalView({
         ? "Rowan posílá souřadnice servisního vchodu."
         : "HARMONY přijala hlášení a povolila servisní kontrolu."
       : n === 7
-        ? "Kdo stiskl první tlačítko? Seřaď podpisy podle času."
+        ? "Kdo stiskl první tlačítko? Seřaď podpisy od prvního."
         : n === 8
           ? f.fool
             ? "The Fool · Moje vstupenka otevřela archiv!"
@@ -553,7 +553,7 @@ export default function FestivalView({
                   ? me
                     ? station
                     : "Společná mise"
-                  : titles[n]}
+                  : (f.editionTitle ?? titles[n])}
             {!me && " · " + f.count + "/" + s.players.length}
           </h3>
           <div className="introShot" key={n}>
@@ -566,7 +566,7 @@ export default function FestivalView({
                     ? me
                       ? station
                       : "Společná mise"
-                    : titles[n]}
+                    : (f.editionTitle ?? titles[n])}
               </h2>
               <p>{tour ? frames[f.film.index].place : line}</p>
               {n === 3 && me && (
@@ -801,7 +801,10 @@ export default function FestivalView({
           )}
           {f.quiz && !activeBoard && (
             <div className="storyCard">
-              <small>02 / 02　·　FILMOVÝ KVÍZ · {f.quiz.seconds} s</small>
+              <small>
+                02 / 02　·　{f.editionTitle || "FILMOVÝ KVÍZ"} ·{" "}
+                {f.quiz.seconds} s
+              </small>
               <h2>{f.quiz.prompt}</h2>
               {f.quiz.options.map((answer) => (
                 <button key={answer} onClick={() => send("answer", { answer })}>

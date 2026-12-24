@@ -13,6 +13,12 @@ export function special(p, i, r, b, time) {
   const f = r.festival,
     n = f.scene;
   if (!hints[n] || p.complete) return;
+  const hint =
+    r.family && n === 7
+      ? "Začni u zdroje oprávnění. Poslední v řadě příkaz provádí."
+      : r.family && n === 5
+        ? "Porovnej původní záznam s kopií. Rozpor sám neprozradí viníka."
+        : hints[n];
   if (
     b.action === "blackout" &&
     n === 11 &&
@@ -38,9 +44,9 @@ export function special(p, i, r, b, time) {
       time - other.last >= 6000
     )
       return;
-    other.task.relay = hints[n];
+    other.task.relay = hint;
   } else if (!p.task) return;
-  else if (i === 0) p.task.hint = hints[n];
+  else if (i === 0) p.task.hint = hint;
   else if (i === 3 && [5, 7].includes(n))
     p.task.hint =
       "Audit · Místní registr pouze přijal změnu. Souhlas vlády následoval až po odeslání HARMONY.";

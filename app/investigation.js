@@ -56,7 +56,12 @@ const archive = [
     ["Test kontinuity osobnosti", "Veřejné vzdělávání", "Školení techniků"],
   ],
 ];
-function puzzle(scene, i, p) {
+function puzzle(scene, i, p, family) {
+  if (family && scene === 5) return family.q5[i % 4];
+  if (family && scene === 8) return family.q8[i % 3];
+  if (family && scene === 7) return family.q7;
+  const variant = family?.jobs?.[scene]?.[p.jobs?.[scene]];
+  if (variant) return variant;
   if (challenges[scene]) return challenges[scene][p.jobs[scene]];
   if (scene === 8) return archive[i % 4];
   if (scene === 7)
@@ -80,7 +85,7 @@ function puzzle(scene, i, p) {
         ],
       ];
 }
-export function investigate(p, i, scene, b, time, near, channel) {
+export function investigate(p, i, scene, b, time, near, channel, family) {
   if (p.complete) return;
   if (scene === 6) {
     if (b.action === "pledge" && offers.some(([id]) => id === b.faction)) {
@@ -104,7 +109,7 @@ export function investigate(p, i, scene, b, time, near, channel) {
   }
   if (b.action !== "interact" && b.action !== "submit") return;
   const spec = consoleSpec(scene, p.jobs?.[scene], i);
-  const [, answers, ordered] = puzzle(scene, i, p);
+  const [, answers, ordered] = puzzle(scene, i, p, family);
   if (b.action === "interact" && !p.task) {
     const order = (spec?.labels ?? answers).map((_, j) => j);
     for (let j = order.length - 1; j > 0; j--) {
@@ -145,9 +150,9 @@ export function investigate(p, i, scene, b, time, near, channel) {
   }
   if (scene === 5) p.evidenceCategory = categories[i % 4];
 }
-export function taskView(p, i, scene, time) {
+export function taskView(p, i, scene, time, family) {
   if (!p?.task || p.complete) return null;
-  const [prompt, answers, ordered] = puzzle(scene, i, p);
+  const [prompt, answers, ordered] = puzzle(scene, i, p, family);
   return {
     board: p.task.board,
     misses: p.task.misses,

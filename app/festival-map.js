@@ -277,10 +277,29 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
                 <path d="M-8 2H8" stroke="#ffcf83" strokeWidth="4" />
               </g>
             ))}
+          {s.story.pet && (
+            <g transform="translate(335 210)">
+              <title>{s.story.pet}</title>
+              <ellipse rx="15" ry="4" fill="#12132888" />
+              <path
+                d="M-9 -9Q-19 -10 -15 -17M-6 -9V-2M6 -9V-2"
+                stroke="#dc9857"
+                strokeWidth="4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <ellipse cy="-10" rx="11" ry="6" fill="#eeb274" />
+              <circle cx="8" cy="-16" r="7" fill="#ffcf96" />
+              <ellipse cx="3" cy="-15" rx="3" ry="6" fill="#834836" />
+              <circle cx="11" cy="-17" r="1.5" />
+              <circle cx="15" cy="-14" r="2" />
+            </g>
+          )}
           {s.players.map((a, i) => (
             <Walker
               key={i}
               {...a}
+              name={a.profile ? a.profile.badge + " " + a.name : a.name}
               i={i}
               concealed={i === s.me && !!s.story.vault?.hidden}
               mine={i === s.me}
