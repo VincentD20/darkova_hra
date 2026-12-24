@@ -52,28 +52,40 @@ export default function PrivateRoom({ send, back, initial }) {
             : "Soukromá hra"}
       </h2>
       {profiles ? (
-        profiles.map((a) => (
-          <button
-            type="button"
-            className="outline"
-            key={a.id}
-            disabled={busy || a.taken}
-            onClick={async () => {
-              B(true);
-              try {
-                await send("join", { code, invite, familyProfileId: a.id });
-              } finally {
-                B(false);
-              }
-            }}
-          >
-            <b style={{ color: a.color }}>
-              {a.badge} {a.name}
-            </b>{" "}
-            · {a.taken ? "Obsazeno" : a.title}
-            {!a.eligible && " · mimo soutěž"}
+        <>
+          <button type="submit" disabled={busy}>
+            {busy ? "Čekej…" : "Obnovit obsazenost"}
           </button>
-        ))
+          {profiles.filter((a) => a.taken).length >= 6 && (
+            <p role="status">
+              Místnost je plná. Hostitel může uvolnit místa odpojených hráčů.
+            </p>
+          )}
+          {profiles.map((a) => (
+            <button
+              type="button"
+              className="outline"
+              key={a.id}
+              disabled={
+                busy || a.taken || profiles.filter((p) => p.taken).length >= 6
+              }
+              onClick={async () => {
+                B(true);
+                try {
+                  await send("join", { code, invite, familyProfileId: a.id });
+                } finally {
+                  B(false);
+                }
+              }}
+            >
+              <b style={{ color: a.color }}>
+                {a.badge} {a.name}
+              </b>{" "}
+              · {a.taken ? "Obsazeno" : a.title}
+              {!a.eligible && " · mimo soutěž"}
+            </button>
+          ))}
+        </>
       ) : host ? (
         <>
           <label>
@@ -136,6 +148,7 @@ export default function PrivateRoom({ send, back, initial }) {
       <button
         type="button"
         className="back"
+        disabled={busy}
         onClick={() => {
           E("");
           if (profiles) P(null);

@@ -34,8 +34,8 @@ export default function GameScreen({
   function stick(e) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const b = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - b.left - 65,
-      y = e.clientY - b.top - 65;
+    const x = e.clientX - b.left - b.width / 2,
+      y = e.clientY - b.top - b.height / 2;
     const k = Math.max(1, Math.hypot(x, y) / 40);
     dir.current = Math.hypot(x, y) < 8 ? [0, 0] : [x, y];
     e.currentTarget.style.setProperty(

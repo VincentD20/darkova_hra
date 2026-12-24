@@ -277,6 +277,7 @@ export function Lobby({ s, send }) {
   const [copy, setCopy] = useState("");
   const me = s.players[s.me];
   const online = s.players.filter((p) => p.online).length;
+  const offline = s.players.length - online;
   return (
     <div className="lobby">
       <div className="invite">
@@ -347,13 +348,42 @@ export function Lobby({ s, send }) {
                       ? "✓ PŘIPRAVEN"
                       : "● ONLINE"}
               </small>
+              {s.admin && a?.seat && !a.online && (
+                <button
+                  className="outline releaseSeat"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Uvolnit místo pro dalšího hráče? " +
+                          a.name +
+                          " se pak musí přihlásit znovu.",
+                      )
+                    )
+                      send("releaseSeat", { seat: a.seat });
+                  }}
+                >
+                  Uvolnit místo
+                </button>
+              )}
             </div>
           );
         })}
       </div>
       {s.admin ? (
         <>
-          <button disabled={online < 4} onClick={() => send("start")}>
+          {offline > 0 && (
+            <p role="status">
+              Offline hráči zůstanou ve hře a dostanou úkoly. Pokud se nevrátí,
+              uvolni jejich místa.
+            </p>
+          )}
+          <button
+            disabled={online < 4}
+            onClick={() => {
+              if (!offline || confirm("Zahájit hru i s offline hráči?"))
+                send("start");
+            }}
+          >
             Zahájit přenos
           </button>
           <a target="_blank" rel="noopener noreferrer" href={url}>

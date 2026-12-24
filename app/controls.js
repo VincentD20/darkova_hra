@@ -146,6 +146,12 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         fail(data.error);
         return;
       }
+      if (data.left) {
+        g.session = null;
+        g.queue = [];
+        disconnect();
+        return;
+      }
       const session = {
         code: data.code,
         token: data.token,
@@ -165,6 +171,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       ) {
         g.inputs = [];
         g.pendingMs = 0;
+        if (movable(g.view)) g.stopInput?.();
         if (g.path) cancel();
       }
       g.session = session;
@@ -211,6 +218,14 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         (e.repeat || document.querySelector(".festival .filmAlbum"))
       )
         return;
+      if (
+        e.type === "keydown" &&
+        (e.ctrlKey ||
+          e.altKey ||
+          e.metaKey ||
+          e.target.closest?.("input,textarea,select,[contenteditable=true]"))
+      )
+        return;
       if (e.type === "keydown" && e.code === "KeyE" && !e.repeat)
         document.querySelector(".interact")?.click();
 
@@ -224,11 +239,15 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (e.type === "keydown" && movable(g.view) && dir.current.some(Boolean))
         tap.current = dir.current;
     }
-    function stop() {
-      cancel();
+    g.stopInput = () => {
       keys.clear();
       tap.current = null;
       dir.current = [0, 0];
+      document.querySelector(".stick")?.style.removeProperty("--pos");
+    };
+    function stop() {
+      cancel();
+      g.stopInput();
       save();
     }
     let frame,
@@ -325,6 +344,23 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     };
   }, []);
   function leave() {
+    const view = state.current.view;
+    if (!tv && !demo && view?.phase === "lobby" && view.me >= 0)
+      return send("leaveLobby");
+    if (
+      !tv &&
+      !demo &&
+      view &&
+      !confirm(
+        view.admin
+          ? "Odpojením ztratíš ovládání této místnosti. Opravdu odejít?"
+          : "Po odchodu se do rozehrané hry nepřipojíš zpět. Opravdu odejít?",
+      )
+    )
+      return;
+    disconnect();
+  }
+  function disconnect() {
     state.current.local = null;
     sessionStorage.removeItem(storage);
     sessionStorage.removeItem(localKey);

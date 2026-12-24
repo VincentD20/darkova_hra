@@ -120,6 +120,7 @@ export function play(r, b, now = Date.now()) {
       "Zvol jiné jméno.",
     );
     p = {
+      seat: (r.nextSeat = (r.nextSeat ?? 0) + 1),
       name: name.trim(),
       ...(profile
         ? { familyProfileId: profile.id, winnerEligible: profile.eligible }
@@ -136,6 +137,20 @@ export function play(r, b, now = Date.now()) {
     "Připoj se znovu.",
   );
   if (p && (action !== "sync" || now - p.last >= 2000)) p.last = now;
+  if (action === "leaveLobby") {
+    check(p && r.phase === "lobby", "Hra už začala. Zůstáváš připojený.");
+    list.splice(list.indexOf(p), 1);
+    return { left: true, players: [] };
+  }
+  if (action === "releaseSeat") {
+    check(admin && r.phase === "lobby" && Number.isInteger(b.seat));
+    const at = list.findIndex((a) => a.seat === b.seat);
+    check(
+      at >= 0 && now - list[at].last >= 6000,
+      "Místo je už volné nebo se hráč vrátil.",
+    );
+    list.splice(at, 1);
+  }
   if (action === "ready") {
     check(p && r.phase === "lobby");
     p.ready = !p.ready;
@@ -247,7 +262,8 @@ export function play(r, b, now = Date.now()) {
     done: r.done,
     me: list.indexOf(p),
     clue: p && r.phase !== "lobby" ? clues[list.indexOf(p)] : null,
-    players: list.map(({ name, x, y, last, vote, ready }) => ({
+    players: list.map(({ name, x, y, last, vote, ready, seat }) => ({
+      seat: admin && r.phase === "lobby" ? seat : undefined,
       name,
       x,
       y,

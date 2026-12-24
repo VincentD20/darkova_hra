@@ -784,3 +784,53 @@ html[data-motion="off"] .director {
 .invite code { font: 20px var(--mono); user-select: all; }
 .winterGift { background: radial-gradient(ellipse at top, #95532045, transparent), #221c2288; border: 1px solid #ffda8644; border-radius: 16px; padding: 14px; }
 .winterGift p:nth-child(5) { color: #ffda86; font: bold 22px var(--display); }
+.slots > div { grid-template-columns: minmax(0, 1fr); }
+.slots small { overflow-wrap: anywhere; max-width: 100%; }
+.slots .vacant:has(.releaseSeat) { opacity: 1; }
+.waiting .slots button.releaseSeat { font-size: 13px; padding: 8px 4px; margin: 0; width: 100%; min-height: 44px; }
+
+@media (max-width: 850px) {
+  .opening .entrance:has(.menu) {
+    padding: 10px 0;
+    gap: clamp(14px, 4svh, 42px);
+  }
+  .opening .menu {
+    gap: 8px;
+  }
+  .opening .menu button {
+    min-height: 48px;
+    padding: 10px 16px;
+    font-size: 16px;
+  }
+  .opening .menu a {
+    padding: 12px 4px;
+  }
+}
+@media (max-width: 850px) and (max-height: 720px) {
+  .opening .entrance:has(.menu) {
+    gap: 12px;
+    padding: 4px 0;
+  }
+  .opening .entrance:has(.menu) article :is(small, p) { display: none; }
+  .opening .entrance:has(.menu) h1 { font-size: min(9vw, 36px); margin: 4px 0; }
+  .opening .menu { gap: 6px; }
+  .opening .menu button { min-height: 44px; padding-block: 8px; }
+}
+@media (min-width: 851px) {
+  .opening .entrance:has(.menu) {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 380px);
+    align-items: center;
+    width: 100%;
+    gap: 3vw;
+    padding: 12px 0;
+  }
+  .opening .entrance:has(.menu) h1 { font-size: min(4.5vw, 84px); }
+  .opening .menu {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #071323d9;
+    gap: 9px;
+  }
+  .opening .menu button { font-size: 16px; padding: 14px; }
+}

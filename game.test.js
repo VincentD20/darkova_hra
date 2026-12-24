@@ -129,3 +129,23 @@ test("Průchody vedou ze všech pěti sektorů na náměstí i do spodního patr
     assert.equal(p.y, 380);
   }
 });
+
+test("Čekárna uvolní místo při odchodu a chrání nové i znovu připojené hráče", () => {
+  const r = room("0".repeat(48));
+  const act = (i, action, now, extra = {}) =>
+    play(r, { token: String(i).repeat(48), action, ...extra }, now);
+  act(1, "join", 100, { name: "Test" });
+  const { seat } = act(0, "sync", 100).players[0];
+  assert.throws(() => act(0, "releaseSeat", 500, { seat }));
+  act(1, "sync", 7100);
+  assert.throws(() => act(0, "releaseSeat", 7200, { seat }));
+  act(2, "join", 13200, { name: "Druhý" });
+  assert.throws(() => act(2, "releaseSeat", 13200, { seat }));
+  act(0, "releaseSeat", 13200, { seat });
+  assert.throws(() => act(1, "sync", 13200));
+  act(3, "join", 13300, { name: "Test" });
+  assert.throws(() => act(0, "releaseSeat", 20000, { seat }));
+  assert.ok(act(3, "leaveLobby", 20000).left);
+  assert.equal(r.players.length, 1);
+  assert.equal(r.players[0].name, "Druhý");
+});
