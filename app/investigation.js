@@ -1,3 +1,4 @@
+import { makeBoard, verifyBoard } from "./activities.js";
 import { consoleSpec, displayConsole, evaluateConsole } from "./consoles.js";
 import { challenges } from "./campaign.js";
 import { point } from "./plan.js";
@@ -95,6 +96,10 @@ export function investigate(p, i, scene, b, time, near) {
     return;
   }
   if (!near) return;
+  if (b.action === "restore" && p.task?.board) {
+    if (verifyBoard(p.task.board, b.moves)) delete p.task.board;
+    return;
+  }
   if (b.action !== "interact" && b.action !== "submit") return;
   const spec = consoleSpec(scene, p.jobs?.[scene], i);
   const [, answers, ordered] = puzzle(scene, i, p);
@@ -104,9 +109,9 @@ export function investigate(p, i, scene, b, time, near) {
       const k = Math.floor(Math.random() * (j + 1));
       [order[j], order[k]] = [order[k], order[j]];
     }
-    p.task = { start: time, order, panel: !!spec };
+    p.task = { start: time, order, panel: !!spec, board: makeBoard(scene) };
   }
-  if (b.action !== "submit" || !p.task) return;
+  if (b.action !== "submit" || !p.task || p.task.board) return;
   let success;
   if (p.task.panel) {
     success = evaluateConsole(spec, p.task.order, b.settings);
@@ -137,6 +142,7 @@ export function taskView(p, i, scene, time) {
   if (!p?.task || p.complete) return null;
   const [prompt, answers, ordered] = puzzle(scene, i, p);
   return {
+    board: p.task.board,
     hint: p.task.hint,
     relay: p.task.relay,
     retry: p.task.retry,

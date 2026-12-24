@@ -130,6 +130,13 @@ export function Feedback({ s }) {
   return null;
 }
 export function Entrance({ demo, send, prologue }) {
+  useEffect(() => {
+    if (!demo || prologue) {
+      const texture = new Image();
+      texture.src = "/district.webp";
+      texture.decode().catch(() => {});
+    }
+  }, [demo, prologue]);
   const [ready, setReady] = useState(false);
   const [screen, show] = useState("home");
   const [code, C] = useState(""),

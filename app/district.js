@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { bridges, district, venues, gardens, tile } from "./plan";
 import Harbor from "./harbor-view";
 import { Avatar } from "./crew";
@@ -344,7 +344,7 @@ function Details() {
     </>
   );
 }
-export const Scene = memo(function Scene({
+export const Terrain = memo(function Terrain({
   open,
   encounter,
   crisis,
@@ -563,8 +563,65 @@ export const Scene = memo(function Scene({
       <Garland x={586} y={326} width={457} />
       <Garland x={1184} y={311} width={335} />
       <Stall x={784} y={496} title="INFO" color="#ce534d" />
-      {!encounter && <Stall x={784} y={624} title="KÁVA" color="#398783" />}
       <Stall x={1166} y={641} title="KINO" color="#b65383" />
+      {crisis && (
+        <rect
+          x="44"
+          y="52"
+          width="1832"
+          height="1020"
+          rx="38"
+          fill={power ? "#22558c" : "#271045"}
+          opacity={power ? ".15" : ".42"}
+        />
+      )}
+    </>
+  );
+});
+
+export const Scene = memo(function Scene(props) {
+  const { open, crisis, publish, power, encounter } = props;
+  const [fallback, setFallback] = useState(false);
+  const baked = !fallback && !crisis;
+  return (
+    <>
+      {baked ? (
+        <>
+          <rect x="-2200" y="-2500" width="6500" height="6400" fill="#286282" />
+          <image
+            href="/district.webp"
+            x="-80"
+            y="-96"
+            width="2720"
+            height="1280"
+            onError={() => setFallback(true)}
+          />
+          {open &&
+            venues
+              .filter((v) => v.restricted)
+              .flatMap((v) =>
+                v.doors.map(
+                  ([a, b]) =>
+                    tile(a, b, open) === "door" && (
+                      <rect
+                        key={a + "-" + b}
+                        x={a * 32}
+                        y={b * 32}
+                        width="32"
+                        height="32"
+                        fill="#f2c07e"
+                        stroke="#ffeaba"
+                        strokeWidth="3"
+                        strokeDasharray="6 3"
+                      />
+                    ),
+                ),
+              )}
+        </>
+      ) : (
+        <Terrain {...props} />
+      )}
+      {!encounter && <Stall x={784} y={624} title="KÁVA" color="#398783" />}
       <text
         x="890"
         y="409"
@@ -586,17 +643,6 @@ export const Scene = memo(function Scene({
             ? "PROBÍHÁ AUDIT"
             : "FESTIVAL • METROPOLIS"}
       </text>
-      {crisis && (
-        <rect
-          x="44"
-          y="52"
-          width="1832"
-          height="1020"
-          rx="38"
-          fill={power ? "#22558c" : "#271045"}
-          opacity={power ? ".15" : ".42"}
-        />
-      )}
     </>
   );
 });

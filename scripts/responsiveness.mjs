@@ -1,3 +1,4 @@
+import { playBoard } from "./solve-board.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -41,6 +42,7 @@ try {
   await click("Vzít lístek");
   await click("Jít k cíli");
   await click("Spustit kvíz");
+  await playBoard(p);
   await click("Matrix");
   await click("Jít k cíli");
   await click("Oslovit Miru");

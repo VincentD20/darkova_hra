@@ -1,3 +1,4 @@
+import { playBoard } from "./solve-board.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -8,7 +9,11 @@ try {
   p.setDefaultTimeout(15000);
   p.on("pageerror", console.error);
   const button = (name) => p.getByRole("button", { name, exact: true });
-  await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
+  await p.goto(
+    (process.env.BASE_URL || "http://localhost:" + (process.env.PORT || 3000)) +
+      "/pribeh" +
+      (process.env.REVISION ? "?rev=" + process.env.REVISION : ""),
+  );
   await button("Spustit zkoušku").click();
   await p.getByText("Vypravěč", { exact: true }).waitFor();
   await p.locator(".map").waitFor();
@@ -24,14 +29,13 @@ try {
     await button("Alex").click();
     await p.setViewportSize({ width: 390, height: 844 });
   }
-  for (const label of [
-    "Vzít lístek",
-    "Spustit kvíz",
-    "Oslovit Miru",
-  ]) {
+  for (const label of ["Vzít lístek", "Spustit kvíz", "Oslovit Miru"]) {
     await button("Přeskočit cestu").click();
     await button(label).click();
-    if (label === "Spustit kvíz") await button("Matrix").click();
+    if (label === "Spustit kvíz") {
+      await playBoard(p);
+      await button("Matrix").click();
+    }
   }
   await p.getByText(/modrý odznak/).waitFor();
   await p.reload();
@@ -43,6 +47,7 @@ try {
   const station = async () => {
     await button("Jít k cíli").click();
     await button("Prověřit").click();
+    await playBoard(p);
   };
   await station();
   await button("Nejméně jeden záznam byl změněn").click();
@@ -59,6 +64,7 @@ try {
     await button(label).click();
   await button("Jít k cíli").click();
   await button("Prověřit").click();
+  await playBoard(p);
   for (const label of [
     "Dlouhé konflikty",
     "Propojený kolaps",

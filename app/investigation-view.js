@@ -10,8 +10,8 @@ export function Terminal({ task, send, s }) {
   return (
     <div className="storyCard terminal">
       <small>
-        {s.story.scene === 8 ? "FILMOVÝ ARCHIV" : "OVĚŘENÍ ZÁZNAMU"}　 /　{" "}
-        {task.seconds} s
+        02 / 02　·　{s.story.scene === 8 ? "FILMOVÝ ARCHIV" : "OVĚŘENÍ ZÁZNAMU"}
+        　 /　 {task.seconds} s
       </small>
       <p>{task.prompt}</p>
       {task.retry && (

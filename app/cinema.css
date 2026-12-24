@@ -256,7 +256,7 @@
 }
 .lens {
   transform-origin: center;
-  animation: arrival 0.8s cubic-bezier(0.15, 0.7, 0.25, 1) both;
+
 }
 .follow,
 .actor.local {
@@ -268,16 +268,6 @@
 @keyframes floatOrb {
   to {
     transform: translateY(-8px);
-  }
-}
-@keyframes arrival {
-  from {
-    transform: scale(1.38);
-    filter: brightness(0.4);
-  }
-  to {
-    transform: scale(1);
-    filter: none;
   }
 }
 @media (max-width: 1050px) {
@@ -835,3 +825,26 @@
 .immersive .festival:not([data-paused]) .storyCard:has(.votePanel .assembly) {min-height: min(74dvh,590px)}
 .festival .votePanel .assembly {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Interactive consoles */
+.immersive .festival .storyCard.activity {width:min(94vw,480px);max-height:78dvh;touch-action:pan-y}
+.activity .propRows>div,.activity .tuner {display:grid;align-items:center;gap:10px;grid-template-columns:42% 1fr;border-top:1px solid #fff2;padding:6px 0;font-size:14px}
+.immersive .festival .activity :is(.propRows,.relayGrid,.cutBoard) button:not(.outline){
+ color:#ffe6b3;background:#393453;border:1px solid #887599;box-shadow:inset 0 2px #fff1;margin:0;padding:7px;min-height:44px;
+}
+.immersive .festival .activity button[aria-pressed=true]{outline:3px solid #ffd47c;outline-offset:-3px}
+.activity .tuner>div{position:relative;padding:0 2px}
+.activity .tuner i {position:absolute;width:4px;top:3px;bottom:3px;background:#ffbc5f;pointer-events:none;transform:translateX(-2px)}
+.activity .tuner input{appearance:auto;touch-action:none;width:100%;margin:0;height:40px;padding:0;accent-color:#68efd8}
+.activity .tuner b{color:#74ffe3;float:right}
+.activity .trace {width:100%;background:#151932;border-radius:12px}
+.activity .workTools {display:flex;flex-wrap:wrap;margin:10px 0}
+.activity .workTools button:last-child {flex:1}
+.activity .relayGrid,.activity .cutBoard{display:grid;gap:5px;width:min(100%,36vh,300px);margin:8px auto}
+.immersive .festival .activity .relayGrid button:not(.outline){aspect-ratio:1;padding:0;color:#9e94b4;font-size:24px;line-height:1}
+.activity .relayGrid svg {display:block;width:100%}
+.immersive .festival .activity .relayGrid button[data-lit=true]:not(.outline){color:#9fffe9;background:#18545c;border-color:#76dfcc}
+.activity .cutBoard {grid-template-columns:repeat(3,1fr);gap:2px}
+.immersive .festival .activity .cutBoard button:not(.outline),.activity .filmStill{background:url(/harbor-still.svg) no-repeat center / 300% 200%;aspect-ratio:1;border:0;border-radius:5px}
+.activity .filmStill{width:105px;background-size:cover;aspect-ratio:1.5;margin:auto}
+@media(max-height:550px){.immersive .festival .storyCard.activity{max-height:64dvh}}

@@ -1,3 +1,4 @@
+import { playBoard } from "./solve-board.mjs";
 import { chromium } from "playwright-core";
 import { frames, restored } from "../app/harbor.js";
 import assert from "node:assert/strict";
@@ -56,8 +57,10 @@ try {
     ...Array(2).fill("Přidat · Spojení"),
     "Přidat · Rezerva",
     "Zapojit okruhy",
-  ])
+  ]) {
     await button(name).tap();
+    if (name === "Prověřit") await playBoard(page);
+  }
   await page.getByText("Nabídnout Lině film z ostrova").tap();
   await page.getByText(/Chci slyšet, jak se směje/).waitFor();
   assert.deepEqual(errors, []);

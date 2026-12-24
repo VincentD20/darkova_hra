@@ -1,3 +1,4 @@
+import { playBoard } from "./solve-board.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -43,6 +44,7 @@ try {
     Date.now = () => original() + 3600000;
   });
   await p.reload();
+  await playBoard(p);
   await tap("Matrix");
   await tap("Přeskočit cestu");
   await tap("Oslovit Miru");
@@ -60,6 +62,7 @@ try {
   await tap("Přejít k modulům");
   await tap("Přeskočit cestu");
   await tap("Prověřit");
+  await playBoard(p);
   if (process.env.CAPTURE) await p.screenshot({ path: "/tmp/modules.png" });
   for (const name of [
     "Čerpadla · Zachovat",

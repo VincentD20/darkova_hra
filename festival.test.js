@@ -28,11 +28,13 @@ test("Každý návštěvník dosáhne svého cíle při běžných kolizích", (
     assert.equal(tile(x, y, true), "door");
   }
 });
-function game(count) {
+import { solution } from "./scripts/solve-board.mjs";
+import { makeBoard, verifyBoard } from "./app/activities.js";
+function game(count, autoRestore = true) {
   const r = room("0".repeat(48));
   r.story = true;
   r.tvKey = "a".repeat(48);
-  const act = (i, action, params = {}, time = 100) =>
+  const raw = (i, action, params = {}, time = 100) =>
     play(
       r,
       {
@@ -43,6 +45,13 @@ function game(count) {
       },
       time,
     );
+  const act = (i, action, params = {}, time = 100) => {
+    const view = raw(i, action, params, time);
+    const board = view.story?.task?.board ?? view.story?.quiz?.board;
+    if (autoRestore && board && action === "interact")
+      return raw(i, "restore", { moves: solution(board) }, time);
+    return view;
+  };
   for (let i = 1; i <= count; i++) act(i, "join", { name: "Host " + i });
   act(0, "start");
   return { act, r };
@@ -618,4 +627,32 @@ test("Záchrana během kvízu zachová dosah i čas na odpověď", () => {
     act(1, "answer", { answer: "Matrix" }, 7200).story.testPassed,
     true,
   );
+});
+
+test("Jednotlivé varianty hlavolamů mají platné řešení, server odmítne neplatné tahy", () => {
+  for (const scene of [2, 5, 7, 8, 11, 13, 17])
+    for (let n = 0; n < 60; n++) {
+      const board = makeBoard(scene);
+      assert.ok(verifyBoard(board, solution(board)), JSON.stringify(board));
+      for (const moves of [[], [null], [-1], [999], [2.5], Array(129).fill(0)])
+        assert.equal(verifyBoard(board, moves), false);
+    }
+});
+test("Bez opravy nelze potvrdit odpověď a cizí hráč nevidí rozpracovanou desku", () => {
+  const { act, r } = game(4, false);
+  act(0, "advance");
+  Object.assign(r.players[0], target(2, 0));
+  const board = act(1, "interact").story.quiz.board;
+  assert.equal(act(1, "answer", { answer: "Matrix" }).story.complete, false);
+  assert.equal(act(2, "sync").story.quiz, null);
+  assert.deepEqual(act(1, "restore", { moves: [100] }).story.quiz.board, board);
+  act(1, "restore", { moves: solution(board) });
+  assert.equal(act(1, "answer", { answer: "Matrix" }).story.testPassed, true);
+  for (let i = 2; i < 5; i++) act(0, "advance");
+  Object.assign(r.players[0], target(5, 0));
+  const view = act(1, "interact").story.task;
+  const picks = [r.players[0].task.order.indexOf(0)];
+  assert.equal(act(1, "submit", { picks }).story.complete, false);
+  act(1, "restore", { moves: solution(view.board) });
+  assert.equal(act(1, "submit", { picks }).story.success, true);
 });

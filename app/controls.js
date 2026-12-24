@@ -268,20 +268,16 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         g.inputs.length < 160
       ) {
         const input = [x / length, y / length, dt];
-        if (g.local) {
-          // Solo simulations run entirely in this tab.
-          g.inputs = [input];
-          send("move");
-        } else {
-          g.inputs.push(input);
-          g.pendingMs += dt;
-          render(predict(g.view, [input]));
-        }
+        // Predict immediately in both modes. Reconcile in batches so solo play
+        // does not rebuild every player's server snapshot on each frame.
+        g.inputs.push(input);
+        g.pendingMs += dt;
+        render(predict(g.view, [input]));
       }
       if (
         !g.busy &&
         (g.inputs.length
-          ? !length || now - sent >= 160
+          ? !length || now - sent >= (g.local ? 95 : 120)
           : now - sent >=
             (g.local ? 500 : g.view?.phase === "play" ? 320 : 650))
       ) {

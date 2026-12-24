@@ -1,3 +1,4 @@
+import Activity from "./activity-view";
 import { Vote, Director, PauseCard } from "./meeting";
 import { frames, restored } from "./harbor";
 import { Narrator, VoiceCaption } from "./voice";
@@ -12,7 +13,6 @@ import { ViewTools } from "./hud";
 import Footage from "./footage";
 import { Terminal, Briefing } from "./investigation-view";
 import { offers } from "./investigation";
-import City from "./city";
 
 const titles = [
   "",
@@ -104,6 +104,7 @@ export default function FestivalView({
     n = f.scene,
     me = s.players[s.me],
     d = f.destination;
+  const activeBoard = f.quiz?.board ?? f.task?.board;
   const tour = f.film?.tour;
   const [book, setBook] = useState(null);
   const album =
@@ -322,7 +323,6 @@ export default function FestivalView({
             {!me && " · " + f.count + "/" + s.players.length}
           </h3>
           <div className="introShot" key={n}>
-            {n === 1 && <City />}
             <div>
               <small>METROPOLIS　 /　 S{String(n).padStart(2, "0")}</small>
               <h2>
@@ -372,7 +372,15 @@ export default function FestivalView({
       {(n === 6 || n === 9) && (
         <Briefing key={n + "-" + s.me} s={s} send={send} />
       )}
-      {f.task && (
+      {activeBoard && (
+        <Activity
+          key={n + "-" + s.me}
+          board={activeBoard}
+          seconds={Math.min(f.remaining, (f.quiz ?? f.task).seconds)}
+          send={send}
+        />
+      )}
+      {f.task && !activeBoard && (
         <Terminal
           key={n + "-" + s.me + "-" + !!f.task.retry}
           task={f.task}
@@ -527,9 +535,9 @@ export default function FestivalView({
               {offers.find((o) => o[0] === f.faction)?.[3]}
             </details>
           )}
-          {f.quiz && (
+          {f.quiz && !activeBoard && (
             <div className="storyCard">
-              <small>HARMONY LIVE · {f.quiz.seconds} s</small>
+              <small>02 / 02　·　FILMOVÝ KVÍZ · {f.quiz.seconds} s</small>
               <h2>{f.quiz.prompt}</h2>
               {f.quiz.options.map((answer) => (
                 <button key={answer} onClick={() => send("answer", { answer })}>

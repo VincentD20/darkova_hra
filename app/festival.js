@@ -1,3 +1,4 @@
+import { makeBoard, verifyBoard } from "./activities.js";
 import { frames } from "./harbor.js";
 import { festivalFilms } from "./films.js";
 import { dialogue, epilogue, memories } from "./story.js";
@@ -72,6 +73,7 @@ function next(r, now) {
   for (const player of r.players) {
     player.complete = false;
     delete player.task;
+    delete player.quizBoard;
     delete player.tour;
     delete player.frameCard;
   }
@@ -229,9 +231,19 @@ export function festival(r, b, p, admin, now) {
         if (scene === 2 && p.quizStart != null && time - p.quizStart >= 30000)
           p.complete = true;
         else if (near()) {
+          if (
+            scene === 2 &&
+            b.action === "restore" &&
+            verifyBoard(p.quizBoard, b.moves)
+          )
+            delete p.quizBoard;
           if (b.action === "interact") {
-            if (scene === 2) p.quizStart ??= time;
-            else {
+            if (scene === 2) {
+              if (p.quizStart == null) {
+                p.quizStart = time;
+                p.quizBoard = makeBoard(2);
+              }
+            } else {
               p.complete = true;
               if (scene === 3) p.metMira = true;
             }
@@ -239,6 +251,7 @@ export function festival(r, b, p, admin, now) {
           if (
             scene === 2 &&
             p.quizStart != null &&
+            !p.quizBoard &&
             b.action === "answer" &&
             festivalFilms[i][1].includes(b.answer)
           ) {
@@ -332,6 +345,7 @@ export function festival(r, b, p, admin, now) {
           : null,
       quiz: quiz
         ? {
+            board: p.quizBoard,
             prompt: festivalFilms[i][0],
             options: festivalFilms[i][1],
             seconds: Math.ceil(30 - (time - p.quizStart) / 1000),

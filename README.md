@@ -91,3 +91,11 @@ Ve společné hře mají hráči v S04, S09, S14 a S18 nejdřív 30 sekund na di
 Hostitel může mimo hlasování svolat poradu. Ta zastaví čas scény, kvízu, terminálů i výpadku. Během hlasování je k dispozici běžná pauza. Při potížích s pohybem zvol **Pauza → Vyprostit**, zkontroluj jméno a potvrď přesun. Hráč s otevřeným úkolem se vrátí ke stanici, ostatní na start dané zóny. Přesun nemění skóre.
 
 Lokální kontrola běžícího serveru pomocí `node scripts/meeting.mjs` vytvoří testovací místnost se čtyřmi hráči. V oddělených kontextech Chromia ověří hostitele, jednu hráčskou obrazovku a veřejnou TV. Zbývající tři hráče připojí přes API.
+
+### Interaktivní úkoly v Harmony Live
+
+Ve scénách 2, 5, 7, 8, 11, 13 a 17 se nejprve řeší interaktivní úloha. Po jejím dokončení následuje otázka, řazení důkazů nebo rozhodnutí o zapojení. Obě části sdílejí čas. Obnovit vrátí původní zadání bez přidání času. Server ověřuje posloupnost tahů. Rozpracované tahy jsou lokální a při obnovení stránky se ztratí.
+
+Po změně statické kresby Terrain spusťte `node scripts/terrain.mjs` (Node 24, Chromium) a uložte aktualizovaný soubor `public/district.webp`. Při selhání obrázku a během krize hra použije živou kresbu SVG.
+
+Na běžícím produkčním buildu spusťte `node scripts/startup.mjs` pro tři měření startu a pohybu v Chromiu a `node scripts/festival.mjs` pro průchod příběhem. Proměnná PORT určuje místní port, BASE_URL umožňuje ověřit nasazenou verzi. Měření začíná kliknutím na start, nezahrnuje načítání vstupní stránky.

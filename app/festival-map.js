@@ -3,7 +3,9 @@ import { columns, walkingRoute, access, stations, target } from "./plan";
 import { Scene } from "./district";
 import { Walker, Fool, Mira, Traffic } from "./performers";
 export default function FestivalMap({ s, onTarget, near }) {
-  const [ratio, set] = useState(16 / 9);
+  const [ratio, set] = useState(() =>
+    typeof window === "undefined" ? 16 / 9 : innerWidth / innerHeight,
+  );
   useEffect(() => {
     const update = () => set(innerWidth / innerHeight);
     update();

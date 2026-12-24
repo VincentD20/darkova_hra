@@ -1,3 +1,4 @@
+import { playBoard } from "./solve-board.mjs";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
@@ -51,6 +52,7 @@ try {
   await click("Spustit kvíz");
   await p.locator(".local [data-working]").waitFor();
   await p.waitForFunction((count) => window.tones >= count + 3, before);
+  await playBoard(p);
   await click("Matrix");
   await p.locator(".paperBird").waitFor();
   await click("Přeskočit cestu");
