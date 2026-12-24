@@ -344,10 +344,13 @@ export function Entrance({ demo, send, prologue }) {
       ) : (
         <div className="menu">
           <button onClick={() => show("host")}>
-            ◈ Rodinná hra <small>HOSTITEL</small>
+            ◈ Rodinná hra <small>VLASTNÍ TEXTY</small>
           </button>
-          <button className="outline" onClick={() => send("create", { story: true })}>
-            ▷ Harmony Live <small>4–6 HRÁČŮ</small>
+          <button
+            className="outline"
+            onClick={() => send("create", { story: true })}
+          >
+            ▷ Harmony Live <small>RYCHLÝ START</small>
           </button>
           <button className="outline" onClick={() => show("join")}>
             <span>→</span> Připojit se <small>I NÁVRAT</small>
@@ -424,7 +427,7 @@ export function Lobby({ s, send, error }) {
         </p>
       )}
       {s.recovery && <RecoveryKey s={s} />}
-      {s.admin && s.family && (
+      {s.admin && (s.family || s.party) && (
         <details className="returnKey">
           <summary>Kontrola před startem</summary>
           <p>
@@ -447,9 +450,15 @@ export function Lobby({ s, send, error }) {
         </details>
       )}
       {s.admin && s.tickets && (
-        <TicketPrinter tickets={s.tickets} code={s.code} url={url} />
+        <TicketPrinter
+          key={s.tickets.map((t) => t.portrait).join("-")}
+          privateRoom={s.family}
+          tickets={s.tickets}
+          code={s.code}
+          url={url}
+        />
       )}
-      {s.family && <Spotlight players={s.players} me={s.me} />}
+      {(s.family || s.party) && <Spotlight players={s.players} me={s.me} />}
       <small>HRÁČI　{online} / 6　 ·　 MINIMUM 4</small>
       <div className="slots">
         {Array.from({ length: 6 }, (_, i) => {
@@ -522,10 +531,12 @@ export function Lobby({ s, send, error }) {
           <button
             disabled={online < 4}
             onClick={
-              s.family ? () => send("presentGift", { open: true }) : start
+              s.family || s.party
+                ? () => send("presentGift", { open: true })
+                : start
             }
           >
-            {s.family ? "Představit dárek" : "Zahájit přenos"}
+            {s.family || s.party ? "Představit dárek" : "Zahájit přenos"}
           </button>
           <a target="_blank" rel="noopener noreferrer" href={url}>
             Hrát v nové kartě ↗

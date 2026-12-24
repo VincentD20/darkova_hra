@@ -32,7 +32,7 @@ export function Spotlight({ players, me }) {
   );
 }
 
-export function TicketPrinter({ tickets, code, url }) {
+export function TicketPrinter({ tickets, code, url, privateRoom }) {
   const [selected, set] = useState(() => tickets.map((_, i) => i < 6));
   const [printing, show] = useState(false);
   const pending = useRef(false);
@@ -49,8 +49,10 @@ export function TicketPrinter({ tickets, code, url }) {
     <details className="returnKey ticketPicker">
       <summary>Vytisknout osobní vstupenky</summary>
       <p>
-        Vyber 4 až 6 hráčů, nebo dotiskni jednotlivé lístky. QR kód otevře tuto
-        místnost. Pozvánku předej zvlášť.
+        QR kód otevře tuto místnost.{" "}
+        {privateRoom
+          ? "Pozvánku předej zvlášť."
+          : "Lístky můžeš vytisknout pro připojené hráče."}
       </p>
       <div>
         {tickets.map((p, i) => (
@@ -92,7 +94,11 @@ export function TicketPrinter({ tickets, code, url }) {
                   <small>VSTUP PRO 1</small>
                   <QRCodeSVG value={url} size={132} marginSize={4} />
                   <b>{code}</b>
-                  <span>Naskenuj kód a zadej pozvánku od hostitele.</span>
+                  <span>
+                    {privateRoom
+                      ? "Naskenuj kód a zadej pozvánku od hostitele."
+                      : "Naskenuj kód a zadej svou přezdívku."}
+                  </span>
                 </section>
               </article>
             ))}

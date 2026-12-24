@@ -1,3 +1,5 @@
+import { partyPack, decorateParty } from "./party";
+import { shuffle } from "./edition";
 import { importEdition, decorateRoom, familyActions, remix } from "./edition";
 import { preview, rehearsal } from "./rehearsal";
 import { snapshot } from "./presence";
@@ -23,6 +25,8 @@ export async function POST(req) {
     if (initial) initial.story = b.action === "create" || b.story === true;
     if (initial?.story && b.action === "create" && b.edition != null)
       initial.family = importEdition(b.edition, b.eligible, b.categories);
+    if (b.action === "create" && !initial.family)
+      initial.party = partyPack(shuffle);
     if (initial?.family && typeof b.dedication === "string")
       initial.family.dedication = b.dedication.trim().slice(0, 400);
     if (initial && !initial.rehearsal)
@@ -105,10 +109,11 @@ export async function POST(req) {
         if (owner)
           view.recovery = owner.recovery ??= randomBytes(12).toString("hex");
       }
-      if (r.family) {
+      if (r.family || r.party) {
         if (view.admin && ["rematch", "reset"].includes(b.action))
-          remix(r.family);
-        decorateRoom(r, view);
+          remix(r.family ?? r.party);
+        if (r.family) decorateRoom(r, view);
+        else decorateParty(r, view);
         familyActions(r, view, b);
       }
       return Response.json(

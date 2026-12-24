@@ -58,7 +58,7 @@ try {
     assert.equal(await page.locator(".crewProgress").count(), 0);
   }
   await admin.getByText("Vyprostit").first().click();
-  await click(admin, "Potvrdit přesun · Ada");
+  await admin.getByRole("button", { name: /^Potvrdit přesun · / }).click();
   await admin.getByText(/Hráč na bezpečném místě/).waitFor();
   await click(admin, "Pokračovat");
   for (let i = 0; i < 3; i++) {

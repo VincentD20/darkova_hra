@@ -319,7 +319,7 @@ export function remix(pack) {
   if (pack.secretTasks) shuffle(pack.secretTasks);
 }
 
-function shuffle(items) {
+export function shuffle(items) {
   for (let k = items.length - 1; k > 0; k--) {
     const j = randomInt(k + 1);
     [items[k], items[j]] = [items[j], items[k]];
@@ -402,7 +402,7 @@ function extras(rows, quotes, categories) {
 
 // Only send the current activity. Personal choices never enter the TV snapshot.
 export function familyActions(r, v, b) {
-  const pack = r.family,
+  const pack = r.family ?? r.party,
     f = r.festival,
     s = v.story;
   if (!s || !f) return;

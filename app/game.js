@@ -131,6 +131,10 @@ export function play(r, b, now = Date.now()) {
       y: list.length < 3 ? 160 : 200,
       last: now,
     };
+    if (r.party)
+      p.portrait = [0, 1, 2, 3, 4, 5].find(
+        (i) => !list.some((a) => a.portrait === i),
+      );
     list.push(p);
   }
   check(
@@ -166,7 +170,10 @@ export function play(r, b, now = Date.now()) {
   }
   if (action === "presentGift") {
     check(
-      admin && r.family && r.phase === "lobby" && typeof b.open === "boolean",
+      admin &&
+        (r.family || r.party) &&
+        r.phase === "lobby" &&
+        typeof b.open === "boolean",
     );
     r.presentingGift = b.open;
   }
@@ -176,7 +183,7 @@ export function play(r, b, now = Date.now()) {
         r.phase === "lobby" &&
         list.filter((a) => now - a.last < lobbyGrace).length >= 4,
     );
-    if (r.family)
+    if (r.family || r.party)
       for (let k = list.length - 1; k > 0; k--) {
         const j = Math.floor(Math.random() * (k + 1));
         [list[k], list[j]] = [list[j], list[k]];
@@ -198,7 +205,16 @@ export function play(r, b, now = Date.now()) {
     );
     const players = list.map(
       (
-        { name, token, seat, last, familyProfileId, winnerEligible, recovery },
+        {
+          name,
+          token,
+          seat,
+          last,
+          portrait,
+          familyProfileId,
+          winnerEligible,
+          recovery,
+        },
         i,
       ) => ({
         name,
@@ -206,6 +222,7 @@ export function play(r, b, now = Date.now()) {
         seat,
         last,
         familyProfileId,
+        portrait,
         winnerEligible,
         recovery,
         x: 300 + (i % 3) * 60,
