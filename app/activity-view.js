@@ -208,6 +208,7 @@ export function Radio({ radio }) {
   );
 }
 export default function Activity({
+  scene,
   board,
   draftId,
   storageKey,
@@ -263,7 +264,9 @@ export default function Activity({
   }
   return (
     <div className="storyCard terminal activity" data-kind={board.kind}>
-      <small>01 / 02　·　{seconds} s</small>
+      <small>
+        {[5, 7, 8].includes(scene) ? "01 / 03" : "01 / 02"} · {seconds} s
+      </small>
       <h2>{guide[board.kind][0]}</h2>
       <Transmission compact link={link} send={send} />
       <Coupling state={coupling} />

@@ -1,5 +1,5 @@
 export const memories = [
-  "Jejda, můj modrý odznak! Díky. Čtyři jedna sedm. Pamatuju si to líp než vlastní telefon.",
+  "Čtyři jedna sedm. Můžeš si to číslo zapamatovat? Když jsem ho ráno zadala do čtečky, ukázala mi cizí jméno.",
   "Podržíte mi dveře? Měla jsem tu být ve dvanáct nula čtyři. Ten vzkaz mi přišel o minutu později!",
   "Tu mapu si nechte. Tady, ta čárka tužkou. V telefonu mi ta cesta pokaždé zmizí.",
   "Vidíte to razítko? Včera mě na něj pustili. Dneska mi tvrdí, že ho nikdy nepoužívali.",

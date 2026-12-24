@@ -32,6 +32,8 @@ try {
   for (const label of ["Vzít lístek", "Spustit kvíz", "Oslovit Miru"]) {
     await button("Přeskočit cestu").click();
     await button(label).click();
+    if (label === "Oslovit Miru")
+      await p.getByText(/Čtyři jedna sedm/).waitFor();
     if (label === "Spustit kvíz") {
       await playBoard(p);
       await button("Matrix").click();

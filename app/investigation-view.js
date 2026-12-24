@@ -16,8 +16,9 @@ export function Terminal({ task, send, s }) {
   return (
     <div className="storyCard terminal">
       <small>
-        02 / 02　·　{s.story.scene === 8 ? "FILMOVÝ ARCHIV" : "OVĚŘENÍ ZÁZNAMU"}
-        　 /　 {task.seconds} s
+        {[5, 7, 8].includes(s.story.scene) ? "03 / 03" : "02 / 02"}　·　
+        {s.story.scene === 8 ? "FILMOVÝ ARCHIV" : "OVĚŘENÍ ZÁZNAMU"}　 /　{" "}
+        {task.seconds} s
       </small>
       <Transmission compact link={s.story.link} send={send} />
       <Ticket task={task} send={send} />
@@ -116,8 +117,8 @@ export function Briefing({ s, send }) {
           <Dialogue key={s.me + "-" + f.scene} f={f} />
         )}
         <p>
-          Rowan, muž ze servisního kanálu, posílá tři další nabídky. Můžeš také
-          pokračovat samostatně.
+          Někdo musel výmaz schválit. Komu svěříš číslo příkazu, aby ti pomohl
+          najít podpis?
         </p>
         {ready ? (
           <>
@@ -132,7 +133,10 @@ export function Briefing({ s, send }) {
               </button>
             ))}
             <blockquote>{text}</blockquote>
-            <p>Soukromá volba tě k ničemu nezavazuje.</p>
+            <p>
+              Tuhle volbu vidíš jen ty. Určí, jakou stopu dostaneš u dalšího
+              terminálu.
+            </p>
             <button onClick={() => send("pledge", { faction: id })}>
               Potvrdit · {name}
             </button>
@@ -185,7 +189,7 @@ function CaseFile({ file, seconds, send }) {
   }
   return (
     <div className="storyCard terminal caseFile">
-      <small>REKONSTRUKCE · {seconds} s</small>
+      <small>02 / 03 · REKONSTRUKCE · {seconds} s</small>
       <h2>{file.title}</h2>
       <p>{file.brief}</p>
       <small>Vyber stopu a přiřaď jí kartu dole.</small>

@@ -1159,3 +1159,23 @@ test("Prodloužení platí i u terminálu a nevrací už uzavřené pokusy", () 
   act(0, "pause", {}, 45100);
   assert.equal(act(2, "sync", {}, 85100).story.complete, true);
 });
+
+test("Poslední hráč stihne vyslechnout Miru a pauza zachová zbývající čas", () => {
+  const { act, r } = game(4);
+  act(0, "advance");
+  act(0, "advance");
+  r.players.forEach((p, i) => {
+    Object.assign(p, target(3, i));
+    if (i) act(i + 1, "interact");
+  });
+  const reply = act(1, "interact", { listen: true }).story;
+  assert.ok(reply.listening && reply.memory && !reply.canMove);
+  assert.equal(act(0, "sync").story.memory, null);
+  assert.equal(act(2, "sync").story.listening, false);
+  const end = r.players[0].miraUntil;
+  act(0, "pause", {}, 200);
+  assert.equal(act(0, "sync", {}, end + 1).story.scene, 3);
+  act(0, "pause", {}, end + 200);
+  assert.equal(act(1, "sync", {}, 2 * end - 1).story.scene, 3);
+  assert.equal(act(1, "sync", {}, 2 * end).story.scene, 4);
+});

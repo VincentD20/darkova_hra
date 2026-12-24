@@ -194,27 +194,37 @@ export function narration(f) {
     return "Až se vás jednou zeptají, kdy jste poznali, že se město změnilo, možná si vzpomenete na dvě děti u tabule.";
   switch (f.scene) {
     case 1:
-      return "U stánku vám schovali poslední lístky. V davu už někdo volá, že jeden ztratil.";
+      return "U stánku skládá žena s modrým odznakem ptáčka z lístku. Levé křídlo přehne dvakrát.";
     case 2:
       if (f.editionTitle)
         return "Na pódiu se rozsvítí dvě týmové barvy. Moderátor zvedne rozpis služeb. Všichni se smějí. Jen žena v první řadě se dívá přímo do kamery.";
-      return "Začíná filmový kvíz. Všichni sledují plátno. Jen jedna žena se dívá přímo do kamery.";
+      return "Na plátně běží živý přenos z náměstí. Žena s ptáčkem je přímo před vámi. Na plátně její místo zeje prázdnotou.";
     case 3:
       return f.testPassed === true
-        ? "Správná odpověď vám vynesla potlesk. V tom hluku málem zanikl její hlas."
-        : "Jakmile utichla znělka, v davu se ozval tichý hlas.";
+        ? "V potlesku skoro zanikne její hlas. Na odznaku má jméno Mira. Ukazuje na kameru."
+        : "Kvíz končí. Žena s ptáčkem vám zamává. Na odznaku má jméno Mira.";
     case 4:
       return f.recording
         ? "Tohle jste na náměstí nestihli. Poslechněte si, co zůstalo na záložní stopě."
-        : "Zkuste se dívat na její ruce. Vteřinu poté, co zmizí, se papír ještě snáší k zemi.";
+        : "Ještě před vteřinou jste slyšeli její hlas. Teď se všichni kolem chovají, jako byste celou dobu mluvili do prázdna.";
     case 5:
       return f.independent
-        ? "Rozhodli jste se pátrat sami. Tak kdo vám zevnitř odemkl?"
+        ? "Rowan posílá souřadnice servisního vchodu. Má přístup ke kamerám. Potřebuje od vás zjistit, kdy Mira zmizela z registru."
         : "Vaše hlášení prošlo. Město má pro zmizení člověka stejný formulář jako pro poruchu lampy.";
     case 6:
       return f.verified >= 2
-        ? "Položili jste důkazy vedle sebe. Rowan si sundal brýle a dlouho je čistil lemem košile."
-        : "Na stole zbylo víc prázdných míst než důkazů. Rowan přesto zvedl telefon.";
+        ? "Dvě nezávislé stopy vedou ke stejné minutě. Rowan na obou výpisech zakroužkuje stejné číslo příkazu."
+        : "Rowan má jen část záznamu. Na okraji stránky ale někdo zapomněl začernit číslo příkazu.";
+    case 7:
+      return "Na příkazu je Valeův podpis. Jenže čas na razítku nesedí. Zjistěte, kdo poslal rozkaz jako první.";
+    case 8:
+      return "V archivu leží i nesestříhaná kopie. Pokud se liší jen obraz, co se stalo s lidmi, kteří Miru znali?";
+    case 11:
+      return "V nemocnici přepnuli na baterie. Až nahoře zhasne poslední okno, bude na opravu pozdě.";
+    case 13:
+      return "Někdo se snaží přerušit vysílání. Dostaňte ověřený záznam ven, dokud ještě máte signál.";
+    case 17:
+      return "Přepis vzpomínek běží ve stejné síti jako nemocnice. Oddělte ho, aniž byste vypnuli celé město.";
     case 9:
       return "Na vysílači svítí jediné tlačítko. Než se rozhodnete, Vale vám pustí zvuk z nádraží. V pozadí někdo svolává děti k odjezdu.";
     case 10:
@@ -226,7 +236,7 @@ export function narration(f) {
         ? "Podařilo se vám udržet proud. Lina se pod lampou snaží vyrovnat pomačkaný růžek fotky."
         : "Ve světle baterky si Lina přitáhne fotku tak blízko, až se jí dotkne nosem.";
     case 15:
-      return "Našli jste svoje jména. Vedle každého je datum. The Fool to svoje zakryl palcem.";
+      return "Ve stejné složce jako Miru najdete i sebe. U každého jména je datum zásahu. The Fool to svoje zakryje palcem.";
     case 16:
       return "Eiren vám přichystal židle. The Fool zůstane stát. Po chvíli vstane i Eiren.";
     case 18:

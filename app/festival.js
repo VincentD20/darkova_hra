@@ -109,6 +109,7 @@ function next(r, now) {
     delete player.tour;
     delete player.errand;
     delete player.talking;
+    delete player.miraUntil;
     delete player.frameCard;
   }
 }
@@ -151,6 +152,7 @@ export function festival(r, b, p, admin, now) {
       for (const a of list) {
         if (a.quizStart != null) a.quizStart += delta;
         if (a.task) a.task.start += delta;
+        if (a.miraUntil) a.miraUntil += delta;
       }
     }
   }
@@ -199,6 +201,13 @@ export function festival(r, b, p, admin, now) {
       f.rescued = j;
     }
   }
+  if (scene === 3)
+    for (const a of list) {
+      if (a.miraUntil && time >= a.miraUntil) {
+        delete a.miraUntil;
+        a.complete = true;
+      }
+    }
   // Check every deadline on every heartbeat, even if the owner went offline.
   for (const a of list) {
     if (
@@ -245,6 +254,7 @@ export function festival(r, b, p, admin, now) {
     (scene < 4 || !!stations[scene]) &&
     !p.frameCard &&
     !p.talking &&
+    !p.miraUntil &&
     !p.task &&
     !(scene === 2 && p.quizStart != null && !p.complete);
   const near = () => inReach(p, destination(scene), scene);
@@ -382,7 +392,16 @@ export function festival(r, b, p, admin, now) {
             verifyBoard(p.quizBoard, b.moves)
           )
             delete p.quizBoard;
-          if (b.action === "interact") {
+          if (
+            scene === 3 &&
+            b.action === "interact" &&
+            b.listen === true &&
+            !p.miraUntil
+          ) {
+            p.metMira = true;
+            const words = r.family?.script?.[3]?.lines?.[i] ?? memories[i];
+            p.miraUntil = time + Math.max(5000, 1600 + words.length * 72);
+          } else if (b.action === "interact" && !p.miraUntil) {
             if (scene === 2) {
               if (p.quizStart == null) {
                 p.quizStart = time;
@@ -568,8 +587,9 @@ export function festival(r, b, p, admin, now) {
           : null,
       servicesHeld: current >= 12 ? f.servicesHeld : undefined,
       modules: [14, 18].includes(current) ? f.modules : undefined,
+      listening: current === 3 && !!p?.miraUntil,
       memory:
-        p && (current >= 4 || (current === 3 && p.complete))
+        p && (current >= 4 || (current === 3 && (p.complete || p.miraUntil)))
           ? memories[i]
           : null,
       quiz: quiz
@@ -585,6 +605,7 @@ export function festival(r, b, p, admin, now) {
         !!p &&
         !p.frameCard &&
         !p.talking &&
+        !p.miraUntil &&
         assigned(current) &&
         (current < 4 || !!stations[current]) &&
         !p.task &&
