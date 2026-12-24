@@ -138,13 +138,16 @@ export default function FestivalView({
     send("film", { choice });
   }
   const roaming = n <= 3 || [5, 7, 8].includes(n) || n === 17 || f.job != null;
+  const pad = f.vault?.pad;
   const station =
-    jobs[n]?.[f.job] ??
-    (n === 5
-      ? ["Studio", "Registr", "Servis", "Ostraha"][s.me % 4]
-      : n === 7
-        ? ["Administrativa", "Ostraha", "Energetické jádro"][s.me % 3]
-        : "Skrytý archiv");
+    pad != null
+      ? "Čtecí deska " + (pad ? "B" : "A")
+      : (jobs[n]?.[f.job] ??
+        (n === 5
+          ? ["Studio", "Registr", "Servis", "Ostraha"][s.me % 4]
+          : n === 7
+            ? ["Administrativa", "Ostraha", "Energetické jádro"][s.me % 3]
+            : "Skrytý archiv"));
   const line =
     n === 5
       ? f.independent
@@ -272,6 +275,50 @@ export default function FestivalView({
             )}
           </div>
         )}
+      {f.vault && me && !f.complete && !f.task && !s.paused && (
+        <div className="vaultBar">
+          {f.unsealed ? (
+            <strong>✓ Záznam 417 obnoven · +1 pravda</strong>
+          ) : (
+            <>
+              <span>
+                {f.vault.seconds != null
+                  ? "Čtení · zůstaň stát " + f.vault.seconds + " s"
+                  : demo
+                    ? "Bonus · stůj 3 s na každé desce"
+                    : "Bonus · obsaďte A a B současně na 3 s"}
+              </span>
+              <div>
+                {["A", "B"].map((label, i) => (
+                  <button
+                    key={i}
+                    className="outline"
+                    aria-pressed={pad === i}
+                    disabled={f.vault.latched === i}
+                    onClick={() => {
+                      if (following) navigate();
+                      send("pad", { choice: i });
+                    }}
+                  >
+                    {f.vault.lights[i] ? "✓ " : ""}Deska {label}
+                  </button>
+                ))}
+                {pad != null && (
+                  <button
+                    className="outline"
+                    onClick={() => {
+                      if (following) navigate();
+                      send("pad", { choice: -1 });
+                    }}
+                  >
+                    Zpět
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
       {f.talking && !s.paused && (
         <div
           className="storyCard filmAlbum"
@@ -505,7 +552,13 @@ export default function FestivalView({
                               ? "Najdi Miru v davu"
                               : station}
                   </p>
-                  {near ? (
+                  {near && pad != null ? (
+                    <small>
+                      {demo
+                        ? "Čtečka aktivní"
+                        : "Zůstaň na desce a zavolej druhého hráče."}
+                    </small>
+                  ) : near ? (
                     <button
                       className="interact"
                       onClick={() => send("interact")}
@@ -546,7 +599,7 @@ export default function FestivalView({
                         </svg>
                         {following ? "Zastavit" : "Jít k cíli"}
                       </button>
-                      {demo && (
+                      {demo && pad == null && (
                         <button
                           className="outline"
                           onClick={() => send("travel")}

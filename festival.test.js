@@ -768,3 +768,47 @@ for (const choice of [0, 2])
     for (const id of [0, 2, "a"])
       assert.equal(act(id, "sync").story.delivered, undefined);
   });
+
+import { plates, shelves } from "./app/vault.js";
+test("Archiv · regály blokují průchod a obě desky jsou přístupné ze všech stanovišť", () => {
+  for (const [x, y] of shelves) assert.equal(tile(x, y, "archive"), "wall");
+  for (let i = 0; i < 6; i++)
+    for (const dest of plates)
+      assert.ok(route(target(8, i), dest, "archive").length);
+});
+test("Archiv · přerušení kontaktu vynuluje čas a obě desky dají jediný důkaz", () => {
+  const { act, r } = game(4);
+  for (let n = 1; n < 8; n++) act(0, "advance");
+  const before = r.festival.truth;
+  for (let i = 0; i < 2; i++) {
+    Object.assign(r.players[i], plates[i]);
+    act(i + 1, "pad", { choice: i });
+  }
+  assert.equal(act(1, "sync", {}, 1100).story.vault.seconds, 2);
+  assert.equal(act(2, "pad", { choice: -1 }, 1200).story.vault.seconds, null);
+  act(2, "pad", { choice: 1 }, 1300);
+  for (const time of [1800, 2800, 3800, 4299]) {
+    for (const i of [1, 2])
+      assert.equal(act(i, "sync", {}, time).story.unsealed, false);
+  }
+  assert.equal(act(1, "sync", {}, 4300).story.unsealed, true);
+  assert.equal(act(2, "pad", { choice: 1 }, 4400).story.vault.pad, undefined);
+  assert.equal(r.festival.truth, before + 1);
+  act(0, "advance", {}, 4500);
+  assert.ok(
+    dispatchConversation(act(1, "sync", {}, 4600).story).some(([, text]) =>
+      text.includes("Podpis žadatelky"),
+    ),
+  );
+});
+test("Archiv · po návratu z neaktivní karty nelze okamžitě odemknout desku", () => {
+  const { r, act } = game(4);
+  for (let n = 1; n < 8; n++) act(0, "advance");
+  r.rehearsal = true;
+  Object.assign(r.players[0], plates[0]);
+  act(1, "pad", { choice: 0 });
+  assert.equal(act(1, "sync", {}, 5000).story.vault.seconds, 3);
+  for (const time of [6000, 7000, 8000]) act(1, "sync", {}, time);
+  assert.equal(r.festival.latched, 0);
+  assert.equal(r.festival.unsealed, undefined);
+});

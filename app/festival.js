@@ -1,3 +1,4 @@
+import { scan, plates } from "./vault.js";
 import { dispatcher } from "./dispatch.js";
 import { makeBoard, verifyBoard } from "./activities.js";
 import { frames } from "./harbor.js";
@@ -80,6 +81,8 @@ function next(r, now) {
     player.complete = false;
     delete player.task;
     delete player.quizBoard;
+    delete player.pad;
+    delete player.contact;
     delete player.tour;
     delete player.errand;
     delete player.talking;
@@ -104,9 +107,17 @@ export function festival(r, b, p, admin, now) {
       });
     f.districtLayout = true;
   }
+  if (f.scene === 8 && !f.shelving) {
+    list.forEach((a, j) => {
+      if (!clear(a.x, a.y, "archive")) Object.assign(a, point([11 + j, 13]));
+    });
+    f.shelving = true;
+  }
   if (b.action === "pause") {
-    if (r.paused) f.pauseTime = now;
-    else {
+    if (r.paused) {
+      f.pauseTime = now;
+      delete f.charging;
+    } else {
       delete f.huddle;
       delete f.rescued;
       const delta = now - f.pauseTime;
@@ -129,6 +140,7 @@ export function festival(r, b, p, admin, now) {
     if (b.action === "huddle" && !r.paused && !voting(f) && !f.epilogue) {
       r.paused = true;
       f.huddle = true;
+      delete f.charging;
       f.pauseTime = now;
     }
     if (
@@ -168,15 +180,17 @@ export function festival(r, b, p, admin, now) {
       a.complete = true;
   if (scene === 19 && !r.paused) duel(r, b, i, time);
   const destination = (n) =>
-    p?.errand
-      ? p.parcel == null
-        ? dispatcher
-        : point(frames[p.parcel].at)
-      : p?.tour
-        ? point(frames[p.found ?? 0].at)
-        : p?.detour === n
-          ? alternate
-          : target(n, p?.jobs?.[n] ?? i);
+    n === 8 && p?.pad != null
+      ? plates[p.pad]
+      : p?.errand
+        ? p.parcel == null
+          ? dispatcher
+          : point(frames[p.parcel].at)
+        : p?.tour
+          ? point(frames[p.found ?? 0].at)
+          : p?.detour === n
+            ? alternate
+            : target(n, p?.jobs?.[n] ?? i);
   const assigned = (n) => !jobs[n] || p?.jobs?.[n] != null;
   const canMove = () =>
     !!p &&
@@ -205,9 +219,21 @@ export function festival(r, b, p, admin, now) {
         (scene !== 18 || b.round === Number(!!f.runoff))
       )
         p.complete = true;
+      if (
+        scene === 8 &&
+        !p.task &&
+        !p.complete &&
+        !f.unsealed &&
+        b.action === "pad"
+      ) {
+        if (b.choice === -1) delete p.pad;
+        else if ([0, 1].includes(b.choice) && b.choice !== f.latched)
+          p.pad = b.choice;
+      }
       special(p, i, r, b, time);
       if (scene >= 10 && !discussion) decide(p, b, f);
       if (
+        p.pad == null &&
         scene >= 5 &&
         (scene < 10 || jobs[scene]) &&
         assigned(scene) &&
@@ -344,6 +370,7 @@ export function festival(r, b, p, admin, now) {
     (list.every((a) => a.complete) || (r.rehearsal && p?.complete))
   )
     next(r, time);
+  if (scene === 8 && f.scene === 8 && !r.paused) scan(r, p, time);
   const current = f.scene;
   const active =
     p &&
@@ -395,6 +422,19 @@ export function festival(r, b, p, admin, now) {
             : 0
           : Math.ceil(limit(f) - (time - f.started) / 1000),
       count: list.filter((a) => a.complete).length,
+      unsealed: !!f.unsealed,
+      vault:
+        current === 8
+          ? {
+              pad: p?.pad,
+              lights: f.lights ?? [false, false],
+              latched: f.latched,
+              seconds:
+                f.charging == null
+                  ? null
+                  : Math.ceil((3000 - time + f.charging) / 1000),
+            }
+          : null,
       errand: !!p?.errand,
       talking: !!p?.talking,
       parcel: current <= 3 ? p?.parcel : undefined,

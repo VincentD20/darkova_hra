@@ -62,6 +62,14 @@ try {
     "Ověřit pořadí",
   ])
     await button(label).click();
+  if (process.env.VAULT) {
+    for (const label of ["A", "B"]) {
+      await button("Deska " + label).click();
+      await button("Jít k cíli").click();
+      if (label === "A") await p.locator(".vaultBar button:disabled").waitFor();
+      else await p.getByText(/Záznam 417 obnoven/).waitFor();
+    }
+  }
   await button("Jít k cíli").click();
   await button("Prověřit").click();
   await playBoard(p);
@@ -72,8 +80,11 @@ try {
     "Ověřit pořadí",
     "Zveřejnit okamžitě",
     "Potvrdit hlas",
-  ])
+  ]) {
+    if (process.env.VAULT && label === "Zveřejnit okamžitě")
+      await p.getByText(/Podpis žadatelky ověřen/).waitFor();
     await button(label).click();
+  }
   await p.getByText(/Důkazy jsou venku/).waitFor();
   const choose = async (...labels) => {
     for (const text of labels) await button(text).click();

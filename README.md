@@ -113,3 +113,7 @@ Pro nasazení hotových MP3 použijte názvy ze seznamu v adresářích `public/
 ### Poslední vysílačka
 
 V prvních třech scénách vyberte ✧ Bára, potom Jít k cíli a Oslovit Báru. Po výběru příjemce použijte Jít k cíli a u kina nebo loděnice stiskněte Předat vysílačku. Zpět k festivalu přeruší cestu a zachová zvoleného příjemce. Čas hlavního úkolu běží dál. Doručení do konce třetí scény odemkne osobní zprávu ve scéně 10. Cestu na dotykovém displeji včetně obnovení stránky ověřuje `node scripts/dispatch.mjs`.
+
+### Archiv ve scéně 8
+
+Volitelná obnova záznamu 417 začíná před otevřením hlavního terminálu. Dva hráči si vyberou různé desky A a B, dojdou k nim a vydrží na místě současně tři sekundy. V sólo zkoušce se první deska po třech sekundách uzamkne a lze dojít ke druhé. Tlačítko Zpět vrací navigaci k hlavnímu úkolu. Obnova přidá týmu jeden bod pravdy až do maxima pěti a ve scéně 9 odhalí zamítnutou žádost. Průchod včetně desek ověří příkaz `VAULT=1 node scripts/festival.mjs`.

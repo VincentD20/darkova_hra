@@ -1,3 +1,4 @@
+import { evidence } from "./vault.js";
 import { calls } from "./dispatch.js";
 // Alternate takes follow the same story flags as the text shown on screen.
 export const questions = [
@@ -87,6 +88,7 @@ export function conversation(f) {
     case 9:
       return [
         main,
+        ...(f.unsealed ? [evidence] : []),
         [
           "Rowan",
           "Pusťme to ven. Zítra už si třeba nikdo z nás nevzpomene, že jsme tu stáli.",

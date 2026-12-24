@@ -1,3 +1,4 @@
+import { shelves } from "./vault.js";
 import { shoreline, piers, scenery } from "./harbor.js";
 export const columns = 81;
 export const rows = 34;
@@ -224,7 +225,15 @@ export function tile(x, y, opened = false) {
   if (opened === "origin")
     return x >= 1 && x <= 30 && y >= 1 && y <= 18 ? "floor" : "wall";
   if (opened === "archive")
-    return x >= 1 && x <= 26 && y >= 1 && y <= 15 ? "floor" : "wall";
+    return !shelves.some(
+      ([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h,
+    ) &&
+      x >= 1 &&
+      x <= 26 &&
+      y >= 1 &&
+      y <= 15
+      ? "floor"
+      : "wall";
   const cell = district[y]?.[x] ?? "void";
   if (typeof cell === "number") return "floor";
   if (typeof cell === "object")

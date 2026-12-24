@@ -1,5 +1,6 @@
 import { memo, useEffect, useState, useMemo } from "react";
 import { columns, walkingRoute, access, stations, target } from "./plan";
+import { shelves, plates } from "./vault";
 import { dispatcher } from "./dispatch";
 import { Scene } from "./district";
 import { Walker, Fool, Mira, Traffic, Pedestrians } from "./performers";
@@ -64,7 +65,28 @@ export default function FestivalMap({ s, onTarget, near }) {
           {origin ? (
             <Origin />
           ) : archive ? (
-            <Archive />
+            <>
+              <Archive />
+              {s.story.vault &&
+                plates.map(({ x, y }, i) => (
+                  <g
+                    key={i}
+                    transform={`translate(${x} ${y})`}
+                    stroke={s.story.vault.lights[i] ? "#64ffe8" : "#ffbe76"}
+                  >
+                    <circle r="50" fill="#192132" strokeWidth="4" />
+                    <circle
+                      r="39"
+                      strokeDasharray="3 5"
+                      fill="#264155"
+                      strokeWidth="6"
+                    />
+                    <text textAnchor="middle" y="9" fontSize="26" fill="white">
+                      {i ? "B" : "A"}
+                    </text>
+                  </g>
+                ))}
+            </>
           ) : (
             <Scene
               open={zone}
@@ -200,8 +222,23 @@ const Archive = memo(function Archive() {
   return (
     <g textAnchor="middle">
       <defs>
-        <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-          <rect width="32" height="32" fill="#192139" stroke="#293350" />
+        <pattern
+          id="files"
+          width="32"
+          height="32"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect width="32" height="32" fill="#3c2933" />
+          <path
+            d="M5 5V26M13 7V26M22 4V26M28 9V26"
+            stroke="#ad7159"
+            strokeWidth="5"
+          />
+          <path d="M0 26H32" stroke="#e1ae77" strokeWidth="3" />
+          <path d="M3 19H16M20 14H25" stroke="#ffd19e" strokeWidth="2" />
+        </pattern>
+        <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+          <rect width="64" height="64" fill="#2c2632" stroke="#413243" />
         </pattern>
       </defs>
       <rect
@@ -241,6 +278,28 @@ const Archive = memo(function Archive() {
       <text x="448" y="278" fill="#ffe5ae" fontSize="21">
         ARCHIV
       </text>
+      {shelves.map(([x, y, w, h]) => (
+        <g key={x + "-" + y}>
+          <rect
+            x={32 * x}
+            y={32 * y + 7}
+            width={32 * w}
+            height={32 * h}
+            rx="4"
+            fill="#0c0b1b"
+          />
+          <rect
+            x={32 * x}
+            y={32 * y}
+            width={32 * w}
+            height={32 * h}
+            rx="4"
+            stroke="#774741"
+            strokeWidth="3"
+            fill="url(#files)"
+          />
+        </g>
+      ))}
       {stations[8].map(([x, y], i) => (
         <g
           key={i}
