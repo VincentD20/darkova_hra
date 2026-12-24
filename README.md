@@ -109,3 +109,7 @@ V multiplayeru ve scénách 5 a 13 předá každý hráč trojici čísel uveden
 Ve scéně 11 mají dva hráči po rozsvícení rozvodny šest sekund na společné potvrzení tlačítkem Pokračovat. Bonus se započítá pouze jednou při vyhodnocení scény. Ve zkoušce se koordinace nevyžaduje.
 
 Pro nasazení hotových MP3 použijte názvy ze seznamu v adresářích `public/speech/` a `public/effects/`. Build zahrne do přehrávače jen přítomné soubory. Přehrávač podporuje úvodní vyprávění scén, jejich konverzace a události z cueFor. Samostatné volitelné otázky, kvízy a ambientní smyčky nemají automatické přehrávání. Pokud chybí dabing, zůstávají titulky.
+
+### Poslední vysílačka
+
+V prvních třech scénách vyberte ✧ Bára, potom Jít k cíli a Oslovit Báru. Po výběru příjemce použijte Jít k cíli a u kina nebo loděnice stiskněte Předat vysílačku. Zpět k festivalu přeruší cestu a zachová zvoleného příjemce. Čas hlavního úkolu běží dál. Doručení do konce třetí scény odemkne osobní zprávu ve scéně 10. Cestu na dotykovém displeji včetně obnovení stránky ověřuje `node scripts/dispatch.mjs`.

@@ -1,3 +1,4 @@
+import { calls } from "./dispatch.js";
 // Alternate takes follow the same story flags as the text shown on screen.
 export const questions = [
   [
@@ -95,6 +96,8 @@ export function conversation(f) {
           "Až to uvidí výpravčí a přestane věřit vlastnímu rozpisu, kdo zastaví vlak?",
         ],
       ];
+    case 10:
+      return f.delivered != null ? [main, calls[f.delivered / 2]] : [main];
     case 11:
       return [
         main,

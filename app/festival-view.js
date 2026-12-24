@@ -1,3 +1,4 @@
+import { request } from "./dispatch";
 import Activity, { Radio } from "./activity-view";
 import { Vote, Director, PauseCard } from "./meeting";
 import { frames, restored } from "./harbor";
@@ -105,6 +106,12 @@ export default function FestivalView({
     me = s.players[s.me],
     d = f.destination;
   const activeBoard = f.quiz?.board ?? f.task?.board;
+  const side = f.errand;
+  const place = f.parcel == null ? "Bára na náměstí" : frames[f.parcel].place;
+  function dispatch(choice) {
+    if (following) navigate();
+    send("dispatch", { choice });
+  }
   const tour = f.film?.tour;
   const [book, setBook] = useState(null);
   const album =
@@ -175,7 +182,7 @@ export default function FestivalView({
           near={near}
           s={s}
           onTarget={
-            d && me && !s.paused && !f.quiz && !album
+            d && me && !f.talking && !s.paused && !f.quiz && !album
               ? () => (near ? send("interact") : !following && navigate())
               : undefined
           }
@@ -241,7 +248,48 @@ export default function FestivalView({
         </>
       )}
       {(demo || !me) && <Music scene={n} paused={s.paused} />}
-      {f.film && !f.complete && !f.quiz && !s.paused && !album && (
+      {f.film &&
+        !tour &&
+        !album &&
+        !f.complete &&
+        !f.quiz &&
+        !s.paused &&
+        !f.talking && (
+          <div className="dispatchBar">
+            {f.delivered != null ? (
+              <span>✓ Vysílačka · {place}</span>
+            ) : (
+              <button
+                className="outline"
+                onClick={() => dispatch(side ? "back" : "go")}
+              >
+                {side
+                  ? "Zpět k festivalu"
+                  : f.parcel == null
+                    ? "✧ Bára"
+                    : "Doručit vysílačku"}
+              </button>
+            )}
+          </div>
+        )}
+      {f.talking && !s.paused && (
+        <div
+          className="storyCard filmAlbum"
+          role="dialog"
+          aria-label="Bářina vysílačka"
+        >
+          <small>NÁMĚSTÍ · BÁRA</small>
+          <h2>Poslední vysílačka</h2>
+          <blockquote>{request[1]}</blockquote>
+          <p>Čas běží dál. Zásilku můžeš doručit do konce třetí scény.</p>
+          <button onClick={() => dispatch(0)}>Sestře do letního kina</button>
+          <button onClick={() => dispatch(2)}>Tátovi do loděnice</button>
+          <button className="outline" onClick={() => dispatch("back")}>
+            Teď nemůžu
+          </button>
+        </div>
+      )}
+      {!side && f.film && !f.complete && !f.quiz && !s.paused && !album && (
         <button
           className="filmTicket"
           onClick={() => {
@@ -313,13 +361,15 @@ export default function FestivalView({
       {roaming && !f.task && !f.quiz && (
         <>
           <h3 className="objective">
-            {tour
-              ? "Ztracený film"
-              : jobs[n]
-                ? me
-                  ? station
-                  : "Společná mise"
-                : titles[n]}
+            {side
+              ? place
+              : tour
+                ? "Ztracený film"
+                : jobs[n]
+                  ? me
+                    ? station
+                    : "Společná mise"
+                  : titles[n]}
             {!me && " · " + f.count + "/" + s.players.length}
           </h3>
           <div className="introShot" key={n}>
@@ -406,7 +456,7 @@ export default function FestivalView({
           }
         />
       )}
-      {roaming && !f.task && !s.paused && me && !album && (
+      {roaming && !f.task && !s.paused && me && !album && !f.talking && (
         <>
           <div className="controls" hidden={!!f.quiz}>
             <div
@@ -443,28 +493,37 @@ export default function FestivalView({
               ) : (
                 <>
                   <p>
-                    {tour
-                      ? frames[f.film.found].place
-                      : n === 1
-                        ? "Vyzvedni si vstupenku"
-                        : n === 2
-                          ? "Přihlas se do kvízu"
-                          : n === 3
-                            ? "Najdi Miru v davu"
-                            : station}
+                    {side
+                      ? place
+                      : tour
+                        ? frames[f.film.found].place
+                        : n === 1
+                          ? "Vyzvedni si vstupenku"
+                          : n === 2
+                            ? "Přihlas se do kvízu"
+                            : n === 3
+                              ? "Najdi Miru v davu"
+                              : station}
                   </p>
                   {near ? (
                     <button
                       className="interact"
                       onClick={() => send("interact")}
                     >
-                      {tour
-                        ? "Vzít záběr"
-                        : n >= 5
-                          ? "Prověřit"
-                          : ["", "Vzít lístek", "Spustit kvíz", "Oslovit Miru"][
-                              n
-                            ]}{" "}
+                      {side
+                        ? f.parcel == null
+                          ? "Oslovit Báru"
+                          : "Předat vysílačku"
+                        : tour
+                          ? "Vzít záběr"
+                          : n >= 5
+                            ? "Prověřit"
+                            : [
+                                "",
+                                "Vzít lístek",
+                                "Spustit kvíz",
+                                "Oslovit Miru",
+                              ][n]}{" "}
                       <kbd aria-hidden="true">E</kbd>
                     </button>
                   ) : (
@@ -518,7 +577,7 @@ export default function FestivalView({
                 f={f}
                 paused={s.paused}
                 fallback={
-                  n === 1 && !tour && !near
+                  n === 1 && !side && !tour && !near
                     ? "Klepnutím na mapu dojdeš ke stánku."
                     : null
                 }

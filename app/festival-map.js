@@ -1,5 +1,6 @@
 import { memo, useEffect, useState, useMemo } from "react";
 import { columns, walkingRoute, access, stations, target } from "./plan";
+import { dispatcher } from "./dispatch";
 import { Scene } from "./district";
 import { Walker, Fool, Mira, Traffic, Pedestrians } from "./performers";
 export default function FestivalMap({ s, onTarget, near }) {
@@ -122,6 +123,57 @@ export default function FestivalMap({ s, onTarget, near }) {
             <>
               {s.story.scene <= 3 && <Fool />}
               <Pedestrians paused={s.paused} crisis={s.story.scene >= 10} />
+              {s.story.scene <= 3 && (
+                <g
+                  transform={`translate(${dispatcher.x} ${dispatcher.y})`}
+                  pointerEvents="none"
+                >
+                  <ellipse cy="15" rx="14" ry="5" fill="#12152e88" />
+                  <path d="M-8 16V4H8V16H2V9H-2V16Z" fill="#283459" />
+                  <path
+                    d="M-6 -4L-13 9L11 9L7 -4Z"
+                    fill="#ffc352"
+                    stroke="#43284a"
+                    strokeWidth="2"
+                  />
+                  <circle
+                    cy="-10"
+                    r="10"
+                    fill="#d78c66"
+                    stroke="#43284a"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M-11 -9Q-14 -24 0 -23Q14 -23 10 -7L4 -16L-6 -10Z"
+                    fill="#633240"
+                  />
+                  <path
+                    d="M-4 -11v3M4 -11v3M-2 -5h4M10 -4v-9"
+                    stroke="#351f35"
+                    strokeWidth="2"
+                  />
+                  <rect
+                    x="7"
+                    y="-5"
+                    width="7"
+                    height="12"
+                    rx="2"
+                    fill="#242b49"
+                  />
+                  <circle cx="10" r="2" fill="#75fff0" />
+                  <text
+                    y="-31"
+                    textAnchor="middle"
+                    fill="#ffda85"
+                    stroke="#241934"
+                    strokeWidth="4"
+                    paintOrder="stroke"
+                    fontSize="14"
+                  >
+                    ✧ Bára
+                  </text>
+                </g>
+              )}
               <Traffic crisis={s.story.scene >= 10} />
               {s.story.scene === 3 && <Mira {...target(3, me ? s.me : 0)} />}
             </>

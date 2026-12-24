@@ -1,4 +1,5 @@
 // Production sheet only. This command never generates or downloads audio.
+import { request } from "../app/dispatch.js";
 import { dialogue, epilogue, memories } from "../app/story.js";
 import { questions, conversation, narration } from "../app/lines.js";
 import { frames, restored, screening } from "../app/harbor.js";
@@ -24,6 +25,7 @@ const intro = readFileSync(
   new URL("../app/entrance.js", import.meta.url),
   "utf8",
 ).match(/"Vypravěč · ([^"]+)"/)[1];
+for (const scene of [1, 2, 3]) line(scene, request);
 line(0, ["Vypravěč", intro]);
 for (let scene = 1; scene <= 18; scene++) {
   for (const flag of [false, true]) {
@@ -32,6 +34,7 @@ for (let scene = 1; scene <= 18; scene++) {
         scene,
         recording: flag,
         servicesHeld: flag,
+        delivered: flag ? 0 : 2,
         paired: flag,
         runoff: flag,
         verified: flag ? 2 : 0,

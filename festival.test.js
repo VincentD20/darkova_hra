@@ -740,3 +740,31 @@ for (const delay of [5999, 6000]) {
     assert.equal(r.festival.stability, before - 1 + Number(delay < 6000));
   });
 }
+
+import { dispatcher, calls } from "./app/dispatch.js";
+import { conversation as dispatchConversation } from "./app/lines.js";
+for (const choice of [0, 2])
+  test("Bářina vysílačka · " + calls[choice / 2][0], () => {
+    const { r, act } = game(4);
+    const go = (choice) => act(1, "dispatch", { choice }).story;
+    go("go");
+    assert.equal(go(choice).parcel, undefined);
+    Object.assign(r.players[0], dispatcher);
+    assert.equal(act(1, "interact").story.talking, true);
+    assert.equal(go(1).parcel, undefined);
+    const position = go(choice).destination;
+    assert.equal(act(1, "interact").story.delivered, undefined);
+    go("back");
+    act(0, "advance");
+    assert.deepEqual(go("go").destination, position);
+    Object.assign(r.players[0], position);
+    assert.equal(act(1, "interact").story.delivered, choice);
+    assert.equal(go("go").errand, false);
+    for (let n = 2; n < 10; n++) act(0, "advance");
+    assert.deepEqual(
+      dispatchConversation(act(1, "sync").story).at(-1),
+      calls[choice / 2],
+    );
+    for (const id of [0, 2, "a"])
+      assert.equal(act(id, "sync").story.delivered, undefined);
+  });

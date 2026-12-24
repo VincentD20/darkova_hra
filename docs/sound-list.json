@@ -2,6 +2,16 @@
   "language": "cs-CZ",
   "speech": [
     {
+      "file": "speech/fc3e24a32a21.mp3",
+      "speaker": "Bára",
+      "text": "Tati? … Zase nic. Táta hlídá loděnici a ségra promítá v kině. Oběma vypadává spojení. Mám už jen jednu vysílačku. Komu ji odneseš?",
+      "scenes": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
       "file": "speech/f43f2ffc1221.mp3",
       "speaker": "Vypravěč",
       "text": "Když v Metropolis poprvé pustili vodu, lidé tleskali. Když HARMONY rozjela vlaky, taky jsem tleskal. Dneska je na náměstí festival. Ve 12:04 tam zmizí jedna žena. A vy si ji budete pamatovat.",
@@ -306,6 +316,14 @@
       ]
     },
     {
+      "file": "speech/62b50b0de08f.mp3",
+      "speaker": "Josef z loděnice",
+      "text": "Báro? Tady táta. Lidi na molu neviděli na krok. Přes tu tvoji krabičku jsme je navedli k zadním vratům. Počkej, někdo ti chce poděkovat.",
+      "scenes": [
+        10
+      ]
+    },
+    {
       "file": "speech/fed6a3a1a8a0.mp3",
       "speaker": "Vypravěč",
       "text": "Váš záznam právě vidělo celé město. Na nástupišti si výpravčí přehrává stejnou vteřinu pořád dokola.",
@@ -317,6 +335,14 @@
       "file": "speech/2a63d68ae5b1.mp3",
       "speaker": "Rowan",
       "text": "Důkazy jsou venku. Počkej, někdo mi volá… Ano? Oba vlaky? Proboha, tak je zastavte!",
+      "scenes": [
+        10
+      ]
+    },
+    {
+      "file": "speech/262434041aeb.mp3",
+      "speaker": "Hana z kina",
+      "text": "Báro, slyšíš? Zhaslo to uprostřed filmu. Jeden kluk začal svítit baterkou na plátno a ostatní se přidali. Všechny už mám venku. I toho kluka.",
       "scenes": [
         10
       ]
