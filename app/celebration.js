@@ -1,14 +1,41 @@
 import { useState, useEffect, memo } from "react";
 
+export function Challenge({ f }) {
+  if (!f.personalChallenge) return null;
+  return (
+    <details className="challenge">
+      <summary>Tvá tajná výzva · bez bodů</summary>
+      <p>
+        Jestli se ti chce, zkus během hry {f.personalChallenge}. Nic nemusíš
+        potvrzovat.
+      </p>
+    </details>
+  );
+}
+
 export function Intermission({ s, send }) {
   const card = s.story.extra;
   if (!s.story.canPlayExtra) return null;
   return (
     <div className="intermission">
       <small>DOBROVOLNÁ PAUZA · BEZ BODŮ</small>
+      <Challenge f={s.story} />
       {card && (
         <>
+          {card.saying && <b>Doplňte nahlas rodinnou hlášku</b>}
           <p>{card.prompt}</p>
+          {card.saying &&
+            (card.solution ? (
+              <p role="status">
+                <strong>{card.solution}</strong>
+              </p>
+            ) : (
+              s.admin && (
+                <button onClick={() => send("revealExtra", { id: card.id })}>
+                  Odhalit pokračování
+                </button>
+              )
+            ))}
           {card.personal && <b>Tvá karta · {card.personal}</b>}
           {card.options && (
             <>
@@ -55,6 +82,14 @@ export function Intermission({ s, send }) {
           >
             Živá výzva
           </button>
+          {s.story.canSay && (
+            <button
+              className="outline"
+              onClick={() => send("extra", { kind: "sayings" })}
+            >
+              Doplň hlášku
+            </button>
+          )}
           {card && (
             <button
               className="outline"
@@ -109,10 +144,24 @@ export function Prize({ s, send }) {
         ))}
       </svg>
       {gift.map((t, i) => (
-        <p key={i} style={{ animationDelay: i * 0.28 + "s" }}>
+        <p
+          key={i}
+          className={i === 5 ? "dedication" : undefined}
+          style={{ animationDelay: i * 0.28 + "s" }}
+        >
           {t}
         </p>
       ))}
+      <div className="souvenir" aria-label="Společná vzpomínka">
+        {s.players
+          .filter((a) => a.profile)
+          .map((a) => (
+            <div key={a.name} style={{ color: a.profile.color }}>
+              <Portrait profile={a.profile} />
+              {a.name}
+            </div>
+          ))}
+      </div>
       {reward?.selected ? (
         <p role="status">
           <strong>Vítězná volba · {reward.selected}</strong>

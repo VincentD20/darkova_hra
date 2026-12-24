@@ -6,7 +6,9 @@ export default function PrivateRoom({ send, back, initial, recover }) {
     [profiles, P] = useState(null),
     [error, E] = useState(""),
     [busy, B] = useState(false),
-    [host, H] = useState(false);
+    [host, H] = useState(
+      () => !initial && new URLSearchParams(location.search).has("host"),
+    );
   async function submit(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -21,6 +23,7 @@ export default function PrivateRoom({ send, back, initial, recover }) {
           story: true,
           edition: await file.text(),
           categories: data.get("categories"),
+          dedication: data.get("dedication"),
           eligible: data.has("eligible"),
         });
       } else {
@@ -107,6 +110,15 @@ export default function PrivateRoom({ send, back, initial, recover }) {
               rows={3}
               maxLength={400}
               placeholder="Každá na vlastní řádek, nejvýš 8. Bez seznamu vítěz vybírá osobně."
+            />
+          </label>
+          <label>
+            Vlastní věnování do finále · nepovinné
+            <textarea
+              name="dedication"
+              rows={3}
+              maxLength={400}
+              placeholder="Prázdné pole zachová původní věnování z dokumentu. Vlastní text podepiš. Uvidí ho všichni po vyhlášení vítěze."
             />
           </label>
           <p>

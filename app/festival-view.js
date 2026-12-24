@@ -1,3 +1,4 @@
+import { Challenge } from "./celebration";
 import { request } from "./dispatch";
 import Transmission from "./transmission-view";
 import Darkroom from "./darkroom";
@@ -490,6 +491,7 @@ export default function FestivalView({
         <div role="dialog" aria-label="Batoh" className="storyCard filmAlbum">
           <Transmission link={f.link} send={send} />
           <small>BATOH · {s.players[s.me].name} · ČAS BĚŽÍ</small>
+          <Challenge f={f} />
           {[5, 7].includes(n) ? (
             <Darkroom bag={f.bag} near={near} send={send} leave={search} />
           ) : f.bag.developed ? (

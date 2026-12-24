@@ -159,6 +159,12 @@ export function play(r, b, now = Date.now()) {
     check(admin && r.phase === "play");
     r.paused = !r.paused;
   }
+  if (action === "presentGift") {
+    check(
+      admin && r.family && r.phase === "lobby" && typeof b.open === "boolean",
+    );
+    r.presentingGift = b.open;
+  }
   if (action === "start") {
     check(
       admin &&
@@ -170,6 +176,7 @@ export function play(r, b, now = Date.now()) {
         const j = Math.floor(Math.random() * (k + 1));
         [list[k], list[j]] = [list[j], list[k]];
       }
+    delete r.presentingGift;
     assign(list);
     for (const a of list) a.moved = now - 100;
     r.phase = "play";
@@ -207,6 +214,7 @@ export function play(r, b, now = Date.now()) {
   if (action === "reset") {
     check(admin);
     delete r.festival;
+    delete r.presentingGift;
     Object.assign(r, room(token));
     return play(r, { action: "sync", token }, now);
   }

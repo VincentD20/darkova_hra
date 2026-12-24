@@ -949,3 +949,10 @@
 @media(prefers-reduced-motion:reduce){.festival .winterGift p,.glint,.dogNap,.dogFetch,.toyBounce{animation:none}}
 .festival .giftName span {display:block;color:#ffdc91;animation:openGift .85s 1.15s both;text-shadow:0 0 25px #ffb53d55}
 @media (prefers-reduced-motion:reduce){.festival .giftName span {animation:none}}
+
+.festival .challenge {padding:10px 12px;border:1px solid #e8c47966;border-radius:12px;margin:10px 0}
+.festival .challenge summary {color:#ffd98e;cursor:pointer;padding:5px 0}
+.festival .winterGift .dedication {white-space:pre-wrap;line-height:1.55;color:#ffe9bb}
+.festival .souvenir {display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px auto}
+.festival .souvenir div {max-width:96px;font-size:14px;overflow-wrap:anywhere;text-align:center}
+.festival .souvenir svg.familyFace {width:54px;margin-bottom:6px}

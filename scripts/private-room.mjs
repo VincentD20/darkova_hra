@@ -13,17 +13,24 @@ async function request(action, data = {}, expected = 200) {
   return response.json();
 }
 for (const size of [4, 5, 6]) {
-  const { code, invite, token, tvKey, recovery } = await request("create", {
+  const setup = await request("create", {
     story: true,
     edition,
+    dedication: size === 5 ? "Test dedication" : "",
     categories: size === 4 ? "" : "Test A\nTest B",
   });
-  assert.ok(invite);
+  const { code, invite, token, tvKey, recovery, tickets } = setup;
+  assert.ok(
+    invite &&
+      tickets.length === 7 &&
+      tickets.every((t) => t.bio && !t.id && !t.slogan),
+  );
   await request("profiles", { code }, 400);
   const { profiles } = await request("profiles", { code, invite });
   assert.equal(profiles.length, 7);
+  assert.ok(profiles.every((p) => !p.bio && !p.slogan));
   const tv = await request("sync", { code, token: tvKey });
-  assert.ok(!tv.recovery && !tv.invite);
+  assert.ok(!tv.recovery && !tv.invite && !tv.tickets);
   const keys = [];
   const players = [];
   for (const a of profiles.slice(-size)) {
@@ -32,18 +39,49 @@ for (const size of [4, 5, 6]) {
     const view = await request("join", { ...data, invite });
     assert.ok(!view.invite && !view.profiles);
     await request("join", { ...data, invite }, 400);
+    assert.ok(!view.tickets && view.players[view.me].profile.bio);
     keys.push(view.recovery);
     players.push({ code, token: view.token });
   }
   assert.equal(new Set([...keys, recovery]).size, size + 1);
   const host = { code, token };
+  await request("presentGift", { ...players[0], open: true }, 400);
+  const intro = await request("presentGift", { ...host, open: true });
+  assert.ok(intro.phase === "lobby" && intro.giftIntro && !intro.story);
+  for (const viewer of [...players, { code, token: tvKey }]) {
+    const snapshot = await request("sync", viewer);
+    assert.ok(
+      snapshot.giftIntro &&
+        !snapshot.story &&
+        !JSON.stringify(snapshot).includes("Test dedication") &&
+        !JSON.stringify(snapshot).includes("Test A"),
+    );
+  }
+  assert.ok(
+    !(await request("presentGift", { ...host, open: false })).giftIntro,
+  );
+  await request("presentGift", { ...host, open: true });
   let v = await request("start", host);
+  assert.ok(!v.giftIntro && !v.tickets && !v.story.personalChallenge);
+  const tasks = new Set();
+  for (const player of players) {
+    const { story } = await request("sync", player);
+    assert.ok(story.personalChallenge);
+    tasks.add(story.personalChallenge);
+  }
+  assert.equal(tasks.size, size);
+  assert.ok(
+    !(await request("sync", { code, token: tvKey })).story.personalChallenge,
+  );
   await request("profiles", { code, invite }, 400);
   await request("rematch", host, 400);
   await request("recover", { code, key: invite }, 400);
   const before = await request("sync", players[0]);
   const restored = await request("recover", { code, key: keys[0] });
   assert.equal(restored.me, before.me);
+  assert.ok(
+    restored.story.personalChallenge === before.story.personalChallenge,
+  );
   assert.equal(restored.story.role, before.story.role);
   assert.ok(!restored.admin && !restored.recovery);
   await request("sync", players[0], 400);
@@ -53,6 +91,25 @@ for (const size of [4, 5, 6]) {
   await request("sync", host, 400);
   host.token = director.token;
   await request("pause", host);
+  const prompts = new Set();
+  for (let n = 0; n < 5; n++) {
+    const current = (
+      await request("extra", { ...host, scene: 1, kind: "sayings" })
+    ).story.extra;
+    assert.ok(current.saying && !current.solution && !current.options);
+    prompts.add(current.prompt);
+    const guess = await request("revealExtra", {
+      ...players[0],
+      scene: 1,
+      id: current.id,
+    });
+    assert.ok(!guess.story.extra.solution);
+    await request("revealExtra", { ...host, scene: 1, id: current.id });
+    assert.ok(
+      (await request("sync", { code, token: tvKey })).story.extra.solution,
+    );
+  }
+  assert.equal(prompts.size, 5);
   const a = await request("extra", { ...host, scene: 1, kind: "cards" });
   const { id, options } = a.story.extra;
   assert.equal(options.length, 4);
@@ -102,6 +159,7 @@ for (const size of [4, 5, 6]) {
     v = await request("sync", host);
   }
   assert.ok(v.story.gift?.length === 7);
+  assert.ok((v.story.gift[5] === "Test dedication") === (size === 5));
   assert.ok(v.players[v.story.results.winner].profile.eligible);
   assert.equal(v.story.results.rows.length, size);
   assert.ok(!v.story.reward.options);

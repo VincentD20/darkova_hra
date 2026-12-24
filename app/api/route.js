@@ -22,6 +22,8 @@ export async function POST(req) {
     if (initial) initial.story = b.story === true;
     if (initial?.story && b.action === "create" && b.edition != null)
       initial.family = importEdition(b.edition, b.eligible, b.categories);
+    if (initial?.family && typeof b.dedication === "string")
+      initial.family.dedication = b.dedication.trim().slice(0, 400);
     if (initial && !initial.rehearsal)
       initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {
@@ -32,7 +34,13 @@ export async function POST(req) {
         return Response.json(
           {
             profiles: r.family.profiles.map((a) => ({
-              ...a,
+              id: a.id,
+              name: a.name,
+              title: a.title,
+              portrait: a.portrait,
+              color: a.color,
+              badge: a.badge,
+              eligible: a.eligible,
               taken: r.players.some((p) => p.familyProfileId === a.id),
             })),
           },

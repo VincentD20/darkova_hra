@@ -1,3 +1,4 @@
+import { Challenge } from "./celebration";
 import Transmission from "./transmission-view";
 import { Ticket } from "./pack-view";
 import { Radio, Coupling } from "./activity-view";
@@ -102,6 +103,7 @@ export function Briefing({ s, send }) {
       <div className="storyCard terminal">
         <small>OVĚŘENÉ DRUHY DŮKAZŮ　 /　 {f.verified}</small>
         <h2>Čtyři nabídky</h2>
+        <Challenge f={f} />
         {f.goal && (
           <blockquote>
             {f.role} · {f.goal}

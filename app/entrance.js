@@ -1,3 +1,4 @@
+import { TicketPrinter, Spotlight } from "./passes";
 import { Portrait } from "./celebration";
 import PrivateRoom from "./private-room";
 import { hasSpeech, readScene } from "./recordings";
@@ -203,6 +204,8 @@ export function Entrance({ demo, send, prologue }) {
         setSave(!!localStorage.getItem("festivalDemo:local"));
       } catch {}
     const q = new URLSearchParams(location.search).get("room");
+    if (!demo && !q && new URLSearchParams(location.search).has("host"))
+      show("private");
     if (q && !demo) {
       C(q);
       show(
@@ -369,8 +372,14 @@ export function Lobby({ s, send }) {
   const me = s.players[s.me];
   const online = s.players.filter((p) => p.online).length;
   const offline = s.players.length - online;
+  function start() {
+    if (!offline || confirm("Zahájit hru i s offline hráči?")) send("start");
+  }
   return (
     <div className="lobby">
+      {s.giftIntro && (
+        <GiftIntro s={s} send={send} start={start} online={online} />
+      )}
       <div className="invite">
         <div>
           <small>{me ? "PŘIPOJENO / " + me.name : "KÓD MÍSTNOSTI"}</small>
@@ -431,6 +440,10 @@ export function Lobby({ s, send }) {
           </p>
         </details>
       )}
+      {s.admin && s.tickets && (
+        <TicketPrinter tickets={s.tickets} code={s.code} url={url} />
+      )}
+      {s.family && <Spotlight players={s.players} me={s.me} />}
       <small>HRÁČI　{online} / 6　 ·　 MINIMUM 4</small>
       <div className="slots">
         {Array.from({ length: 6 }, (_, i) => {
@@ -502,12 +515,11 @@ export function Lobby({ s, send }) {
           )}
           <button
             disabled={online < 4}
-            onClick={() => {
-              if (!offline || confirm("Zahájit hru i s offline hráči?"))
-                send("start");
-            }}
+            onClick={
+              s.family ? () => send("presentGift", { open: true }) : start
+            }
           >
-            Zahájit přenos
+            {s.family ? "Představit dárek" : "Zahájit přenos"}
           </button>
           <a target="_blank" rel="noopener noreferrer" href={url}>
             Hrát v nové kartě ↗
@@ -530,5 +542,86 @@ export function Lobby({ s, send }) {
         <p>Čekáme na zahájení přenosu</p>
       )}
     </div>
+  );
+}
+
+function GiftIntro({ s, send, start, online }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+  const me = s.players[s.me];
+  const back = () => send("presentGift", { open: false });
+  return (
+    <dialog
+      className="giftIntro"
+      ref={ref}
+      aria-labelledby="giftTitle"
+      onCancel={(e) => {
+        if (s.admin) {
+          e.preventDefault();
+          back();
+        }
+      }}
+    >
+      <small>HARMONY LIVE　 /　 RODINNÁ PREMIÉRA</small>
+      <svg viewBox="0 0 120 86" width="120" aria-hidden="true">
+        <path d="M22 40H98V81H22Z" fill="#227472" />
+        <path d="M17 28H103V44H17Z" fill="#43b9ab" />
+        <path d="M53 28H67V81H53Z" fill="#ffdc97" />
+        <path
+          d="M60 28C11 24 39 -18 60 28C81 -18 109 24 60 28Z"
+          fill="none"
+          stroke="#ffdc97"
+          strokeWidth="5"
+        />
+        <path
+          d="M12 9V21M6 15H18M107 48V62M100 55H114"
+          stroke="#ffdc97"
+          strokeWidth="2"
+        />
+      </svg>
+      <h2 id="giftTitle">Mám pro vás dárek.</h2>
+      <p>
+        Letos vám dávám jeden společný večer. Hrdinové téhle hry jsme my.
+        Schválně, kdo první pozná svou hlášku?
+      </p>
+      <div className="giftRules">
+        <strong>A ještě o něco hrajeme…</strong>
+        <p>
+          Vítěz bodové soutěže si vybere{" "}
+          {s.giftIntro.categories
+            ? "ve finále kategorii skutečného dárku."
+            : "po hře skutečný dárek osobně."}
+        </p>
+        <div>
+          <span>Až 60 za úkoly</span>
+          <span>Až 20 za tým</span>
+          <span>Až 20 za cíle role</span>
+        </div>
+        <p>O osudu Metropolis rozhodnete společně. Tahle volba se neboduje.</p>
+        {me?.profile?.eligible === false && (
+          <strong>Hraješ celý příběh mimo soutěž o dárek.</strong>
+        )}
+      </div>
+      {s.admin ? (
+        <>
+          <button disabled={online < 4} onClick={start}>
+            {online < 4 ? "Čekáme na 4 hráče" : "Zahájit přenos"}
+          </button>
+          <button className="outline" onClick={back}>
+            Zpět do čekárny
+          </button>
+        </>
+      ) : me ? (
+        <button className="outline" onClick={() => ref.current.close()}>
+          Rozumím, počkám na start
+        </button>
+      ) : (
+        <p role="status">Hru spustí hostitel.</p>
+      )}
+    </dialog>
   );
 }

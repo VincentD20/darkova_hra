@@ -42,6 +42,8 @@ export function importEdition(text, eligible = false, categories = "") {
       id: m[1],
       name,
       title: m[3],
+      bio: quotes(24 + i)[1],
+      slogan: quotes(24 + i)[2],
       badge: ["◎", "★", "⬡", "♫", "⚿", "◉", "✦"][i],
       color: [
         "#6deaff",
@@ -196,22 +198,39 @@ export function editionView(pack, n, p, i, role, closing) {
   }
   if (n === 16) lines.push(["The Fool", q[6]]);
   if (n === 1)
-    lines.push(["HARMONY", pack.ads[Math.max(0, i) % pack.ads.length]]);
+    lines.push([
+      "HARMONY",
+      pack.profiles.find((a) => a.id === p?.familyProfileId)?.slogan ??
+        pack.ads[Math.max(0, i) % pack.ads.length],
+    ]);
   return { title: sc.title, lines, pet: n <= 3 ? pack.pet : undefined };
 }
 
 export function decorateRoom(r, v) {
   const pack = r.family;
   v.family = true;
+  if (v.phase === "lobby" && r.presentingGift) {
+    v.giftIntro = { categories: pack.gifts?.length ?? 0 };
+  }
   if (v.admin && v.phase === "lobby") {
     v.invite = pack.invite;
+    v.tickets = pack.profiles.map(
+      ({ name, title, badge, color, portrait, bio }) => ({
+        name,
+        title,
+        badge,
+        color,
+        portrait,
+        bio,
+      }),
+    );
     v.prizeCount = pack.gifts?.length ?? 0;
   }
   v.players.forEach((a, i) => {
-    const { badge, color, title, eligible, portrait } = pack.profiles.find(
-      (x) => x.id === r.players[i].familyProfileId,
-    );
+    const { badge, color, title, eligible, portrait, bio, slogan } =
+      pack.profiles.find((x) => x.id === r.players[i].familyProfileId);
     a.profile = { badge, color, title, eligible, portrait };
+    if (v.phase === "lobby") Object.assign(a.profile, { bio, slogan });
   });
   const f = v.story;
   if (!f) return;
@@ -224,6 +243,8 @@ export function decorateRoom(r, v) {
     !!f.epilogue,
   );
   f.editionTitle = ed.title;
+  if (v.me >= 0 && [1, 2, 5, 6, 7].includes(f.scene))
+    f.personalChallenge = pack.secretTasks?.[v.me];
   f.pet = ed.pet;
   if (f.scene === 16) {
     const q = pack.script[16].lines;
@@ -282,6 +303,7 @@ export function decorateRoom(r, v) {
         .replace("[N]", String(v.players.length))
         .replace("[Jméno]", () => v.players[f.results.winner].name),
     );
+    if (pack.dedication) f.gift[5] = pack.dedication;
     const state = r.festival;
     if (state.modules?.some((ok, i) => !ok && state.backup !== i))
       f.gift[3] =
@@ -293,6 +315,8 @@ export function remix(pack) {
   shuffle(pack.quiz);
   for (const [, options] of pack.quiz) shuffle(options);
   if (pack.cards) shuffle(pack.cards);
+  if (pack.sayings) shuffle(pack.sayings);
+  if (pack.secretTasks) shuffle(pack.secretTasks);
 }
 
 function shuffle(items) {
@@ -329,6 +353,19 @@ function extras(rows, quotes, categories) {
     if (!choices?.length) fail();
     return shuffle(choices);
   }
+  const halves = quotes(196);
+  const sayings =
+    halves.length >= 10
+      ? shuffle(
+          Array.from({ length: 5 }, (_, i) => ({
+            prompt: halves[2 * i],
+            correct: halves[2 * i + 1],
+          })),
+        )
+      : [];
+  const tasks = rows[219]?.split(": ")[1]?.split(". Nezakládat")[0].split("; ");
+  const secretTasks =
+    tasks?.length === 6 && tasks.every(Boolean) ? shuffle(tasks) : [];
   const live = [
     {
       prompt:
@@ -354,6 +391,8 @@ function extras(rows, quotes, categories) {
   return {
     gifts,
     cards: shuffle(cards),
+    sayings,
+    secretTasks,
     live,
     petLines: quotes(230),
     petName: rows[36].split("**")[1],
@@ -399,11 +438,13 @@ export function familyActions(r, v, b) {
   }
   if (s.epilogue || [4, 9, 14, 18, 19].includes(s.scene)) return;
   s.canPlayExtra = true;
+  s.canSay = !!pack.sayings?.length;
   if (
     b.scene === s.scene &&
     v.admin &&
     b.action === "extra" &&
-    ["live", "cards"].includes(b.kind)
+    ["live", "cards", "sayings"].includes(b.kind) &&
+    pack[b.kind]?.length
   ) {
     const n = f[b.kind] ?? 0;
     f[b.kind] = n + 1;
@@ -438,6 +479,7 @@ export function familyActions(r, v, b) {
     prompt: card.mime
       ? "Jeden hráč předvádí pantomimu vsedě. Ostatní hádají."
       : card.prompt,
+    saying: kind === "sayings",
     options: card.options,
     answer: votes[v.me],
     count: Object.keys(votes).length,
