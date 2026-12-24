@@ -2,7 +2,7 @@ import { Prize } from "./celebration";
 import Reserve from "./reserve-view";
 import { Vote, Waiting } from "./meeting";
 import { screening } from "./harbor";
-import { Narrator, Questions } from "./voice";
+import { Narrator, Questions, TimedReading } from "./voice";
 import { Dialogue, Aftermath } from "./dialogue";
 import { useState } from "react";
 import { jobs, endings } from "./campaign";
@@ -20,21 +20,17 @@ const scenes = {
   ],
   12: [
     "Lina Sen",
-    "Lina si festival nepamatuje. Zastaví záznam a ukáže na levé křídlo papírového ptáka. „Takhle ho skládám taky.“",
+    "Lina si festival nepamatuje. Zastaví záznam a ukáže na levé křídlo papírového ptáka. Poznává vlastní způsob skládání.",
     [
       "Předat záznam soukromě",
       "Nabídnout podporu",
       "Nechat rozhodnutí na Miře",
     ],
   ],
-  13: [
-    "Přerušit řetězec",
-    "Vale · „Změňte pravidla. Nezničte lidi, kterým mají sloužit.“ Zkuste pokrýt všechny tři stanice.",
-    jobs[13],
-  ],
+  13: ["Přerušit řetězec", "Zkuste pokrýt všechny tři stanice.", jobs[13]],
   14: [
     "Byli jste součástí plánu",
-    "Místní přepisy jsou pozastavené. „A kdo ti dal ta pravidla?“ ptá se Vale. HARMONY mlčí. The Fool přiloží starou kartu ke čtečce. Za archivem se otevřou druhé dveře.",
+    "Místní přepisy jsou pozastavené. Vale se ptá na původ pravidel. HARMONY mlčí. The Fool přiloží starou kartu ke čtečce. Za archivem se otevřou druhé dveře.",
     ["Stabilizovat lokální síť", "Udržet nezávislé spojení"],
   ],
   15: [
@@ -212,33 +208,30 @@ export function Campaign({ s, send, restart }) {
           Stejná tvář jako na festivalu. Jiné jméno.
         </p>
       )}
-      {f.hasReel && (
-        <details className="screening">
-          <summary>Nabídnout Lině film z ostrova</summary>
-          {screening.map(([name, text]) => (
-            <p key={text}>
-              <strong>{name}</strong> · „{text}“
-            </p>
-          ))}
-        </details>
+      {s.me >= 0 && !s.paused && f.hasReel && (
+        <TimedReading
+          key={"film" + s.me}
+          label="Nabídnout Lině film z ostrova"
+          lines={screening}
+        />
       )}
-      {n === 12 && f.memory && (
-        <details>
-          <summary>Připomenout si její slova z festivalu</summary>
-          <blockquote>„{f.memory}“</blockquote>
-        </details>
+      {s.me >= 0 && !s.paused && n === 12 && f.memory && (
+        <TimedReading
+          key={"memory" + s.me}
+          label="Připomenout si její slova z festivalu"
+          lines={[["Mira", f.memory]]}
+        />
       )}
       {n === 15 && (
         <p>
           {f.network
             ? "Nezávislým kanálem přijde zpráva od Rowana."
             : "Po obnovení místní sítě se na čtečce objeví zpráva od Rowana."}{" "}
-          „Hledejte svůj podpis.“ Čtečka pozná každého z vás dřív, než se jí
-          dotknete.
+          Čtečka pozná každého z vás dřív, než se jí dotknete.
         </p>
       )}
       <Narrator f={f} />
-      <Dialogue f={f} line={f.dialogue} />
+      {s.me >= 0 && !s.paused && <Dialogue key={s.me + "-" + f.scene} f={f} />}
       <p>
         {n === 10 && f.publish
           ? "V přístavu stojí vlaky. Vale vyhlašuje nouzový stav a žádá o pomoc s napájením nemocnice."
@@ -274,7 +267,9 @@ export function Campaign({ s, send, restart }) {
             dohlédnout na jejich obsluhu.
           </p>
         )}
-      {n === 16 && <Questions items={f.interview} />}
+      {n === 16 && s.me >= 0 && !s.paused && (
+        <Questions key={s.me} items={f.interview} />
+      )}
       {n === 18 && f.runoff && <blockquote>Remíza · druhé kolo</blockquote>}
       {n === 14 || n === 18 ? (
         <Vote s={s} send={send} labels={choices} />

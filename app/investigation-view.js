@@ -11,6 +11,8 @@ import { offers } from "./investigation";
 
 export function Terminal({ task, send, s }) {
   const [picks, set] = useState([]);
+  if (task.file)
+    return <CaseFile file={task.file} seconds={task.seconds} send={send} />;
   return (
     <div className="storyCard terminal">
       <small>
@@ -110,7 +112,9 @@ export function Briefing({ s, send }) {
           </blockquote>
         )}
         <Narrator f={f} />
-        <Dialogue f={f} line={f.dialogue} />
+        {s.me >= 0 && !s.paused && (
+          <Dialogue key={s.me + "-" + f.scene} f={f} />
+        )}
         <p>
           Rowan, muž ze servisního kanálu, posílá tři další nabídky. Můžeš také
           pokračovat samostatně.
@@ -158,12 +162,67 @@ export function Briefing({ s, send }) {
         týkají i lidské paměti.
       </p>
       <Narrator f={f} />
-      <Dialogue f={f} line={f.dialogue} />
+      {s.me >= 0 && !s.paused && <Dialogue key={s.me + "-" + f.scene} f={f} />}
       <Vote
         s={s}
         send={send}
         labels={["Zveřejnit okamžitě", "Nejdřív zajistit služby"]}
       />
+    </div>
+  );
+}
+
+function CaseFile({ file, seconds, send }) {
+  const [matches, set] = useState([]);
+  const [active, choose] = useState(0);
+  function pair(i) {
+    const next = Array.from({ length: 3 }, (_, k) =>
+      k === active ? i : matches[k] === i ? undefined : matches[k],
+    );
+    set(next);
+    const missing = next.indexOf(undefined);
+    if (missing >= 0) choose(missing);
+  }
+  return (
+    <div className="storyCard terminal caseFile">
+      <small>REKONSTRUKCE · {seconds} s</small>
+      <h2>{file.title}</h2>
+      <p>{file.brief}</p>
+      <small>Vyber stopu a přiřaď jí kartu dole.</small>
+      {file.rows.map((row, i) => (
+        <button
+          key={i}
+          className="outline clueRow"
+          aria-pressed={i === active}
+          onClick={() => choose(i)}
+        >
+          {row}
+          <strong>{file.options[matches[i]] ?? "＋ Přiřadit"}</strong>
+        </button>
+      ))}
+      <div className="clueOptions">
+        {file.options.map((x, i) => (
+          <button
+            className="outline"
+            aria-pressed={matches[active] === i}
+            key={i}
+            onClick={() => pair(i)}
+          >
+            {x}
+          </button>
+        ))}
+      </div>
+      {file.hint && (
+        <p role="status" key={file.attempts}>
+          Stopy nesedí. {file.hint}
+        </p>
+      )}
+      <button
+        disabled={matches.filter(Number.isInteger).length !== 3}
+        onClick={() => send("linkEvidence", { picks: matches })}
+      >
+        Ověřit souvislosti
+      </button>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { conversation, narration, questions } from "./lines";
+import { readScene } from "./recordings";
+import { narration, questions } from "./lines";
 
 export function Narrator({ f }) {
   const text = narration(f);
@@ -13,29 +14,57 @@ export function Narrator({ f }) {
 }
 
 export function VoiceCaption({ f, fallback, paused }) {
-  const [index, setIndex] = useState(0);
   const intro = narration(f);
-  const lines = conversation(f);
-  if (intro) lines.unshift(["Vypravěč", intro]);
-  const [name, text] = lines[index % lines.length] || [];
+  const [done, finish] = useState(false);
   useEffect(() => {
-    if (paused || lines.length < 2) return;
-    const timer = setTimeout(
-      () => setIndex((i) => i + 1),
-      Math.max(4000, text.length * 70),
-    );
-    return () => clearTimeout(timer);
-  }, [index, paused, text, lines.length]);
+    if (paused || !intro || done) return;
+    const id = setTimeout(() => finish(true), readingTime(intro));
+    return () => clearTimeout(id);
+  }, [paused, intro, done]);
+  if (!intro || done)
+    return fallback ? <p className="caption">{fallback}</p> : null;
   return (
     <p className="caption">
-      <strong>{name}</strong> {text}
+      <strong>Vypravěč</strong> {intro}
       {fallback && <span className="moveHint">{fallback}</span>}
     </p>
   );
 }
 
+export function readingTime(text) {
+  return Math.max(3600, 1300 + text.length * 72);
+}
+
+// Responses live only on this device. A poll cannot restart their clock.
+export function useReply() {
+  const [reply, set] = useState(null);
+  const text = reply?.[1];
+  useEffect(() => {
+    if (!reply) return;
+    const stop = readScene([reply]);
+    const id = setTimeout(() => set(null), readingTime(text));
+    return () => {
+      clearTimeout(id);
+      stop();
+    };
+  }, [reply, text]);
+  return [reply, set];
+}
+export function TimedLine({ line, inline = false }) {
+  const [reply, set] = useReply();
+  useEffect(() => {
+    set(line);
+  }, []);
+  return reply ? (
+    <p className={inline ? "timedSpeech" : "caption"} role="status">
+      <strong>{reply[0]}</strong> {reply[1]}
+    </p>
+  ) : null;
+}
+
 export function Questions({ items = questions }) {
-  const [chosen, set] = useState(null);
+  const [reply, set] = useReply();
+  const chosen = reply?.[2];
   return (
     <div className="askEiren">
       <small>Zeptat se</small>
@@ -44,17 +73,55 @@ export function Questions({ items = questions }) {
           key={i}
           className="outline"
           aria-pressed={i === chosen}
-          onClick={() => set(i === chosen ? null : i)}
+          onClick={() => {
+            const [, first, ...rest] = items[i];
+            set(
+              i === chosen
+                ? null
+                : [
+                    first[0],
+                    [
+                      first[1],
+                      ...rest.map(([name, t]) => name + " · " + t),
+                    ].join("  "),
+                    i,
+                  ],
+            );
+          }}
         >
           {label}
         </button>
       ))}
-      {chosen != null &&
-        items[chosen].slice(1).map(([name, text]) => (
-          <p key={text}>
-            <strong>{name}</strong> · „{text}“
-          </p>
-        ))}
+      {reply && (
+        <p role="status">
+          <strong>{reply[0]}</strong> · „{reply[1]}“
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function TimedReading({ label, lines }) {
+  const [reply, set] = useReply();
+  return (
+    <div>
+      <button
+        className="outline"
+        aria-expanded={!!reply}
+        onClick={() =>
+          set(
+            reply
+              ? null
+              : [
+                  "Záznam",
+                  lines.map(([name, t]) => name + " · " + t).join("  "),
+                ],
+          )
+        }
+      >
+        {label}
+      </button>
+      {reply && <p role="status">{reply[1]}</p>}
     </div>
   );
 }

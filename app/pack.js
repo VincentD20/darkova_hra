@@ -31,7 +31,11 @@ export function recover(p) {
   delete p.routeFrame;
 }
 export function taskSeconds(p, scene) {
-  return (scene >= 11 ? 60 : 45) + (p.punched === scene ? 15 : 0);
+  return (
+    (scene >= 11 ? 60 : 45) +
+    (p.task?.casework ? 20 : 0) +
+    (p.punched === scene ? 15 : 0)
+  );
 }
 export function pack(p, scene, f) {
   if (!p) return null;

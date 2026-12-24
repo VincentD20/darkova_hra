@@ -1,3 +1,4 @@
+import { makeCase, checkCase } from "./casework.js";
 import { taskSeconds } from "./pack.js";
 import { makeBoard, verifyBoard } from "./activities.js";
 import { consoleSpec, displayConsole, evaluateConsole } from "./consoles.js";
@@ -85,7 +86,17 @@ function puzzle(scene, i, p, family) {
         ],
       ];
 }
-export function investigate(p, i, scene, b, time, near, channel, family) {
+export function investigate(
+  p,
+  i,
+  scene,
+  b,
+  time,
+  near,
+  channel,
+  family,
+  casework,
+) {
   if (p.complete) return;
   if (scene === 6) {
     if (b.action === "pledge" && offers.some(([id]) => id === b.faction)) {
@@ -107,6 +118,10 @@ export function investigate(p, i, scene, b, time, near, channel, family) {
     else p.task.misses = (p.task.misses ?? 0) + 1;
     return;
   }
+  if (b.action === "linkEvidence" && p.task && !p.task.board) {
+    checkCase(p.task, b.picks);
+    return;
+  }
   if (b.action !== "interact" && b.action !== "submit") return;
   const spec = consoleSpec(scene, p.jobs?.[scene], i);
   const [, answers, ordered] = puzzle(scene, i, p, family);
@@ -116,14 +131,18 @@ export function investigate(p, i, scene, b, time, near, channel, family) {
       const k = Math.floor(Math.random() * (j + 1));
       [order[j], order[k]] = [order[k], order[j]];
     }
+    const file =
+      casework && [5, 7, 8].includes(scene) ? makeCase(scene) : undefined;
     p.task = {
+      file,
+      casework: !!file,
       start: time,
       order,
       panel: !!spec,
       board: channel ?? makeBoard(scene),
     };
   }
-  if (b.action !== "submit" || !p.task || p.task.board) return;
+  if (b.action !== "submit" || !p.task || p.task.board || p.task.file) return;
   let success;
   if (p.task.panel) {
     success = evaluateConsole(spec, p.task.order, b.settings);
@@ -152,6 +171,22 @@ export function investigate(p, i, scene, b, time, near, channel, family) {
 }
 export function taskView(p, i, scene, time, family, extraSeconds = 0) {
   if (!p?.task || p.complete) return null;
+  if (p.task.file && !p.task.board) {
+    const { title, brief, rows, options, hint, attempts } = p.task.file;
+    return {
+      file: {
+        title,
+        brief,
+        rows,
+        options,
+        hint: attempts ? hint : undefined,
+        attempts,
+      },
+      seconds: Math.ceil(
+        taskSeconds(p, scene) + extraSeconds - (time - p.task.start) / 1000,
+      ),
+    };
+  }
   const [prompt, answers, ordered] = puzzle(scene, i, p, family);
   return {
     board: p.task.board,

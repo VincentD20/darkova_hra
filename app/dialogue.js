@@ -1,5 +1,5 @@
 import Horizon from "./horizon";
-import { Narrator } from "./voice";
+import { Narrator, useReply } from "./voice";
 import { conversation } from "./lines";
 const faces = {
   Rowan: [
@@ -33,15 +33,56 @@ const faces = {
     "M9 46Q-2 2 32 4Q64 2 55 46L46 35L44 17L34 12L17 23L16 37Z",
   ],
 };
-export function Dialogue({ line, f }) {
-  const lines = conversation(f);
-  if (!line) return null;
+export function Dialogue({ f, map = false, lines = conversation(f) }) {
+  const [reply, set] = useReply();
+  const contacts = [
+    ...new Set(
+      lines.filter((x) => x?.[1] && x[0] !== "Vypravěč").map((x) => x[0]),
+    ),
+  ];
+  if (!contacts.length) return null;
+  return (
+    <div className={map ? "mapTalk" : "askContact"}>
+      {contacts.map((name) => {
+        const answers = lines.filter((x) => x?.[0] === name);
+        const active = reply?.[0] === name;
+        const next = active ? reply[2] + 1 : 0;
+        return (
+          <button
+            type="button"
+            className="outline"
+            key={name}
+            onClick={() =>
+              set(next < answers.length ? [...answers[next], next] : null)
+            }
+          >
+            {active
+              ? next < answers.length
+                ? "Zeptat se dál"
+                : "Zavřít odpověď"
+              : "Zeptat se · " + name}
+          </button>
+        );
+      })}
+      {reply &&
+        (map ? (
+          <p className="caption" role="status">
+            <strong>{reply[0]}</strong> {reply[1]}
+          </p>
+        ) : (
+          <Answer line={reply} />
+        ))}
+    </div>
+  );
+}
+function Answer({ line }) {
   const [speaker, text] = line;
   const face = faces[speaker],
     accent = face?.[0] ?? "#75ebff";
   return (
     <div
       className="transmission"
+      role="status"
 
       style={{ "--accent": accent }}
     >
@@ -97,12 +138,6 @@ export function Dialogue({ line, f }) {
       </svg>
       <div>
         <strong>{speaker}</strong>„{text}“
-        {lines[0]?.[1] === text &&
-          lines.slice(1).map(([name, reply]) => (
-            <div key={reply} className="answerLine">
-              <strong>{name}</strong>„{reply}“
-            </div>
-          ))}
       </div>
     </div>
   );
@@ -132,7 +167,7 @@ export function Aftermath({ s, send }) {
         U monumentu se dvě děti přou, kudy má vést nová trať. Na tabuli nakreslí
         dvě čáry. Čekají. Ani jedna nezmizí.
       </p>
-      <Dialogue f={f} line={["Lina Sen", e.mira]} />
+      {s.me >= 0 && !s.paused && <Dialogue f={f} />}
       {s.me >= 0 && !f.complete ? (
         <button onClick={() => send("credits")}>Přejít k výsledkům</button>
       ) : (

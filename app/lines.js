@@ -25,7 +25,11 @@ export const questions = [
   ],
 ];
 export function conversation(f) {
-  if (f.editionLines) return [...f.editionLines];
+  if (f.editionLines)
+    return [
+      ...(f.scene === 4 && f.memory ? [["Mira", f.memory]] : []),
+      ...f.editionLines,
+    ];
   const main = f.dialogue;
   if (f.epilogue)
     return [

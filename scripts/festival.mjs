@@ -49,11 +49,33 @@ try {
     await button("Prověřit").click();
     await playBoard(p);
   };
+  async function reconstruct(pairs) {
+    const panel = p.locator(".caseFile");
+    for (const [row, card] of pairs) {
+      await panel.locator(".clueRow").filter({ hasText: row }).click();
+      await panel
+        .locator(".clueOptions button")
+        .filter({ hasText: card })
+        .click();
+    }
+    await button("Ověřit souvislosti").click();
+    await panel.waitFor({ state: "detached" });
+  }
   await station();
+  await reconstruct([
+    ["Kamera 12.08", "12.06"],
+    ["Registr 12.04", "12.07"],
+    ["Kamera 12.10", "12.08"],
+  ]);
   await button("Nejméně jeden záznam byl změněn").click();
   await button("Free Ports").click();
   await button("Potvrdit · Free Ports").click();
   await station();
+  await reconstruct([
+    ["Podepsání", "31 →"],
+    ["Převod", "84 →"],
+    ["Předání", "52 →"],
+  ]);
   for (const label of [
     "AUTHORITY-0",
     "HARMONY",
@@ -79,6 +101,11 @@ try {
   await button("Jít k cíli").click();
   await button("Prověřit").click();
   await playBoard(p);
+  await reconstruct([
+    ["První střih", "připíná"],
+    ["Druhý střih", "otevírá"],
+    ["Třetí střih", "prochází"],
+  ]);
   for (const label of [
     "Dlouhé konflikty",
     "Propojený kolaps",
@@ -91,12 +118,14 @@ try {
       await p.getByText(/Podpis žadatelky ověřen/).waitFor();
     await button(label).click();
   }
+  await button("Zeptat se · Rowan").click();
   await p.getByText(/Důkazy jsou venku/).waitFor();
   const choose = async (...labels) => {
     for (const text of labels) await button(text).click();
   };
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/sky.png" });
   await choose("Vyrazit na pomoc");
+  await button("Zeptat se · Free Ports").click();
   await p.getByText(/Slíbili jsme vám vlastní kanál/).waitFor();
   await choose("Ochrana služeb");
   await station();
@@ -112,6 +141,7 @@ try {
   );
   if (process.env.SHOTS) await p.screenshot({ path: "/tmp/lina.png" });
   await choose("Anonymně potvrdit svědectví", "Nabídnout podporu");
+  await button("Zeptat se · Lina Sen").click();
   await p.getByText(/Díky za nabídku/).waitFor();
   await choose("Přenos");
   await station();
@@ -140,6 +170,7 @@ try {
     await p.getByText(/Záloha drží/).waitFor();
   }
   await choose("Nová dohoda", "Potvrdit hlas");
+  await button("Zeptat se · Lina Sen").click();
   await p.getByText(/Kameru jsem zapnula sama/).waitFor();
   if (process.env.RESERVE) await p.getByText(/Záložní chlazení/).waitFor();
   if (process.env.VAULT) await p.getByText(/První odvolání/).waitFor();

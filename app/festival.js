@@ -313,6 +313,7 @@ export function festival(r, b, p, admin, now) {
           stations[scene] && near(),
           f.channels?.[i],
           r.family,
+          !!(r.family || r.party || r.rehearsal),
         );
         if (switching && !p.task.board) {
           if (f.pulse && f.pulse.player !== i && time < f.pulse.until) {

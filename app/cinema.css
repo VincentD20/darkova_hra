@@ -956,3 +956,12 @@
 .festival .souvenir {display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px auto}
 .festival .souvenir div {max-width:96px;font-size:14px;overflow-wrap:anywhere;text-align:center}
 .festival .souvenir svg.familyFace {width:54px;margin-bottom:6px}
+.festival .askContact button,.festival .mapTalk button {min-height:40px;padding:8px 12px;font-size:14px}
+.festival .mapTalk {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.festival .mapTalk .caption {position:fixed;bottom:calc(var(--bottom) + 230px);left:50%;transform:translateX(-50%);width:min(90vw,480px);pointer-events:none;background:#0b192bf5}
+.festival .caseFile .clueRow{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;gap:12px;padding:10px;font-size:14px}
+.festival .clueRow strong{color:#ffd590;max-width:48%}
+.festival .caseFile button[aria-pressed=true]{border-color:#87fae7;background:#1a4954;color:white}
+.festival .clueOptions{border-top:1px dashed #7ca5ac77;margin-top:12px;padding:8px 0}
+.festival .clueOptions button{font-size:14px;min-height:44px}
+.festival:has(.mapTalk [role=status]) > .caption {visibility:hidden}

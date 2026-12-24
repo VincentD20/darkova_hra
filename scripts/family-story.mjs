@@ -85,6 +85,15 @@ for (const count of [4, 5, 6]) {
         continue;
       }
       send(p.token, "restore", { moves: solution(p.task.board) });
+      if ([5, 7, 8].includes(n)) {
+        assert.ok(!send(p.token).story.task.file.answer);
+        const picks = p.task.file.answer;
+        send(p.token, "linkEvidence", {
+          picks: [picks[1], picks[0], picks[2]],
+        });
+        assert.ok(send(p.token).story.task.file.hint);
+        send(p.token, "linkEvidence", { picks });
+      }
       const t = send(p.token).story.task;
       const spec = consoleSpec(n, job, i);
       const order = p.task.order;

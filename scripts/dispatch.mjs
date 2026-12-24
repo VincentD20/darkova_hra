@@ -30,6 +30,7 @@ try {
   await page.getByText("✓ Vysílačka · Loděnice").waitFor();
   await button("Zkouška +").tap();
   await button("Scéna 10").tap();
+  await button("Zeptat se · Josef z loděnice").tap();
   await page.getByText("Josef z loděnice").waitFor();
   assert.deepEqual(errors, []);
   console.log("PASS Bára, doručení a zpráva v krizi");

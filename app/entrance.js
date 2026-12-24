@@ -2,7 +2,7 @@ import { TicketPrinter, Spotlight } from "./passes";
 import { Portrait } from "./celebration";
 import PrivateRoom from "./private-room";
 import { hasSpeech, readScene } from "./recordings";
-import { conversation, narration } from "./lines";
+import { narration } from "./lines";
 import { cueFor, playCue } from "./cues";
 import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
@@ -123,7 +123,7 @@ export function Feedback({ s }) {
   useEffect(() => {
     if (!hasSpeech || !story || s.paused || story.results) return;
     const intro = narration(story);
-    return readScene([intro && ["Vypravěč", intro], ...conversation(story)]);
+    if (intro) return readScene([["Vypravěč", intro]]);
   }, [story?.scene, !!story?.epilogue, !!story?.results, s?.paused, s?.me]);
   const previous = useRef(null);
   const audio = useRef(null);
