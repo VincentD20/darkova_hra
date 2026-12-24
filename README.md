@@ -79,7 +79,7 @@ Po S18 má skupina 35 sekund na epilog. Pokud všichni potvrdí dočtení, výsl
 
 ### Ostrov a Ztracený film
 
-V prvních třech scénách Harmony Live otevři **Film · 0/3**. Na ostrov vedou dvě lávky. Tlačítko u názvu místa spustí automatickou chůzi, kterou přerušíš pohybem nebo tlačítkem Zastavit. Vyber **Vzít záběr**. V nabídce **Trasa** se dá kdykoliv vrátit k hlavnímu úkolu. Čas mezitím běží. Sbírka je pro každého hráče soukromá a nemění soutěžní body. V S12 může hráč se třemi záběry nabídnout Lině projekci.
+V prvních třech scénách Harmony Live otevři **Batoh · 0/3** klávesou I nebo klepnutím. Záběry můžeš sbírat v libovolném pořadí a cestou změnit cíl. Na mapě můžeš klepnout přímo na cívku. Na ostrov vedou dvě lávky. Tlačítko u názvu místa spustí automatickou chůzi, kterou přerušíš pohybem nebo tlačítkem Zastavit. Vyber **Vzít záběr**. V nabídce **Trasa** se dá kdykoliv vrátit k hlavnímu úkolu. Čas mezitím běží. Sbírka je pro každého hráče soukromá a nemění soutěžní body. V S12 může hráč se třemi záběry nabídnout Lině projekci.
 
 - `node scripts/harbor.mjs` prověří na běžícím serveru průchod ostrovem, uložení a projekci. Proměnná PORT určuje místní port.
 - `node scripts/sound-list.mjs > sound-list.json` sestaví produkční seznam replik, jejich variant a požadovaných ruchů. Jména souborů jsou plánované cíle pro Sound. Skript nevytváří zvukové nahrávky.
@@ -123,3 +123,5 @@ Volitelná obnova záznamu 417 začíná před otevřením hlavního terminálu.
 Pokud v 17. scéně zůstal některý modul v ručním režimu, před odevzdáním hlasu v prvním kole scény 18 lze otevřít Nouzové chlazení. Diskuse a hlasování běží dál. Tým má jednu zálohu, rozhoduje první platné zapojení. Server přehraje až 48 přelití mezi nádržemi. Rozdělení 4 / 4 / 0 obnoví jeden bod stability, autonomie nebo pravdy podle vybraného modulu. Záloha nemění výsledek ověření ani osobní skóre.
 
 Epilog zohledňuje obnovený záznam 417, využití zálohy i osobní doručení vysílačky. Pro test kombinované cesty na běžícím buildu použijte `VAULT=1 RESERVE=1 node scripts/festival.mjs`.
+
+V batohu najdeš také stav Bářiny zásilky a vstupenku získanou v první scéně. Vstupenku lze jednou procvaknout při práci na terminálu od scény 5. Přidá 15 sekund jen k osobnímu úkolu. Tlačítko se objeví, pokud se do společného času scény vejde celý bonus. Při otevření batohu se chůze zastaví, čas scény běží dál. Batoh zavřeš klávesou I nebo Escape.

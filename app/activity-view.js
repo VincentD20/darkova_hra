@@ -1,3 +1,4 @@
+import { Ticket } from "./pack-view";
 import { useState } from "react";
 import { powered, stepBoard, solved } from "./activities";
 const guide = {
@@ -211,6 +212,7 @@ export default function Activity({
   radio,
   misses,
   coupling,
+  task,
 }) {
   const [moves, set] = useState([]),
     [selected, select] = useState(null);
@@ -260,6 +262,7 @@ export default function Activity({
         </>
       )}
       <Board board={board} cells={cells} act={act} selected={selected} />
+      <Ticket task={task} send={send} />
       <div className="workTools">
         <button
           className="outline"

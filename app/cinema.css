@@ -874,3 +874,8 @@
 .tanks i{width:100%;background:repeating-linear-gradient(to top,#278684 0,#63dfce 10px,#a0f4e3 11px);transition:height .25s}
 .aftermath .horizon{display:block;width:100%;max-height:108px;border-radius:10px;margin:12px auto}
 .aftermath .postcard{padding:10px 14px;background:#ffe5af12;border-left:3px solid #ffcc78;text-align:left}
+.filmAlbum .stub{margin:12px 0;padding:13px 15px;border-radius:10px;background:linear-gradient(112deg,#ffe4a3,#ebaf65);color:#322338;box-shadow:0 6px 12px #08071866}
+.filmAlbum .stub b{font:700 13px monospace;letter-spacing:1px}
+.filmAlbum .stub span{display:block;border-top:2px dashed #5e423a88;margin-top:8px;padding-top:7px;line-height:1.4;font-size:14px}
+.immersive .festival button.tear.outline{color:#ffdc94;border:1px dashed #ffdc94;font-size:13px;margin:6px 0;padding:8px 12px}
+@media(min-width:981px){.festival:has(.vaultBar) .filmTicket{left:calc(50% - 242px)}}

@@ -1,3 +1,4 @@
+import { pack, nextFrame, plot, recover, taskSeconds } from "./pack.js";
 import { supply } from "./reserve.js";
 import { scan, plates } from "./vault.js";
 import { dispatcher } from "./dispatch.js";
@@ -56,6 +57,16 @@ function debate(r, time) {
     ? Math.max(0, Math.ceil(30 - (time - f.started) / 1000))
     : 0;
 }
+function acceptsTicket(p, f) {
+  return (
+    p.ticket &&
+    !p.punched &&
+    p.task &&
+    !p.complete &&
+    p.task.start - f.started + (taskSeconds(p, f.scene) + 15) * 1000 <=
+      limit(f) * 1000
+  );
+}
 function limit(f) {
   if (f.scene === 4) return 55;
   if (f.epilogue) return 35;
@@ -84,6 +95,7 @@ function next(r, now) {
     delete player.quizBoard;
     delete player.pad;
     delete player.contact;
+    delete player.routeFrame;
     delete player.tour;
     delete player.errand;
     delete player.talking;
@@ -177,7 +189,7 @@ export function festival(r, b, p, admin, now) {
     }
   }
   for (const a of list)
-    if (a.task && time - a.task.start >= (scene >= 11 ? 60000 : 45000))
+    if (a.task && time - a.task.start >= taskSeconds(a, scene) * 1000)
       a.complete = true;
   if (scene === 19 && !r.paused) duel(r, b, i, time);
   const destination = (n) =>
@@ -188,7 +200,7 @@ export function festival(r, b, p, admin, now) {
           ? dispatcher
           : point(frames[p.parcel].at)
         : p?.tour
-          ? point(frames[p.found ?? 0].at)
+          ? point(frames[nextFrame(p)].at)
           : p?.detour === n
             ? alternate
             : target(n, p?.jobs?.[n] ?? i);
@@ -231,6 +243,7 @@ export function festival(r, b, p, admin, now) {
         else if ([0, 1].includes(b.choice) && b.choice !== f.latched)
           p.pad = b.choice;
       }
+      if (b.action === "punch" && acceptsTicket(p, f)) p.punched = scene;
       special(p, i, r, b, time);
       if (b.action === "supply") supply(f, p, b);
       if (scene >= 10 && !discussion) decide(p, b, f);
@@ -292,9 +305,9 @@ export function festival(r, b, p, admin, now) {
         b.action === "film"
       ) {
         if (b.choice === "start" && (p.found ?? 0) < frames.length) {
-          p.tour = true;
-          p.frameCard = false;
+          plot(p, b.frame);
         } else if (b.choice === "back") {
+          delete p.routeFrame;
           p.tour = false;
           p.frameCard = false;
         }
@@ -313,9 +326,7 @@ export function festival(r, b, p, admin, now) {
         if (r.rehearsal && b.action === "travel")
           Object.assign(p, destination(scene));
         if (b.action === "interact" && near()) {
-          p.found = (p.found ?? 0) + 1;
-          p.frameCard = true;
-          p.tour = false;
+          recover(p);
         }
       } else if (scene <= 3 && !p.complete && !p.frameCard) {
         if (r.rehearsal && b.action === "travel")
@@ -337,6 +348,7 @@ export function festival(r, b, p, admin, now) {
               }
             } else {
               p.complete = true;
+              if (scene === 1) p.ticket = true;
               if (scene === 3) p.metMira = true;
             }
           }
@@ -382,6 +394,10 @@ export function festival(r, b, p, admin, now) {
     !p.task;
   const quiz = p && current === 2 && p.quizStart != null && !p.complete;
   const task = taskView(p, i, current, time);
+  if (task && p.ticket) {
+    if (p.punched === current) task.bonus = "used";
+    else if (acceptsTicket(p, f)) task.bonus = "ready";
+  }
   let radio = null;
   if (i >= 0 && f.channels) {
     const shift = current === 5 ? 1 : list.length - 1;
@@ -442,9 +458,15 @@ export function festival(r, b, p, admin, now) {
       parcel: current <= 3 ? p?.parcel : undefined,
       delivered: current <= 3 || current === 10 ? p?.delivered : undefined,
       hasReel: current === 12 && p?.found === frames.length,
+      bag: pack(p, current),
       film:
         p && current <= 3
-          ? { found: p.found ?? 0, tour: !!p.tour, card: !!p.frameCard }
+          ? {
+              index: nextFrame(p),
+              found: p.found ?? 0,
+              tour: !!p.tour,
+              card: !!p.frameCard,
+            }
           : null,
       destination: active && !p.frameCard ? destination(current) : null,
       complete: p?.complete,

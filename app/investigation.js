@@ -1,3 +1,4 @@
+import { taskSeconds } from "./pack.js";
 import { makeBoard, verifyBoard } from "./activities.js";
 import { consoleSpec, displayConsole, evaluateConsole } from "./consoles.js";
 import { challenges } from "./campaign.js";
@@ -160,7 +161,7 @@ export function taskView(p, i, scene, time) {
           ordered: !!ordered,
           options: p.task.order.map((j) => answers[j]),
         }),
-    seconds: Math.ceil((scene >= 11 ? 60 : 45) - (time - p.task.start) / 1000),
+    seconds: Math.ceil(taskSeconds(p, scene) - (time - p.task.start) / 1000),
   };
 }
 export function resolve(r) {

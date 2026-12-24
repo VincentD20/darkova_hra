@@ -206,9 +206,14 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     }
     const keys = new Set();
     function key(e) {
+      if (
+        e.type === "keydown" &&
+        (e.repeat || document.querySelector(".festival .filmAlbum"))
+      )
+        return;
       if (e.type === "keydown" && e.code === "KeyE" && !e.repeat)
         document.querySelector(".interact")?.click();
-      if (e.type === "keydown" && e.repeat) return;
+
       if (e.type === "keydown") keys.add(e.code);
       else keys.delete(e.code);
       const has = (a, b) => Number(keys.has(a) || keys.has(b));
@@ -306,6 +311,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", key);
     window.addEventListener("blur", stop);
+    window.addEventListener("openpack", stop);
     window.addEventListener("pagehide", save);
     return () => {
       cancelAnimationFrame(frame);
@@ -314,6 +320,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
       window.removeEventListener("blur", stop);
+      window.removeEventListener("openpack", stop);
       window.removeEventListener("pagehide", save);
     };
   }, []);

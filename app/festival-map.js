@@ -1,10 +1,11 @@
+import { frames } from "./harbor";
 import { memo, useEffect, useState, useMemo } from "react";
 import { columns, walkingRoute, access, stations, target } from "./plan";
 import { shelves, plates } from "./vault";
 import { dispatcher } from "./dispatch";
 import { Scene } from "./district";
 import { Walker, Fool, Mira, Traffic, Pedestrians } from "./performers";
-export default function FestivalMap({ s, onTarget, near }) {
+export default function FestivalMap({ s, onTarget, near, onReel }) {
   const [ratio, set] = useState(() =>
     typeof window === "undefined" ? 16 / 9 : innerWidth / innerHeight,
   );
@@ -200,6 +201,38 @@ export default function FestivalMap({ s, onTarget, near }) {
               {s.story.scene === 3 && <Mira {...target(3, me ? s.me : 0)} />}
             </>
           )}
+          {onReel &&
+            frames.map(
+              ({ place, at: [x, y] }, i) =>
+                !s.story.bag.reels.includes(i) &&
+                !(s.story.film.tour && s.story.film.index === i) && (
+                  <g
+                    key={i}
+                    transform={`translate(${x * 32 + 16} ${y * 32 + 16})`}
+                    style={{ cursor: "pointer" }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onReel(i);
+                    }}
+                  >
+                    <title>{place}</title>
+                    <circle
+                      r="33"
+                      fill="#14152bdd"
+                      stroke="#ffcb7a"
+                      strokeWidth="3"
+                    />
+                    <circle r="19" fill="#ffcc84" />
+                    <path
+                      d="M0 -10h.1M-10 0h.1M10 0h.1M0 10h.1"
+                      stroke="#322649"
+                      strokeWidth="8"
+                      strokeLinecap="round"
+                    />
+                    <path d="M0 18H23" stroke="#ffcc84" strokeWidth="3" />
+                  </g>
+                ),
+            )}
           {s.players.map((a, i) => (
             <Walker
               key={i}

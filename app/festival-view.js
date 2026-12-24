@@ -1,4 +1,5 @@
 import { request } from "./dispatch";
+import { Keepsakes } from "./pack-view";
 import Activity, { Radio } from "./activity-view";
 import { Vote, Director, PauseCard } from "./meeting";
 import { frames, restored } from "./harbor";
@@ -115,27 +116,55 @@ export default function FestivalView({
   const tour = f.film?.tour;
   const [book, setBook] = useState(null);
   const album =
-    f.film &&
+    f.bag &&
+    !f.task &&
+    !f.talking &&
+    !side &&
     !f.complete &&
     !f.quiz &&
     !s.paused &&
-    (f.film.card || book === n + "-" + s.me);
-  const depart = useRef(false);
+    (f.film?.card || book === n + "-" + s.me);
   useEffect(() => {
-    if (depart.current && tour && !following && !s.paused && d) {
-      depart.current = false;
+    if (album) window.dispatchEvent(new Event("openpack"));
+    function inventoryKey(e) {
+      if (
+        e.repeat ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.metaKey ||
+        e.target.closest?.("input,textarea,select")
+      )
+        return;
+      if (e.code === "KeyI" || (e.code === "Escape" && album)) {
+        if (album) document.querySelector(".filmAlbum .closePack")?.click();
+        else document.querySelector(".festival .filmTicket")?.click();
+      }
+    }
+    window.addEventListener("keydown", inventoryKey);
+    return () => window.removeEventListener("keydown", inventoryKey);
+  }, [album]);
+  const depart = useRef(null);
+  useEffect(() => {
+    if (
+      depart.current === f.film?.index &&
+      tour &&
+      !following &&
+      !s.paused &&
+      d
+    ) {
+      depart.current = null;
       navigate();
     }
-    if (!tour || s.paused) depart.current = false;
-  }, [tour, s.paused, d?.x, d?.y, following]);
-  function chooseFilm(choice) {
+    if (!tour || s.paused) depart.current = null;
+  }, [tour, f.film?.index, s.paused, d?.x, d?.y, following]);
+  function chooseFilm(choice, frame) {
     setBook(null);
-    if (choice === "start" && tour) {
+    if (choice === "start" && tour && frame === f.film.index) {
       if (!following && !near) navigate();
       return;
     }
-    depart.current = choice === "start";
-    send("film", { choice });
+    depart.current = choice === "start" ? frame : null;
+    if (f.film) send("film", { choice, frame });
   }
   const roaming = n <= 3 || [5, 7, 8].includes(n) || n === 17 || f.job != null;
   const pad = f.vault?.pad;
@@ -182,6 +211,11 @@ export default function FestivalView({
         />
       ) : (
         <FestivalMap
+          onReel={
+            f.film && !f.complete && !side && !album && !s.paused && !f.quiz
+              ? (i) => chooseFilm("start", i)
+              : null
+          }
           near={near}
           s={s}
           onTarget={
@@ -275,7 +309,7 @@ export default function FestivalView({
             )}
           </div>
         )}
-      {f.vault && me && !f.complete && !f.task && !s.paused && (
+      {f.vault && me && !album && !f.complete && !f.task && !s.paused && (
         <div className="vaultBar">
           {f.unsealed ? (
             <strong>✓ Záznam 417 obnoven · +1 pravda</strong>
@@ -336,71 +370,93 @@ export default function FestivalView({
           </button>
         </div>
       )}
-      {!side && f.film && !f.complete && !f.quiz && !s.paused && !album && (
-        <button
-          className="filmTicket"
-          onClick={() => {
-            if (following) navigate();
-            setBook(n + "-" + s.me);
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            <rect
-              x="2"
-              y="4"
-              width="20"
-              height="16"
-              rx="3"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="2"
-            />
-            <path
-              d="M4 7H20M4 17H20"
-              stroke="currentColor"
-              strokeDasharray="2 2"
-              strokeWidth="2"
-            />
-            <path d="M10 9L15 12L10 15Z" fill="currentColor" />
-          </svg>
-          {tour ? "Trasa" : "Film"} · {f.film.found}/3
-        </button>
-      )}
+      {!side &&
+        f.bag &&
+        roaming &&
+        !f.task &&
+        !f.talking &&
+        !f.complete &&
+        !f.quiz &&
+        !s.paused &&
+        !album && (
+          <button
+            className="filmTicket"
+            title="Batoh (I)"
+            aria-keyshortcuts="I"
+            onClick={() => {
+              if (following) navigate();
+              setBook(n + "-" + s.me);
+            }}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <rect
+                x="2"
+                y="4"
+                width="20"
+                height="16"
+                rx="3"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="2"
+              />
+              <path
+                d="M4 7H20M4 17H20"
+                stroke="currentColor"
+                strokeDasharray="2 2"
+                strokeWidth="2"
+              />
+              <path d="M10 9L15 12L10 15Z" fill="currentColor" />
+            </svg>
+            {tour ? "Trasa" : "Batoh"} · {f.bag.reels.length}/3
+          </button>
+        )}
       {album && (
-        <div
-          role="dialog"
-          aria-label="Ztracený film"
-          className="storyCard filmAlbum"
-        >
-          <small>VEDLEJŠÍ PŘÍBĚH　 /　 {f.film.found} ze 3</small>
+        <div role="dialog" aria-label="Batoh" className="storyCard filmAlbum">
+          <small>BATOH · {s.players[s.me].name} · ČAS BĚŽÍ</small>
+          <Keepsakes bag={f.bag} />
+          <small>FILMOVÉ ZÁBĚRY　 /　 {f.bag.reels.length} ze 3</small>
           <h2>Ztracený film</h2>
-          {!f.film.found && (
+          {f.film && !f.film.found && (
             <p>
               V promítací kabině zůstala prázdná cívka. Někdo na ni napsal
               „Nezahazovat, i kdybych to sama chtěla.“ Najdi na ostrově tři
               záběry.
             </p>
           )}
-          {frames.slice(0, f.film.found).map(({ place, caption }) => (
-            <p key={place}>
-              <strong>{place}</strong> · {caption}
-            </p>
-          ))}
-          {f.film.found === frames.length ? (
+          {frames
+            .filter((_, i) => f.bag.reels.includes(i))
+            .map(({ place, caption }) => (
+              <p key={place}>
+                <strong>{place}</strong> · {caption}
+              </p>
+            ))}
+          {f.bag.reels.length === frames.length ? (
             <blockquote>{restored}</blockquote>
+          ) : !f.film ? (
+            <p>Promítací kabina je zavřená. Záběry zůstávají u tebe.</p>
           ) : (
             <>
               <p>
                 Čas scény běží dál. K filmu se můžeš vrátit během prvních tří
                 scén.
               </p>
-              <button onClick={() => chooseFilm("start")}>
-                {tour ? "Pokračovat" : "Jít na místo"} ·{" "}
-                {frames[f.film.found].place}
-              </button>
+              {frames.map(
+                ({ place }, i) =>
+                  !f.bag.reels.includes(i) && (
+                    <button key={i} onClick={() => chooseFilm("start", i)}>
+                      {tour && f.film.index === i
+                        ? "Pokračovat"
+                        : "Jít na místo"}{" "}
+                      · {place}
+                    </button>
+                  ),
+              )}
             </>
           )}
-          <button className="outline" onClick={() => chooseFilm("back")}>
+          <button
+            className="outline closePack"
+            onClick={() => chooseFilm("back")}
+          >
             Zpět k hlavnímu úkolu
           </button>
         </div>
@@ -431,7 +487,7 @@ export default function FestivalView({
                       : "Společná mise"
                     : titles[n]}
               </h2>
-              <p>{tour ? frames[f.film.found].place : line}</p>
+              <p>{tour ? frames[f.film.index].place : line}</p>
               {n === 3 && me && (
                 <small>{f.testPassed ? "Test splněn" : "Test uzavřen"}</small>
               )}
@@ -473,6 +529,7 @@ export default function FestivalView({
         <Activity
           key={n + "-" + s.me}
           board={activeBoard}
+          task={f.task}
           coupling={f.coupling}
           radio={f.radio}
           misses={f.task?.misses}
@@ -543,7 +600,7 @@ export default function FestivalView({
                     {side
                       ? place
                       : tour
-                        ? frames[f.film.found].place
+                        ? frames[f.film.index].place
                         : n === 1
                           ? "Vyzvedni si vstupenku"
                           : n === 2

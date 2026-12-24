@@ -1,3 +1,4 @@
+import { Ticket } from "./pack-view";
 import { Radio, Coupling } from "./activity-view";
 import { Vote } from "./meeting";
 import { Narrator } from "./voice";
@@ -14,6 +15,7 @@ export function Terminal({ task, send, s }) {
         02 / 02　·　{s.story.scene === 8 ? "FILMOVÝ ARCHIV" : "OVĚŘENÍ ZÁZNAMU"}
         　 /　 {task.seconds} s
       </small>
+      <Ticket task={task} send={send} />
       <Coupling state={s.story.coupling} />
       <Radio radio={s.story.radio} />
       <p>{task.prompt}</p>

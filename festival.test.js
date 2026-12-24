@@ -872,3 +872,44 @@ test("Osud žádosti závisí na konci a zpráva od Báry patří jen doručitel
   }
   assert.equal(versions.size, 4);
 });
+test("Batoh · libovolné pořadí, změna trasy, soukromí a zákaz duplicit", () => {
+  const { r, act } = game(4);
+  const go = (frame) => act(1, "film", { choice: "start", frame }).story;
+  for (const bad of [null, false, -1, 3, 1.2, "0"])
+    assert.equal(go(bad).film.tour, false);
+  go(0);
+  for (const i of [2, 0, 1]) {
+    const f = go(i);
+    assert.deepEqual(f.destination, point(frames[i].at));
+    Object.assign(r.players[0], f.destination);
+    const picked = act(1, "interact").story;
+    assert.ok(picked.bag.reels.includes(i));
+    assert.equal(go(i).film.tour, false);
+  }
+  assert.deepEqual(act(1, "sync").story.bag.reels, [0, 1, 2]);
+  assert.deepEqual(act(2, "sync").story.bag.reels, []);
+  assert.equal(act("a", "sync").story.bag, null);
+  const old = r.players[1];
+  old.found = 2;
+  old.tour = true;
+  assert.deepEqual(act(2, "sync").story.destination, point(frames[2].at));
+  assert.deepEqual(act(2, "sync").story.bag.reels, [0, 1]);
+});
+test("Lístek prodlouží jen vlastní aktivní úlohu, nezmění hodiny scény ani čas záložního příjmu", () => {
+  const { r, act } = game(4, false);
+  Object.assign(r.players[0], target(1, 0));
+  assert.ok(act(1, "interact").story.bag.ticket);
+  assert.equal(act(1, "punch").story.bag.punched, undefined);
+  for (let n = 1; n < 5; n++) act(0, "advance");
+  Object.assign(r.players[0], target(5, 0));
+  const a = act(1, "interact").story;
+  assert.equal(a.task.seconds, 45);
+  const b = act(1, "punch").story;
+  assert.equal(b.task.seconds, 60);
+  assert.equal(b.remaining, a.remaining);
+  assert.equal(b.radio.wait, a.radio.wait);
+  assert.equal(act(1, "punch").story.task.seconds, 60);
+  assert.equal(act(1, "sync", {}, 45100).story.complete, false);
+  assert.equal(act(1, "sync", {}, 60100).story.complete, true);
+  assert.equal(act(2, "sync", {}, 60100).story.bag.ticket, false);
+});

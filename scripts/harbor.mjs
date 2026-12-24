@@ -20,14 +20,17 @@ try {
       "/pribeh",
   );
   await button("Spustit zkoušku").tap();
-  await button("Film · 0/3").tap();
-  for (const [i, { place }] of frames.entries()) {
+  await page.keyboard.press("i");
+  await page.getByRole("dialog", { name: "Batoh" }).waitFor();
+  await page.keyboard.press("Escape");
+  await button("Batoh · 0/3").tap();
+  for (const [i, { place }] of [frames[1], frames[2], frames[0]].entries()) {
     const start = Date.now();
     await button("Jít na místo · " + place).tap();
     if (i === 0) {
       await button("Zastavit").waitFor();
       await button("Trasa · 0/3").tap();
-      await button("Pokračovat · Letní kino").tap();
+      await button("Pokračovat · Maják").tap();
       await button("Zastavit").waitFor();
     }
     await button("Vzít záběr").waitFor();
@@ -43,7 +46,7 @@ try {
   await button("Jít k cíli").tap();
   await button("Vzít lístek").tap();
   await page.getByText("Přihlas se do kvízu").waitFor();
-  await button("Film · 3/3").tap();
+  await button("Batoh · 3/3").tap();
   await page.getByText(restored).waitFor();
   await button("Zpět k hlavnímu úkolu").tap();
   await button("Zkouška +").tap();
@@ -59,7 +62,11 @@ try {
     "Zapojit okruhy",
   ]) {
     await button(name).tap();
-    if (name === "Prověřit") await playBoard(page);
+    if (name === "Prověřit") {
+      await button("Použít lístek · +15 s").tap();
+      await page.getByText(/Lístek použit/).waitFor();
+      await playBoard(page);
+    }
   }
   await page.getByText("Nabídnout Lině film z ostrova").tap();
   await page.getByText(/Chci slyšet, jak se směje/).waitFor();
