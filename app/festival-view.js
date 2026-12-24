@@ -587,7 +587,9 @@ export default function FestivalView({
           <small>ERROR　 /　 MIRA 417</small>
           <h2>Záznam neexistuje</h2>
           <p>
-            HARMONY · „Mira Sol? Je mi líto. Nikdo toho jména tu nepracuje.“
+            {f.editionTitle
+              ? "Na posledním políčku zůstal modrý odznak 417 a papírový pták. Žena, která ho držela, je z obrazu pryč."
+              : "HARMONY · „Mira Sol? Je mi líto. Nikdo toho jména tu nepracuje.“"}
           </p>
           {f.memory && (
             <blockquote>

@@ -81,6 +81,7 @@ export function importEdition(text, eligible = false, categories = "") {
     if (!match) fail();
     const [prompt, ...tail] = match.slice(1);
     const parts = tail[0].split(" / ");
+    if (new Set(parts).size !== 4) fail();
     if (parts.length !== 4 || parts.some((x) => !x.trim())) fail();
     return [prompt, parts];
   };
@@ -178,7 +179,14 @@ export function editionView(pack, n, p, i, role, closing) {
   if (n === 19) return { title: sc.title, final: q };
   if (closing) return { title: sc.title, last: q[4], ending: q.slice(1, 4) };
   const lines = voices[n].split("|").map((speaker, k) => [speaker, q[k]]);
-  if (n === 3) lines[0][1] = q[6];
+  if (n === 3) {
+    lines[0] = p?.metMira
+      ? ["Mira", q[6]]
+      : [
+          "Vypravěč",
+          "V davu zahlédneš modrý odznak 417. Žena s papírovým ptákem v ruce se snaží upoutat tvou pozornost.",
+        ];
+  }
   if (n === 15) {
     if (p)
       lines[0][1] = q[0]
@@ -186,7 +194,7 @@ export function editionView(pack, n, p, i, role, closing) {
         .replace(/\[[^\]]+\]/, role);
     else lines.shift();
   }
-  if (n === 16) lines.push(["Eiren", q[5]], ["The Fool", q[6]]);
+  if (n === 16) lines.push(["The Fool", q[6]]);
   if (n === 1)
     lines.push(["HARMONY", pack.ads[Math.max(0, i) % pack.ads.length]]);
   return { title: sc.title, lines, pet: n <= 3 ? pack.pet : undefined };
@@ -195,7 +203,10 @@ export function editionView(pack, n, p, i, role, closing) {
 export function decorateRoom(r, v) {
   const pack = r.family;
   v.family = true;
-  if (v.admin && v.phase === "lobby") v.invite = pack.invite;
+  if (v.admin && v.phase === "lobby") {
+    v.invite = pack.invite;
+    v.prizeCount = pack.gifts?.length ?? 0;
+  }
   v.players.forEach((a, i) => {
     const { badge, color, title, eligible, portrait } = pack.profiles.find(
       (x) => x.id === r.players[i].familyProfileId,
@@ -214,7 +225,47 @@ export function decorateRoom(r, v) {
   );
   f.editionTitle = ed.title;
   f.pet = ed.pet;
+  if (f.scene === 16) {
+    const q = pack.script[16].lines;
+    f.interview = [
+      [q[1], ["Eiren", q[5]]],
+      [
+        q[2],
+        [
+          "Eiren",
+          "Když vás něco bolí, nemůžu to vyškrtnout z protokolu a čekat, že vás to bolet přestane. To jsem pochopil příliš pozdě.",
+        ],
+      ],
+      [q[3], ["Eiren", q[7]]],
+      [
+        q[4],
+        [
+          "The Fool",
+          "Nejdřív se mě ptali, co chci. Když jsem jim odpověděl, že chci odejít, začali hledat chybu.",
+        ],
+      ],
+    ];
+  }
   if (ed.lines) {
+    // Retain the consequences of private choices when replacing the shared script.
+    if (
+      f.dialogue &&
+      ([4, 6, 9, 10].includes(f.scene) ||
+        (v.me >= 0 && [11, 13, 16].includes(f.scene)))
+    )
+      ed.lines.unshift(f.dialogue);
+    if (f.scene === 15 && v.me < 0 && v.players.length < 6)
+      ed.lines.unshift([
+        "Archiv",
+        "Aktivní záznamy v komplexu: " +
+          v.players.length +
+          " ze šesti. Ostatní linie jsou mimo dosah.",
+      ]);
+    if (f.scene === 18)
+      ed.lines.push([
+        "The Fool",
+        "Jako malí jsme s kamarádkou nakreslili na tabuli dvě různá řešení. Než jsme zavolali učitelku, systém jedno smazal. Dodnes nevím, čí bylo.",
+      ]);
     f.editionLines = ed.lines;
     f.dialogue = ed.lines[0];
   }
@@ -225,12 +276,23 @@ export function decorateRoom(r, v) {
     if (!f.epilogue.temporary)
       f.epilogue.ending = ed.ending[f.epilogue.index] + " " + f.epilogue.ending;
   }
-  if (ed.final && f.results?.winner != null)
+  if (ed.final && f.results?.winner != null) {
     f.gift = ed.final.map((t) =>
       t
         .replace("[N]", String(v.players.length))
         .replace("[Jméno]", () => v.players[f.results.winner].name),
     );
+    const state = r.festival;
+    if (state.modules?.some((ok, i) => !ok && state.backup !== i))
+      f.gift[3] =
+        "Některé služby zatím běží ručně. Díky vám ale město ví, kdo o nich bude rozhodovat.";
+  }
+}
+
+export function remix(pack) {
+  shuffle(pack.quiz);
+  for (const [, options] of pack.quiz) shuffle(options);
+  if (pack.cards) shuffle(pack.cards);
 }
 
 function shuffle(items) {

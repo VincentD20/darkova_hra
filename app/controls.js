@@ -4,6 +4,11 @@ import { walker, access, walkingRoute, inReach } from "./plan";
 import { integrate, backlogMs, speed } from "./motion";
 import { newToken, rehearsal, preview } from "./api/rehearsal";
 
+function forgetSession(key) {
+  try {
+    sessionStorage.removeItem(key);
+  } catch {}
+}
 function movable(view) {
   return (
     view?.phase === "play" &&
@@ -61,7 +66,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         actor: actor.current,
         savedAt: Date.now(),
       });
-      sessionStorage.setItem(localKey, snapshot);
+      try {
+        sessionStorage.setItem(localKey, snapshot);
+      } catch {
+        g.noTabSave = true;
+      }
       if (prologue)
         try {
           localStorage.setItem(localKey, snapshot);
@@ -84,11 +93,31 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       cancel();
     const background = action === "sync" || action === "move";
     if (g.busy) {
+      // Repeating a toggle or creating another room before the first reply is unsafe.
+      if (
+        g.inFlight === action &&
+        [
+          "create",
+          "join",
+          "recover",
+          "start",
+          "pause",
+          "ready",
+          "advance",
+          "rematch",
+          "reset",
+          "extra",
+          "claim",
+          "submit",
+        ].includes(action)
+      )
+        return;
       if (!background && !g.queue.some((item) => item.action === action))
         g.queue.push({ action, extra, scene: g.session?.scene });
       return;
     }
     g.busy = true;
+    g.inFlight = action;
     const inputs = g.inputs;
     g.inputs = [];
     g.pendingMs = 0;
@@ -104,6 +133,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       let data;
       if (demo && prologue && action === "resumeSolo") {
         const local = JSON.parse(localStorage.getItem(localKey));
+        if (!local?.room?.rehearsal || !Array.isArray(local.room.players))
+          throw Error();
         g.local = local.room;
         g.clock = local.savedAt;
         actor.current = local.actor;
@@ -114,7 +145,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (demo && (g.local || action === "demo" || action === "restart")) {
         if (!g.local && action === "restart") {
           g.local = rehearsal(newToken(), prologue);
-          sessionStorage.removeItem(storage);
+          forgetSession(storage);
         }
         if (action === "demo") g.local = rehearsal(newToken(), prologue);
         if (prologue) {
@@ -154,7 +185,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           ].includes(data.error)
         ) {
           g.session = null;
-          sessionStorage.removeItem(storage);
+          forgetSession(storage);
           render(null);
         }
         fail(data.error);
@@ -177,7 +208,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           g.session.token !== session.token ||
           g.session.scene !== session.scene)
       )
-        sessionStorage.setItem(storage, JSON.stringify(session));
+        try {
+          sessionStorage.setItem(storage, JSON.stringify(session));
+        } catch {
+          g.noTabSave = true;
+        }
       if (
         !movable(data) ||
         data.story?.scene !== g.session?.scene ||
@@ -191,20 +226,30 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (data.story)
         data.story.saveLabel = g.local
           ? g.temporary || !prologue
-            ? "Uloženo v kartě"
+            ? g.noTabSave
+              ? "Bez trvalého uložení"
+              : "Uloženo v kartě"
             : "Uloženo v prohlížeči"
           : "Uloženo na serveru";
       g.session = session;
+      if (!g.local && g.noTabSave) data.noTabSave = true;
       render(predict(data, g.inputs));
       fail("");
     } catch {
       fail(
-        g.local
-          ? "Akce není dostupná."
-          : "Spojení přerušeno. Zkouším to znovu.",
+        action === "resumeSolo"
+          ? "Uloženou zkoušku nelze načíst. Můžeš spustit novou."
+          : g.local
+            ? "Akce není dostupná."
+            : !g.session
+              ? "Server neodpověděl. Zkontroluj připojení a zkus to znovu."
+              : background
+                ? "Spojení přerušeno. Obnovuji spojení…"
+                : "Potvrzení nedorazilo. Po obnovení spojení zkontroluj, zda se akce uložila.",
       );
     } finally {
       g.busy = false;
+      g.inFlight = null;
       const next = g.queue.shift();
       if (next && next.scene === g.session?.scene)
         send(next.action, next.extra);
@@ -214,20 +259,32 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
   useEffect(() => {
     const g = state.current;
     const query = new URLSearchParams(location.search).get("room");
-    let saved = JSON.parse(sessionStorage.getItem(storage));
+    function readStored(key) {
+      try {
+        return JSON.parse(sessionStorage.getItem(key));
+      } catch {
+        return null;
+      }
+    }
+    let saved = readStored(storage);
     if (tv) {
       const match = location.hash.match(/^#([0-9]{6})-([a-f0-9]{48})$/);
       if (match) saved = { code: match[1], token: match[2] };
       if (!saved) fail("Otevři TV z lobby hostitele.");
     }
-    const local = demo && JSON.parse(sessionStorage.getItem(localKey));
-    if (local) {
+    const local = demo && readStored(localKey);
+    if (local?.room?.rehearsal && Array.isArray(local.room.players)) {
       g.local = local.room;
       g.clock = local.savedAt ?? local.room.players[0]?.last;
       actor.current = local.actor;
       g.session = { scene: g.local.festival?.scene };
       send("sync");
-    } else if (saved && (!query || saved.code === query)) {
+    } else if (
+      saved &&
+      /^\d{6}$/.test(saved.code) &&
+      /^[a-f0-9]{48}$/.test(saved.token) &&
+      (!query || saved.code === query)
+    ) {
       g.session = saved;
       send("sync");
     }
@@ -382,8 +439,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
   }
   function disconnect() {
     state.current.local = null;
-    sessionStorage.removeItem(storage);
-    sessionStorage.removeItem(localKey);
+    forgetSession(storage);
+    forgetSession(localKey);
     location.href = "/";
   }
   return { s, error, send, dir, leave, navigate, following };

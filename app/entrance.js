@@ -192,11 +192,16 @@ export function Entrance({ demo, send, prologue }) {
     }
   }, [demo, prologue]);
   const [ready, setReady] = useState(false);
+  const [hasSave, setSave] = useState(false);
   const [screen, show] = useState("home");
   const [code, C] = useState(""),
     [name, N] = useState("");
   useEffect(() => {
     setReady(true);
+    if (prologue)
+      try {
+        setSave(!!localStorage.getItem("festivalDemo:local"));
+      } catch {}
     const q = new URLSearchParams(location.search).get("room");
     if (q && !demo) {
       C(q);
@@ -313,12 +318,21 @@ export function Entrance({ demo, send, prologue }) {
           {prologue && (
             <small>Klepnutím na mapu dojdeš k cíli. Dalším spustíš úkol.</small>
           )}
-          {ready && prologue && localStorage.getItem("festivalDemo:local") && (
+          {ready && prologue && hasSave && (
             <button onClick={() => send("resumeSolo")}>
               Pokračovat v uložené hře
             </button>
           )}
-          <button disabled={!ready} onClick={() => send("demo")}>
+          <button
+            disabled={!ready}
+            onClick={() => {
+              if (
+                !hasSave ||
+                confirm("Spustit novou zkoušku a přepsat uloženou sólo hru?")
+              )
+                send("demo");
+            }}
+          >
             {ready ? "Spustit zkoušku" : "Načítám hru…"}
           </button>
           <a href="/">← Hlavní menu</a>
@@ -389,7 +403,34 @@ export function Lobby({ s, send }) {
         </div>
         {!me && <QRCodeSVG value={url} size={180} marginSize={4} />}
       </div>
+      {s.noTabSave && s.recovery && (
+        <p role="alert">
+          Prohlížeč neuložil přihlášení. Před startem si zkopíruj osobní kód.
+        </p>
+      )}
       {s.recovery && <RecoveryKey s={s} />}
+      {s.admin && s.family && (
+        <details className="returnKey">
+          <summary>Kontrola před startem</summary>
+          <p>
+            Připraveno {s.players.filter((a) => a.online && a.ready).length} z{" "}
+            {online} připojených. O výhru hraje{" "}
+            {s.players.filter((a) => a.profile?.eligible).length} z{" "}
+            {s.players.length} přihlášených.
+          </p>
+          <p>
+            {s.prizeCount
+              ? "Počet kategorií dárku: " +
+                s.prizeCount +
+                ". Vybírá vítěz na vlastním zařízení."
+              : "Vítěz si vybere dárek osobně po hře."}
+          </p>
+          <p>
+            Každý si uloží svůj osobní kód včetně hostitele. Na společnou
+            obrazovku patří jen karta TV. Před delší přestávkou dej pauzu.
+          </p>
+        </details>
+      )}
       <small>HRÁČI　{online} / 6　 ·　 MINIMUM 4</small>
       <div className="slots">
         {Array.from({ length: 6 }, (_, i) => {

@@ -20,7 +20,7 @@ const scenes = {
   ],
   12: [
     "Lina Sen",
-    "Lina si festival nepamatuje. Zastaví obraz prstem na levém křídle.",
+    "Lina si festival nepamatuje. Zastaví záznam a ukáže na levé křídlo papírového ptáka. „Takhle ho skládám taky.“",
     [
       "Předat záznam soukromě",
       "Nabídnout podporu",
@@ -39,7 +39,7 @@ const scenes = {
   ],
   15: [
     "Nejste původní Vyvolení. Jste jejich kopie.",
-    "Archiv · Sedm zakladatelů, šest nových linií. Autor záznamu Eiren. HARMONY právě poprvé získala přístup k vašemu původu.",
+    "Archiv · Sedm zakladatelů, šest nových linií. Autor záznamu Eiren. Záznam je uložený mimo síť HARMONY. Teď ho čtete ve stejnou chvíli jako ona.",
     ["Přijmout původ", "Odmítnout nálepku", "Žádat vysvětlení"],
   ],
   16: [
@@ -274,7 +274,7 @@ export function Campaign({ s, send, restart }) {
             dohlédnout na jejich obsluhu.
           </p>
         )}
-      {n === 16 && <Questions />}
+      {n === 16 && <Questions items={f.interview} />}
       {n === 18 && f.runoff && <blockquote>Remíza · druhé kolo</blockquote>}
       {n === 14 || n === 18 ? (
         <Vote s={s} send={send} labels={choices} />

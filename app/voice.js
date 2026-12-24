@@ -34,12 +34,12 @@ export function VoiceCaption({ f, fallback, paused }) {
   );
 }
 
-export function Questions() {
+export function Questions({ items = questions }) {
   const [chosen, set] = useState(null);
   return (
     <div className="askEiren">
       <small>Zeptat se</small>
-      {questions.map(([label], i) => (
+      {items.map(([label], i) => (
         <button
           key={i}
           className="outline"
@@ -50,7 +50,7 @@ export function Questions() {
         </button>
       ))}
       {chosen != null &&
-        questions[chosen].slice(1).map(([name, text]) => (
+        items[chosen].slice(1).map(([name, text]) => (
           <p key={text}>
             <strong>{name}</strong> · „{text}“
           </p>

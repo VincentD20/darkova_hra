@@ -1,4 +1,4 @@
-import { importEdition, decorateRoom, familyActions } from "./edition";
+import { importEdition, decorateRoom, familyActions, remix } from "./edition";
 import { preview, rehearsal } from "./rehearsal";
 import { connect } from "../../database";
 import { randomBytes, randomInt } from "node:crypto";
@@ -70,6 +70,8 @@ export async function POST(req) {
           view.recovery = owner.recovery ??= randomBytes(12).toString("hex");
       }
       if (r.family) {
+        if (view.admin && ["rematch", "reset"].includes(b.action))
+          remix(r.family);
         decorateRoom(r, view);
         familyActions(r, view, b);
       }

@@ -192,6 +192,8 @@ export function narration(f) {
     case 1:
       return "U stánku vám schovali poslední lístky. V davu už někdo volá, že jeden ztratil.";
     case 2:
+      if (f.editionTitle)
+        return "Na pódiu se rozsvítí dvě týmové barvy. Moderátor zvedne rozpis služeb. Všichni se smějí. Jen žena v první řadě se dívá přímo do kamery.";
       return "Začíná filmový kvíz. Všichni sledují plátno. Jen jedna žena se dívá přímo do kamery.";
     case 3:
       return f.testPassed === true
