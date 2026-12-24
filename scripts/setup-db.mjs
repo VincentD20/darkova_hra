@@ -4,7 +4,7 @@ import { connect } from "../database.js";
 if (process.env.VERCEL_ENV === "production") {
   let db;
   try {
-    db = connect();
+    db = connect(undefined, { setup: true });
     if (!db) {
       throw Object.assign(new Error(), { code: "MISSING_POSTGRES_URL_OR_SUPABASE_DB_URL" });
     }

@@ -21,3 +21,15 @@ test("Other databases retain the default trust store", async () => {
   assert.deepEqual(db.options.ssl, { rejectUnauthorized: true });
   await db.end();
 });
+
+test("Room DB bounds waits and disables pipelining through a transaction pooler", async () => {
+  const db = connect("postgresql://test.pooler.supabase.com:6543/postgres");
+  try {
+    assert.equal(db.options.max_pipeline, 1);
+    assert.ok(db.options.queue_timeout > 0 && db.options.queue_timeout < 6);
+    assert.ok(db.options.query_timeout > 0 && db.options.query_timeout < 6);
+    assert.ok(db.options.idle_timeout > 0);
+  } finally {
+    await db.end();
+  }
+});
