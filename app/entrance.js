@@ -205,7 +205,7 @@ export function Entrance({ demo, send, prologue }) {
       } catch {}
     const q = new URLSearchParams(location.search).get("room");
     if (!demo && !q && new URLSearchParams(location.search).has("host"))
-      show("private");
+      show("host");
     if (q && !demo) {
       C(q);
       show(
@@ -260,8 +260,9 @@ export function Entrance({ demo, send, prologue }) {
             ← Hlavní menu
           </button>
         </form>
-      ) : screen === "private" ? (
+      ) : screen === "private" || screen === "host" ? (
         <PrivateRoom
+          hosting={screen === "host"}
           recover={() => show("recover")}
           send={send}
           back={() => show("home")}
@@ -342,23 +343,26 @@ export function Entrance({ demo, send, prologue }) {
         </div>
       ) : (
         <div className="menu">
-          <button onClick={() => send("create", { story: true })}>
-            ▷ Harmony Live <small>4–6 HRÁČŮ</small>
+          <button onClick={() => show("host")}>
+            ◈ Rodinná hra <small>HOSTITEL</small>
           </button>
-          <button className="outline" onClick={() => send("create")}>
-            <span>＋</span> Vytvořit hru <small>HOSTITEL</small>
+          <button className="outline" onClick={() => send("create", { story: true })}>
+            ▷ Harmony Live <small>4–6 HRÁČŮ</small>
           </button>
           <button className="outline" onClick={() => show("join")}>
             <span>→</span> Připojit se <small>I NÁVRAT</small>
           </button>
           <button className="outline" onClick={() => show("private")}>
-            ◈　Soukromá hra
+            ◈ Soukromá hra <small>POZVÁNKA</small>
           </button>
           <button className="outline" onClick={() => show("settings")}>
             <span>⚙</span> Nastavení
           </button>
           <a href="/pribeh">Harmony Live · Sólo →</a>
-          <a href="/zkouska">Původní zkouška →</a>
+          <div className="classicModes">
+            <button onClick={() => send("create")}>Původní hra</button>
+            <a href="/zkouska">Původní zkouška →</a>
+          </div>
         </div>
       )}
     </section>

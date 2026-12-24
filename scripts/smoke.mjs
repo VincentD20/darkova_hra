@@ -13,7 +13,7 @@ try {
     return p;
   }
   const tv = await open(1400);
-  await tv.getByText("Vytvořit", { exact: false }).click();
+  await tv.getByText("Původní hra", { exact: true }).click();
   const code = (await tv.locator(".panel h2").innerText()).slice(-6);
   const display = await b.newPage();
   await display.goto(

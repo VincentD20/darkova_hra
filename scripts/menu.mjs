@@ -24,6 +24,8 @@ try {
     });
     assert.ok(fits, "Menu exceeds viewport or clips text at " + width);
   }
+  await page.getByText(/Rodinná hra/).click();
+  await page.locator("input[name=pack]").waitFor();
   console.log("PASS menu on five screen sizes");
 } finally {
   await browser.close();

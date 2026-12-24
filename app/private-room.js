@@ -1,14 +1,12 @@
 import { Portrait } from "./celebration";
 import { useState } from "react";
-export default function PrivateRoom({ send, back, initial, recover }) {
+export default function PrivateRoom({ send, back, initial, recover, hosting }) {
   const [code, C] = useState(initial),
     [invite, I] = useState(""),
     [profiles, P] = useState(null),
     [error, E] = useState(""),
     [busy, B] = useState(false),
-    [host, H] = useState(
-      () => !initial && new URLSearchParams(location.search).has("host"),
-    );
+    [host, H] = useState(hosting);
   async function submit(e) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -184,7 +182,7 @@ export default function PrivateRoom({ send, back, initial, recover }) {
         onClick={() => {
           E("");
           if (profiles) P(null);
-          else if (host) H(false);
+          else if (host && !hosting) H(false);
           else back();
         }}
       >
