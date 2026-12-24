@@ -20,7 +20,7 @@ export async function POST(req) {
         ? rehearsal(b.token, b.story === true)
         : room(b.token)
       : null;
-    if (initial) initial.story = b.story === true;
+    if (initial) initial.story = b.action === "create" || b.story === true;
     if (initial?.story && b.action === "create" && b.edition != null)
       initial.family = importEdition(b.edition, b.eligible, b.categories);
     if (initial?.family && typeof b.dedication === "string")

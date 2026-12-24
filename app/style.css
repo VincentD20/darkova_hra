@@ -926,8 +926,3 @@ html[data-motion="off"] .director {
   .giftRules span {padding:6px 2px;text-wrap:balance}
   .panel .giftIntro button {margin:8px 0 0;padding:9px 14px}
 }
-.menu .classicModes {display:flex;justify-content:space-around;align-items:center}
-.opening .menu .classicModes button,.opening .menu .classicModes a {
-  font:600 14px var(--display);color:#b1ddff;background:none;box-shadow:none;
-  padding:6px;min-height:40px;border:none;display:flex;align-items:center;
-}

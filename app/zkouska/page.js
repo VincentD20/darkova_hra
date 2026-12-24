@@ -1,4 +1,5 @@
-import GameScreen from "../game-screen";
+import { redirect } from "next/navigation";
+
 export default function Rehearsal() {
-  return <GameScreen demo />;
+  redirect("/pribeh");
 }

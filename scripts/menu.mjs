@@ -26,7 +26,30 @@ try {
   }
   await page.getByText(/Rodinná hra/).click();
   await page.locator("input[name=pack]").waitFor();
-  console.log("PASS menu on five screen sizes");
+  await page.getByText("← Zpět").click();
+  await page.getByText(/Soukromá hra/).click();
+  await page.getByText("Jsem hostitel").click();
+  await page.locator("input[name=pack]").waitFor();
+  await page.getByText("← Zpět").click();
+  await page.getByText("Vrátit se osobním kódem").click();
+  await page.getByText("← Hlavní menu").click();
+  await page.getByText(/Připojit se/).click();
+  await page.getByPlaceholder("Tvoje přezdívka").waitFor();
+  await page.getByText("← Hlavní menu").click();
+  await page.getByText(/Nastavení/).click();
+  const motion=page.getByLabel("Omezit animace");
+  await motion.click();
+  await motion.click();
+  await page.getByText("Hotovo").click();
+  assert.equal(await page.locator(".menu").getByText(/Původní/).count(),0);
+  await page.getByText(/Harmony Live · Sólo/).click();
+  await page.waitForURL("**/pribeh");
+  await page.getByText("← Hlavní menu").click();
+  await page.locator(".menu").waitFor();
+  await page.goto(new URL("/zkouska",url).href);
+  await page.waitForURL("**/pribeh");
+  await page.getByText("Spustit zkoušku").waitFor();
+  console.log("PASS menu, family host, invite, recovery, settings, solo and archived route");
 } finally {
   await browser.close();
 }

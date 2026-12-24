@@ -27,17 +27,13 @@ Ve Vercelu připoj databázi Supabase k projektu hry pro prostředí Production.
 
 Pro databáze na subdoménách supabase.com a supabase.co používá sestavení i server navíc veřejný kořenový certifikát [Supabase Root 2021 CA](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt). Před koncem platnosti 26. 4. 2031 ověř aktuální certifikát u Supabase a při výměně aktualizuj i otisk v database.test.js.
 
-## Zkouška a první kapitola
+## Zkouška a archiv
 
-Na /zkouska klikni na **Spustit zkoušku**. Každá zkouška má vlastní místnost a samostatný klíč v kartě prohlížeče. Přepínej mezi TV a čtyřmi hráči. Šipka před názvem místnosti přenese vybranou postavu k úkolu. Ostatní hlasy při hlasování doplní hra. K běžným místnostem zkouška žádný zvláštní přístup nedává.
-
-V archivu obnov záznam, hlasuj a pokračuj do studia. Vyber hráče a ve vysílači nalaď součet, v laboratoři obrať pořadí symbolů. Každá postava může jednou skočit k osobnímu úkolu. Pokud oba úkoly vyřešili všichni, hra vyhlásí výsledky. Po alespoň jednom řešení každého úkolu může kapitolu uzavřít i hostitel na TV. Shodné nejvyšší skóre znamená společné vítězství. Jde o samostatnou první kapitolu.
-
-Kontrolní režim ověří příkaz `node scripts/rehearsal.mjs` proti lokálnímu serveru na portu 3000 nebo PORT.
+Na /pribeh vyber **Spustit zkoušku**. Starý odkaz /zkouska sem přesměruje. Původní verze je uložená pod značkou `archive/studio-v1`.
 
 ## Hostitel a veřejná TV
 
-V hlavním menu vyber **Vytvořit hru**. Hostitelská karta řídí hru. Z lobby otevři **Otevřít TV bez ovládání** a přesuň tuto kartu na veřejnou obrazovku. Odkaz na TV obsahuje samostatný klíč pouze pro sledování, který nesdílej mimo skupinu. Pro hráče použij QR kód nebo **Kopírovat odkaz**. Hostitel může zvolit **Hrát v nové kartě** a připojit se jako hráč.
+V hlavním menu vyber **Rodinná hra** a nahraj dokument D10. Pro běžnou skupinu bez dokumentu vyber **Harmony Live**. Hostitelská karta řídí hru. Z lobby otevři **Otevřít TV bez ovládání** a přesuň tuto kartu na veřejnou obrazovku. Odkaz na TV obsahuje samostatný klíč pouze pro sledování, který nesdílej mimo skupinu. Pro hráče použij QR kód nebo **Kopírovat odkaz**. Hostitel může zvolit **Hrát v nové kartě** a připojit se jako hráč.
 
 V lobby lze potvrdit připravenost. Ke startu potřebuješ čtyři hráče online. Nabídka Nastavení umožňuje měnit zvuk tlačítek a omezit pohyb, na podporovaných zařízeních také zapnout vibrace a celou obrazovku.
 
@@ -49,7 +45,7 @@ V každé původní místnosti jsou průchody podél levé strany směrem na sev
 
 ## Harmony Live · příběhové fáze I až IV
 
-V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojení hráčů, QR i oddělená TV fungují stejně jako v původním režimu. **Vytvořit hru** nadále spouští původní prototyp.
+V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojení hráčů, QR i oddělená TV fungují stejně jako v původním režimu. **Rodinná hra** a nahraj dokument D10. Pro běžnou skupinu bez dokumentu vyber **Harmony Live** nadále spouští původní prototyp.
 
 Sólový náhled na /pribeh používá samostatnou relaci. Vyber **Spustit zkoušku**, sleduj trasu nebo klikni na **K cíli**. Interakci potvrdíš tlačítkem nebo E. Přes **Zkouška +** můžeš měnit pohled. Ke změně scény tu stačí jeden hráč. Na TV i ve zkoušce lze zapnout hudbu.
 
@@ -57,9 +53,9 @@ Scény S01–S04 končí splněním úkolů, uplynutím limitu nebo zásahem hos
 
 ## Odezva a pohyb
 
-Nové sólové relace /pribeh a /zkouska běží po načtení přímo v prohlížeči a ukládají se v aktuální kartě. Dříve vytvořená síťová zkouška zůstane dostupná do restartu. Pro přechod na místní simulaci použij **Od začátku**. V Harmony Live tlačítko **Jít k cíli** vede po žluté trase, ruční pohyb automatickou chůzi zruší. E potvrdí dostupnou interakci. V sólu lze také přeskočit přesun pomocí **K cíli**.
+Nové sólové relace /pribeh běží po načtení přímo v prohlížeči a ukládají se v aktuální kartě. Dříve vytvořená síťová zkouška zůstane dostupná do restartu. Pro přechod na místní simulaci použij **Od začátku**. V Harmony Live tlačítko **Jít k cíli** vede po žluté trase, ruční pohyb automatickou chůzi zruší. E potvrdí dostupnou interakci. V sólu lze také přeskočit přesun pomocí **K cíli**.
 
-Multiplayer zobrazuje pohyb ihned a posílá časované vstupy po dávkách. Server kontroluje rychlost i zdi a vrací potvrzenou polohu. Při dlouhém výpadku se pohyb může zastavit nebo opravit podle serveru. Test `node scripts/responsiveness.mjs` ověřuje sólovou navigaci bez herního API, `npm run smoke` zahrnuje zadrženou síťovou odpověď. Oba potřebují spuštěný server na portu 3000 nebo PORT.
+Multiplayer zobrazuje pohyb ihned a posílá časované vstupy po dávkách. Server kontroluje rychlost i zdi a vrací potvrzenou polohu. Při dlouhém výpadku se pohyb může zastavit nebo opravit podle serveru. Test `node scripts/responsiveness.mjs` ověřuje sólovou navigaci bez herního API, `node scripts/lobby-network.mjs` zahrnuje zadrženou síťovou odpověď. Oba potřebují spuštěný server na portu 3000 nebo PORT.
 
 ### Herní terminály a přechody
 

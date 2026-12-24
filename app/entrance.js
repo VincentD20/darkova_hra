@@ -359,10 +359,6 @@ export function Entrance({ demo, send, prologue }) {
             <span>⚙</span> Nastavení
           </button>
           <a href="/pribeh">Harmony Live · Sólo →</a>
-          <div className="classicModes">
-            <button onClick={() => send("create")}>Původní hra</button>
-            <a href="/zkouska">Původní zkouška →</a>
-          </div>
         </div>
       )}
     </section>
