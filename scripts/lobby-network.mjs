@@ -17,8 +17,15 @@ try {
     return res.json();
   }
   const { code, token } = await request("create", { story: true });
-  let count = 0;
+  let count = 0,
+    joins = 0;
   await p.route("**/api", async (route) => {
+    if (route.request().postDataJSON().action === "join" && ++joins === 1) {
+      // Drop the reply after the server has assigned the seat.
+      const joined = await route.fetch();
+      assert.equal(joined.status(), 200);
+      return route.abort("connectionreset");
+    }
     if (route.request().postDataJSON().action === "sync") {
       count++;
       if (count === 1) await new Promise((r) => setTimeout(r, 6400));
@@ -39,6 +46,7 @@ try {
   await p.getByText(/Server je vytížený/).waitFor();
   await p.locator('aside[role="alert"]').waitFor({ state: "detached" });
   assert.ok(count >= 4);
+  assert.equal(joins, 2);
   await p.getByText("Jsem připraven").click();
   await p.getByText(/Připraven · zrušit/).waitFor();
   const after = await request("sync", { code, token });

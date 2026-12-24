@@ -1,4 +1,5 @@
 // Run against a local server with no external database. Never log the payload.
+import { randomBytes } from "node:crypto";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const edition = await readFile(process.env.FAMILY_DOCUMENT, "utf8");
@@ -36,7 +37,15 @@ for (const size of [4, 5, 6]) {
   for (const a of profiles.slice(-size)) {
     const data = { code, familyProfileId: a.id };
     await request("join", data, 400);
-    const view = await request("join", { ...data, invite });
+    const joinKey = randomBytes(24).toString("hex");
+    const view = await request("join", { ...data, invite, joinKey });
+    const retry = await request("join", { ...data, invite, joinKey });
+    assert.ok(
+      view.token === retry.token &&
+        view.recovery === retry.recovery &&
+        !JSON.stringify(retry).includes(joinKey),
+    );
+    await request("join", { ...data, joinKey }, 400);
     assert.ok(!view.invite && !view.profiles);
     await request("join", { ...data, invite }, 400);
     assert.ok(!view.tickets && view.players[view.me].profile.bio);

@@ -169,19 +169,38 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           g.saved = performance.now();
         }
       } else {
-        const res = await fetch("/api", {
-          method: "POST",
-          body: JSON.stringify(request),
-          signal: AbortSignal.timeout(g.view?.phase === "play" ? 6000 : 10000),
-        });
-        if (res.status >= 500 || res.status === 429) {
-          serverIssue =
-            res.status === 429
-              ? "Server je vytížený."
-              : "Server je dočasně nedostupný.";
-          throw Error();
+        if (action === "join") request.joinKey = newToken();
+        const body = JSON.stringify(request);
+        const transmit = async () => {
+          const res = await fetch("/api", {
+            method: "POST",
+            body,
+            signal: AbortSignal.timeout(
+              g.view?.phase === "play" ? 6000 : 10000,
+            ),
+          });
+          if (res.status >= 500 || res.status === 429) {
+            serverIssue =
+              res.status === 429
+                ? "Server je vytížený."
+                : "Server je dočasně nedostupný.";
+            throw Error();
+          }
+          return res.json();
+        };
+        try {
+          data = await transmit();
+        } catch (error) {
+          // Only repeat a join carrying the same one-time key. Never replay
+          // game decisions, votes or lobby toggles after an uncertain result.
+          if (action !== "join") throw error;
+          fail("Čekám na potvrzení místa. Zkouším připojení znovu…");
+          await new Promise((resolve) =>
+            setTimeout(resolve, 700 + Math.random() * 400),
+          );
+          serverIssue = "";
+          data = await transmit();
         }
-        data = await res.json();
       }
       g.failures = 0;
       g.retryAt = 0;

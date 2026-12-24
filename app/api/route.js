@@ -48,6 +48,23 @@ export async function POST(req) {
           { headers: { "Cache-Control": "no-store" } },
         );
       }
+      // A retry can arrive after the first join committed but its HTTP
+      // response was lost. Keep this secret out of all room snapshots.
+      const joining =
+        b.action === "join" &&
+        !r.rehearsal &&
+        typeof b.joinKey === "string" &&
+        /^[a-f0-9]{48}$/.test(b.joinKey);
+      const prior = joining && r.players.find((p) => p.joinKey === b.joinKey);
+      if (prior) {
+        const sameProfile = r.family
+          ? r.family.invite === b.invite &&
+            prior.familyProfileId === b.familyProfileId
+          : typeof b.name === "string" && prior.name === b.name.trim();
+        if (!sameProfile || prior.joinUntil < Date.now())
+          throw Error("Připoj se znovu.");
+        b.token = prior.token;
+      }
       // Recovery keys are independent of room invitations and TV access.
       if (b.action === "recover") {
         if (
@@ -60,15 +77,25 @@ export async function POST(req) {
         if (!player && r.recovery !== b.key)
           throw Error("Neplatný osobní kód.");
         b.token = randomBytes(24).toString("hex");
-        if (player) player.token = b.token;
-        else r.host = b.token;
+        if (player) {
+          player.token = b.token;
+          delete player.joinKey;
+          delete player.joinUntil;
+        } else r.host = b.token;
       }
       const view = r.rehearsal
         ? preview(r, b)
         : play(
             r,
-            b.action === "recover" ? { action: "sync", token: b.token } : b,
+            b.action === "recover" || prior
+              ? { action: "sync", token: b.token }
+              : b,
           );
+      if (joining && !prior) {
+        const joined = r.players[view.me];
+        joined.joinKey = b.joinKey;
+        joined.joinUntil = Date.now() + 60000;
+      }
       if (b.action === "reset" && view.admin && !r.rehearsal && r.family) {
         r.family.invite = randomBytes(6).toString("hex");
         view.tvKey = r.tvKey = randomBytes(24).toString("hex");
