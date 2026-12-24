@@ -89,6 +89,7 @@ const clues = [
 function check(ok, msg = "Akce není dostupná.") {
   if (!ok) throw new Error(msg);
 }
+const lobbyGrace = 15000;
 export function play(r, b, now = Date.now()) {
   const { action, token, vote, answer } = b;
   check(
@@ -136,7 +137,11 @@ export function play(r, b, now = Date.now()) {
     p || admin || (r.tvKey === token && action === "sync"),
     "Připoj se znovu.",
   );
-  if (p && (action !== "sync" || now - p.last >= 2000)) p.last = now;
+  if (
+    p &&
+    (action !== "sync" || now - p.last >= (r.phase === "lobby" ? 4000 : 2000))
+  )
+    p.last = now;
   if (action === "leaveLobby") {
     check(p && r.phase === "lobby", "Hra už začala. Zůstáváš připojený.");
     list.splice(list.indexOf(p), 1);
@@ -146,7 +151,7 @@ export function play(r, b, now = Date.now()) {
     check(admin && r.phase === "lobby" && Number.isInteger(b.seat));
     const at = list.findIndex((a) => a.seat === b.seat);
     check(
-      at >= 0 && now - list[at].last >= 6000,
+      at >= 0 && now - list[at].last >= lobbyGrace,
       "Místo je už volné nebo se hráč vrátil.",
     );
     list.splice(at, 1);
@@ -169,7 +174,7 @@ export function play(r, b, now = Date.now()) {
     check(
       admin &&
         r.phase === "lobby" &&
-        list.filter((a) => now - a.last < 6000).length >= 4,
+        list.filter((a) => now - a.last < lobbyGrace).length >= 4,
     );
     if (r.family)
       for (let k = list.length - 1; k > 0; k--) {
@@ -305,7 +310,7 @@ export function play(r, b, now = Date.now()) {
       name,
       x,
       y,
-      online: now - last < 6000,
+      online: now - last < (r.phase === "lobby" ? lobbyGrace : 6000),
       ready: !!ready,
       voted: vote != null,
     })),

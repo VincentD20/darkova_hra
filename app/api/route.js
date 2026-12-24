@@ -1,5 +1,6 @@
 import { importEdition, decorateRoom, familyActions, remix } from "./edition";
 import { preview, rehearsal } from "./rehearsal";
+import { snapshot } from "./presence";
 import { connect } from "../../database";
 import { randomBytes, randomInt } from "node:crypto";
 import { room, play } from "../game";
@@ -88,25 +89,25 @@ export async function POST(req) {
         { headers: { "Cache-Control": "no-store" } },
       );
     }
-    // Pure snapshots do not need a row lock. If a heartbeat or a timer
-    // advances state, replay on the locked row to avoid losing other updates.
-    if (db && b.action === "sync" && !b.inputs?.length) {
-      const [row] =
-        await db`select state from public.metropolis where code=${code}`;
-      if (!row) throw Error("Místnost nenalezena.");
-      const before = JSON.stringify(row.state);
-      const result = run(row.state);
-      if (before === JSON.stringify(row.state)) return result;
+    if (db && create) {
+      // Include the first recovery key in the insert, before replying to the host.
+      const result = run(initial);
+      await db`insert into public.metropolis(code,state) values (${code},${db.json(initial)})`;
+      return result;
+    }
+    if (
+      db &&
+      (b.action === "profiles" || (b.action === "sync" && !b.inputs?.length))
+    ) {
+      const result = await snapshot(db, code, b.token, run);
+      if (result) return result;
     }
     if (db)
       return await db.begin(async (sql) => {
-        if (create)
-          await sql`insert into public.metropolis(code,state) values (${code},${sql.json(initial)})`;
         const [row] =
           await sql`select state from public.metropolis where code=${code} for update`;
         const result = run(row?.state);
-        if (!create)
-          await sql`update public.metropolis set state=${sql.json(row.state)} where code=${code}`;
+        await sql`update public.metropolis set state=${sql.json(row.state)} where code=${code}`;
         return result;
       });
     if (process.env.VERCEL) throw Error("Chybí připojení k databázi.");
@@ -116,10 +117,18 @@ export async function POST(req) {
     }
     return run(rooms.get(code));
   } catch (e) {
+    if (e.code) {
+      // Never log the body, DB URL, family text or credentials.
+      console.error("Room database request failed", e.code);
+      return Response.json(
+        { error: "Databáze je dočasně nedostupná." },
+        { status: 503 },
+      );
+    }
     return Response.json(
       {
         error:
-          e.code || e instanceof SyntaxError
+          e instanceof SyntaxError
             ? "Chyba požadavku nebo databáze."
             : e.message,
       },

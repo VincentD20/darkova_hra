@@ -167,7 +167,7 @@ export default function GameScreen({
             {!demo && s.phase !== "lobby" && " · KÓD " + s.code}
           </small>
           {s.phase === "lobby" ? (
-            <Lobby s={s} send={send} />
+            <Lobby s={s} send={send} error={error} />
           ) : (
             <>
               {s.phase !== "play" && s.clue && <p>Vzpomínka · {s.clue}</p>}

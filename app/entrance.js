@@ -365,7 +365,7 @@ export function Entrance({ demo, send, prologue }) {
   );
 }
 
-export function Lobby({ s, send }) {
+export function Lobby({ s, send, error }) {
   const url =
     location.origin + "/?room=" + s.code + (s.family ? "&private=1" : "");
   const [copy, setCopy] = useState("");
@@ -378,7 +378,13 @@ export function Lobby({ s, send }) {
   return (
     <div className="lobby">
       {s.giftIntro && (
-        <GiftIntro s={s} send={send} start={start} online={online} />
+        <GiftIntro
+          error={error}
+          s={s}
+          send={send}
+          start={start}
+          online={online}
+        />
       )}
       <div className="invite">
         <div>
@@ -545,7 +551,7 @@ export function Lobby({ s, send }) {
   );
 }
 
-function GiftIntro({ s, send, start, online }) {
+function GiftIntro({ s, send, start, online, error }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -583,6 +589,7 @@ function GiftIntro({ s, send, start, online }) {
           strokeWidth="2"
         />
       </svg>
+      {error && <p role="alert">{error}</p>}
       <h2 id="giftTitle">Mám pro vás dárek.</h2>
       <p>
         Letos vám dávám jeden společný večer. Hrdinové téhle hry jsme my.

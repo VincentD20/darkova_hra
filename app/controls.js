@@ -129,6 +129,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       inputs,
       ...extra,
     };
+    let serverIssue = "";
     try {
       let data;
       if (demo && prologue && action === "resumeSolo") {
@@ -171,10 +172,19 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         const res = await fetch("/api", {
           method: "POST",
           body: JSON.stringify(request),
-          signal: AbortSignal.timeout(5500),
+          signal: AbortSignal.timeout(g.view?.phase === "play" ? 6000 : 10000),
         });
+        if (res.status >= 500 || res.status === 429) {
+          serverIssue =
+            res.status === 429
+              ? "Server je vytížený."
+              : "Server je dočasně nedostupný.";
+          throw Error();
+        }
         data = await res.json();
       }
+      g.failures = 0;
+      g.retryAt = 0;
       if (data.error) {
         if (
           background &&
@@ -232,20 +242,41 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
             : "Uloženo v prohlížeči"
           : "Uloženo na serveru";
       g.session = session;
+      // Stagger lobby polling after each response, including user actions.
+      // Keep input batches independent from idle refreshes during play.
+      g.refreshAt =
+        data.phase === "lobby"
+          ? performance.now() + 1150 + Math.random() * 350
+          : 0;
       if (!g.local && g.noTabSave) data.noTabSave = true;
       render(predict(data, g.inputs));
       fail("");
     } catch {
+      if (!g.local && g.session) {
+        g.failures = (g.failures ?? 0) + 1;
+        g.retryAt =
+          performance.now() +
+          Math.min(4500, 450 * 2 ** Math.min(4, g.failures - 1)) +
+          Math.random() * 350;
+        if (background) {
+          const reason =
+            serverIssue ||
+            (navigator.onLine === false
+              ? "Zařízení je offline."
+              : "Odezva hry se zpozdila.");
+          fail(reason + " Zkouším spojení znovu…");
+          return;
+        }
+      }
       fail(
         action === "resumeSolo"
           ? "Uloženou zkoušku nelze načíst. Můžeš spustit novou."
           : g.local
             ? "Akce není dostupná."
             : !g.session
-              ? "Server neodpověděl. Zkontroluj připojení a zkus to znovu."
-              : background
-                ? "Spojení přerušeno. Obnovuji spojení…"
-                : "Potvrzení nedorazilo. Po obnovení spojení zkontroluj, zda se akce uložila.",
+              ? serverIssue ||
+                "Server neodpověděl. Zkontroluj připojení a zkus to znovu."
+              : "Potvrzení nedorazilo. Po obnovení spojení zkontroluj, zda se akce uložila.",
       );
     } finally {
       g.busy = false;
@@ -377,10 +408,18 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       }
       if (
         !g.busy &&
+        now >= (g.retryAt ?? 0) &&
         (g.inputs.length
           ? !length || now - sent >= (g.local ? 95 : 120)
-          : now - sent >=
-            (g.local ? 500 : g.view?.phase === "play" ? 320 : 650))
+          : now >= (g.refreshAt ?? 0) &&
+            now - sent >=
+              (g.local
+                ? 500
+                : g.view?.paused
+                  ? 850
+                  : g.view?.phase === "play"
+                    ? 420
+                    : 650))
       ) {
         sent = now;
         send(g.inputs.length ? "move" : "sync");
@@ -395,6 +434,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         g.session &&
         !g.local &&
         !g.busy &&
+        performance.now() >= (g.retryAt ?? 0) &&
         g.view?.me >= 0
       )
         send("sync");
@@ -403,6 +443,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (document.hidden) stop();
       else if (g.session && !g.busy) send("sync");
     }
+    window.addEventListener("online", visibility);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", key);
@@ -412,6 +453,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     return () => {
       cancelAnimationFrame(frame);
       clearInterval(heartbeat);
+      window.removeEventListener("online", visibility);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("keydown", key);
       window.removeEventListener("keyup", key);
