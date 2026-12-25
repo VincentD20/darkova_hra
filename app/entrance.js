@@ -1,3 +1,4 @@
+import Prologue from "./prologue";
 import { TicketPrinter, Spotlight } from "./passes";
 import { Portrait } from "./celebration";
 import PrivateRoom from "./private-room";
@@ -215,6 +216,10 @@ export function Entrance({ demo, send, prologue }) {
       );
     }
   }, [demo]);
+  if (screen === "film")
+    return (
+      <Prologue host finish={() => send("demo")} back={() => show("home")} />
+    );
   return (
     <section className="entrance">
       <article>
@@ -316,7 +321,7 @@ export function Entrance({ demo, send, prologue }) {
           <h2>{prologue ? "Harmony Live · 19 scén" : "Zkouška pro jednoho"}</h2>
           <p>
             {prologue
-              ? "Vypravěč · Když v Metropolis poprvé pustili vodu, lidé tleskali. Když HARMONY rozjela vlaky, taky jsem tleskal. Dneska je na náměstí festival. Ve 12:04 tam zmizí jedna žena. A vy si ji budete pamatovat."
+              ? "Metropolis slaví výročí obnovy. V rodinném albu zůstala fotografie z poslední noci starého světa."
               : "Ovládej čtyři postavy i TV ve vlastní místnosti. Ostatní hlasy doplní hra."}
           </p>
           {prologue && (
@@ -334,7 +339,7 @@ export function Entrance({ demo, send, prologue }) {
                 !hasSave ||
                 confirm("Spustit novou zkoušku a přepsat uloženou sólo hru?")
               )
-                send("demo");
+                prologue ? show("film") : send("demo");
             }}
           >
             {ready ? "Spustit zkoušku" : "Načítám hru…"}
@@ -376,8 +381,23 @@ export function Lobby({ s, send, error }) {
   const online = s.players.filter((p) => p.online).length;
   const offline = s.players.length - online;
   function start() {
-    if (!offline || confirm("Zahájit hru i s offline hráči?")) send("start");
+    if (!offline || confirm("Zahájit hru i s offline hráči?")) send("cinema");
   }
+  if (s.cinemaMs != null)
+    return (
+      <Prologue
+        elapsed={s.cinemaMs}
+        host={s.admin}
+        online={online}
+        finish={() => send("start")}
+        back={
+          s.family || s.party
+            ? () => send("presentGift", { open: false })
+            : null
+        }
+        error={error}
+      />
+    );
   return (
     <div className="lobby">
       {s.giftIntro && (

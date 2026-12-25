@@ -39,6 +39,7 @@ try {
   const key = await players[0].locator(".returnKey code").textContent();
   await host.getByText("Představit dárek").click();
   await host.getByText("Zahájit přenos").click();
+  await host.getByText("Přeskočit film").click();
   await Promise.all(players.map((p) => p.locator(".actor.local").waitFor()));
   await host.getByText("Pauza", { exact: true }).click();
   await host.getByText("Pokračovat", { exact: true }).waitFor();

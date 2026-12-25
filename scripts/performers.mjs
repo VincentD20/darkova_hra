@@ -23,6 +23,7 @@ try {
   );
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Spustit zkoušku");
+  await click("Přeskočit film");
   const actor = p.locator(".actor.local .performer");
   await actor.waitFor();
   for (const [key, face] of [

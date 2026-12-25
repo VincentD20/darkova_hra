@@ -176,6 +176,16 @@ export function play(r, b, now = Date.now()) {
         typeof b.open === "boolean",
     );
     r.presentingGift = b.open;
+    if (!b.open) delete r.cinemaAt;
+  }
+  if (action === "cinema") {
+    check(
+      admin &&
+        r.story &&
+        r.phase === "lobby" &&
+        list.filter((a) => now - a.last < lobbyGrace).length >= 4,
+    );
+    r.cinemaAt ??= now;
   }
   if (action === "start") {
     check(
@@ -188,6 +198,7 @@ export function play(r, b, now = Date.now()) {
         const j = Math.floor(Math.random() * (k + 1));
         [list[k], list[j]] = [list[j], list[k]];
       }
+    delete r.cinemaAt;
     delete r.presentingGift;
     assign(list);
     for (const a of list) a.moved = now - 100;
@@ -236,6 +247,7 @@ export function play(r, b, now = Date.now()) {
   if (action === "reset") {
     check(admin);
     delete r.festival;
+    delete r.cinemaAt;
     delete r.presentingGift;
     Object.assign(r, room(token));
     return play(r, { action: "sync", token }, now);
@@ -312,6 +324,7 @@ export function play(r, b, now = Date.now()) {
   }
   return {
     admin,
+    cinemaMs: r.cinemaAt == null ? undefined : Math.max(0, now - r.cinemaAt),
     tvKey: admin ? r.tvKey : undefined,
     mission: p && p.team ? privateMission(p) : null,
     published: r.published,

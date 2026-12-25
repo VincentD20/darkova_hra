@@ -20,6 +20,8 @@ try {
         const begin = performance.now();
         button.click();
         const frame = () => new Promise(requestAnimationFrame);
+        while (!document.querySelector(".filmActions")) await frame();
+        document.querySelector(".filmActions button:last-child").click();
         while (!document.querySelector(".actor.local")) await frame();
         const el = document.querySelector(".actor.local");
         const t = performance.now(),

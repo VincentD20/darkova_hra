@@ -14,6 +14,7 @@ try {
   await p.goto("http://localhost:" + (process.env.PORT || 3000) + "/pribeh");
   const tap = (name) => p.getByRole("button", { name, exact: true }).tap();
   await tap("Spustit zkoušku");
+  await tap("Přeskočit film");
   const pad = p.locator(".stick"),
     actor = p.locator(".actor.local");
   await pad.waitFor();

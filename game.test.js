@@ -152,3 +152,20 @@ test("Čekárna uvolní místo při odchodu a chrání nové i znovu připojené
   assert.equal(r.players.length, 1);
   assert.equal(r.players[0].name, "Druhý");
 });
+
+test("Společný film drží lobby a při opakovaném požadavku se nevrací na začátek", () => {
+  const token = (i) => String(i).repeat(48);
+  const r = room(token(0));
+  r.story = true;
+  const act = (i, action, now = 1000) =>
+    play(r, { token: token(i), action, name: "Hráč " + i }, now);
+  assert.throws(() => act(0, "cinema"));
+  for (let i = 1; i <= 4; i++) act(i, "join");
+  assert.throws(() => act(1, "cinema"));
+  assert.equal(act(0, "cinema").phase, "lobby");
+  assert.equal(act(0, "cinema", 3000).cinemaMs, 2000);
+  assert.equal(act(2, "sync", 4000).cinemaMs, 3000);
+  assert.equal(r.festival, undefined);
+  assert.equal(act(0, "start", 5000).phase, "play");
+  assert.equal(r.cinemaAt, undefined);
+});

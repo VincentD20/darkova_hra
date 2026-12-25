@@ -17,6 +17,7 @@ try {
   await p.waitForTimeout(500);
   const click = (name) => p.getByRole("button", { name, exact: true }).click();
   await click("Spustit zkoušku");
+  await click("Přeskočit film");
   await p.locator(".actor.local").waitFor();
   const stats = await p.evaluate(async () => {
     const el = document.querySelector(".actor.local");

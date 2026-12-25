@@ -75,6 +75,19 @@ try {
   await host.getByText("Představit dárek").click();
   await mobile.locator("dialog[open]").waitFor();
   await host.getByText("Zahájit přenos").click();
+  for (const p of [host, mobile, tv]) {
+    await p.locator("dialog.prologue[open]").waitFor();
+    assert.equal(
+      await p.getByText("Přeskočit film").count(),
+      Number(p === host),
+    );
+  }
+  await mobile.waitForTimeout(2000);
+  await mobile.reload();
+  await mobile.waitForFunction(
+    () => document.querySelector(".prologue video")?.currentTime > 1,
+  );
+  await host.getByText("Přeskočit film").click();
   for (const p of [host, mobile, tv])
     await p.locator("dialog.giftIntro").waitFor({ state: "detached" });
   await host.getByText("Pauza", { exact: true }).click();

@@ -19,6 +19,7 @@ try {
       "/pribeh",
   );
   await button("Spustit zkoušku").tap();
+  await button("Přeskočit film").tap();
   const tap = async (name) => button(name).tap();
   await tap("Zkouška +");
   await tap("Scéna 5");

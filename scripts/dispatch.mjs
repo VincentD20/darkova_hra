@@ -18,6 +18,7 @@ try {
       "/pribeh",
   );
   await button("Spustit zkoušku").tap();
+  await button("Přeskočit film").tap();
   await button("✧ Bára").tap();
   await button("Jít k cíli").tap();
   await button("Oslovit Báru").tap();

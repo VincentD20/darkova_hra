@@ -15,6 +15,7 @@ try {
       (process.env.REVISION ? "?rev=" + process.env.REVISION : ""),
   );
   await button("Spustit zkoušku").click();
+  await button("Přeskočit film").click();
   await p.getByText("Vypravěč", { exact: true }).waitFor();
   await p.locator(".map").waitFor();
   if (process.env.CAPTURE) {

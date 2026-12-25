@@ -20,6 +20,7 @@ try {
       "/pribeh",
   );
   await button("Spustit zkoušku").tap();
+  await button("Přeskočit film").tap();
   await page.keyboard.press("i");
   await page.getByRole("dialog", { name: "Batoh" }).waitFor();
   await page.keyboard.press("Escape");
