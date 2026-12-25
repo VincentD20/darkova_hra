@@ -1,3 +1,4 @@
+import { isOnline } from "./connection.js";
 import { point, inReach } from "./plan.js";
 
 const hints = {
@@ -41,7 +42,7 @@ export function special(p, i, r, b, time) {
       !other?.task ||
       other === p ||
       other.complete ||
-      time - other.last >= 6000
+      !isOnline(time, other.last)
     )
       return;
     other.task.relay = hint;

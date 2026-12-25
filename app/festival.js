@@ -1,3 +1,4 @@
+import { isOnline } from "./connection.js";
 import { patrol, watch } from "./patrol.js";
 import { broadcast, channel } from "./transmission.js";
 import { rooms, examine } from "./negative.js";
@@ -499,7 +500,7 @@ export function festival(r, b, p, admin, now) {
       name,
       x,
       y,
-      online: now - last < 6000,
+      online: isOnline(now, last),
     })),
     story: {
       scene: current,

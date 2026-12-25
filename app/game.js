@@ -1,3 +1,4 @@
+import { isOnline } from "./connection.js";
 import { consume } from "./motion.js";
 import { festival } from "./festival.js";
 import { assign, station, privateMission, results } from "./chapter.js";
@@ -89,7 +90,6 @@ const clues = [
 function check(ok, msg = "Akce není dostupná.") {
   if (!ok) throw new Error(msg);
 }
-const lobbyGrace = 15000;
 export function play(r, b, now = Date.now()) {
   const { action, token, vote, answer } = b;
   check(
@@ -155,7 +155,7 @@ export function play(r, b, now = Date.now()) {
     check(admin && r.phase === "lobby" && Number.isInteger(b.seat));
     const at = list.findIndex((a) => a.seat === b.seat);
     check(
-      at >= 0 && now - list[at].last >= lobbyGrace,
+      at >= 0 && !isOnline(now, list[at].last, "lobby"),
       "Místo je už volné nebo se hráč vrátil.",
     );
     list.splice(at, 1);
@@ -183,7 +183,7 @@ export function play(r, b, now = Date.now()) {
       admin &&
         r.story &&
         r.phase === "lobby" &&
-        list.filter((a) => now - a.last < lobbyGrace).length >= 4,
+        list.filter((a) => isOnline(now, a.last, "lobby")).length >= 4,
     );
     r.cinemaAt ??= now;
   }
@@ -191,7 +191,7 @@ export function play(r, b, now = Date.now()) {
     check(
       admin &&
         r.phase === "lobby" &&
-        list.filter((a) => now - a.last < lobbyGrace).length >= 4,
+        list.filter((a) => isOnline(now, a.last, "lobby")).length >= 4,
     );
     if (r.family || r.party)
       for (let k = list.length - 1; k > 0; k--) {
@@ -340,7 +340,7 @@ export function play(r, b, now = Date.now()) {
       name,
       x,
       y,
-      online: now - last < (r.phase === "lobby" ? lobbyGrace : 6000),
+      online: isOnline(now, last, r.phase),
       ready: !!ready,
       voted: vote != null,
     })),

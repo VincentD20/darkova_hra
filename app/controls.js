@@ -1,3 +1,4 @@
+import { playTimeoutMs } from "./connection.js";
 import { useEffect, useRef, useState } from "react";
 import { move } from "./game";
 import { walker, access, walkingRoute, inReach } from "./plan";
@@ -176,7 +177,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
             method: "POST",
             body,
             signal: AbortSignal.timeout(
-              g.view?.phase === "play" ? 6000 : 10000,
+              g.view?.phase === "play" ? playTimeoutMs : 10000,
             ),
           });
           if (res.status >= 500 || res.status === 429) {
@@ -266,7 +267,9 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       g.refreshAt =
         data.phase === "lobby"
           ? performance.now() + 1150 + Math.random() * 350
-          : 0;
+          : g.local
+            ? 0
+            : performance.now() + 80 + Math.random() * 80;
       if (!g.local && g.noTabSave) data.noTabSave = true;
       render(predict(data, g.inputs));
       fail("");
