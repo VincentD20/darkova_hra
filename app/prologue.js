@@ -59,7 +59,7 @@ export default function Prologue({
       setMs(Math.min(duration, time));
       const v = video.current;
       if (
-        v.readyState &&
+        v?.readyState &&
         !v.seeking &&
         Math.abs(v.currentTime * 1000 - time) > 900
       )

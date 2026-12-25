@@ -10,7 +10,7 @@ async function page(path = "", host = false) {
     viewport: host ? { width: 1366, height: 768 } : { width: 390, height: 844 },
   });
   p.setDefaultTimeout(60000);
-  p.on("pageerror", (e) => errors.push(e.name));
+  p.on("pageerror", (e) => errors.push(e.stack || e.message));
   await p.goto(url + path);
   return p;
 }
