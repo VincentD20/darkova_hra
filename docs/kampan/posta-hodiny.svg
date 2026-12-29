@@ -1,0 +1,68 @@
+<svg width="1000" height="620" viewBox="0 0 1000 620" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,sans-serif"><title>Po směru od horního bodu START následují K, R, D, P, A, E, M, S, T, V, O. Horní signál 5, 1, 4 po směru. Dolní 2, 5, 2 proti.</title>
+<circle cx="312" cy="309" r="298" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="312" cy="309" r="219" fill="#e6f0e9" stroke="#ffbc63" stroke-width="4"/>
+<circle cx="312" cy="309" r="94" fill="#102f40" stroke="none" stroke-width="3"/>
+<text x="312" y="68" font-size="47" fill="#ffbc63" font-weight="700" text-anchor="middle">•</text>
+<path d="M312 115L312 186" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="312" cy="115" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="440" y="102" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">K</text>
+<path d="M409 141L374 202" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="409" cy="141" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="535" y="196" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">R</text>
+<path d="M480 212L419 248" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="480" cy="212" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="569" y="325" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">D</text>
+<path d="M506 309L435 309" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="506" cy="309" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="535" y="453" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">P</text>
+<path d="M480 406L419 370" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="480" cy="406" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="440" y="548" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">A</text>
+<path d="M409 477L374 416" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="409" cy="477" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="312" y="582" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">E</text>
+<path d="M312 503L312 432" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="312" cy="503" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="184" y="548" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">M</text>
+<path d="M215 477L251 416" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="215" cy="477" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="89" y="454" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">S</text>
+<path d="M144 406L205 371" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="144" cy="406" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="55" y="325" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">T</text>
+<path d="M118 309L189 309" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="118" cy="309" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="89" y="196" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">V</text>
+<path d="M144 212L205 248" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="144" cy="212" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="183" y="102" font-size="47" fill="#fffae9" font-weight="700" text-anchor="middle">O</text>
+<path d="M215 141L250 202" fill="none" stroke="#97b6aa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="215" cy="141" r="10" fill="#196b66" stroke="none" stroke-width="3"/>
+<text x="312" y="319" font-size="32" fill="#ffbc63" font-weight="700" text-anchor="middle">START</text>
+<path d="M312 252V94m-19 20l19 -20l19 20" fill="none" stroke="#a84328" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<rect x="644" y="12" width="348" height="287" rx="18" fill="#e6f0e9" stroke="#196b66" stroke-width="3"/>
+<text x="818" y="61" font-size="34" fill="#102f40" font-weight="700" text-anchor="middle">VĚŽ</text>
+<text x="818" y="106" font-size="28" fill="#196b66" font-weight="700" text-anchor="middle">po směru</text>
+<circle cx="726.0" cy="150" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="772.0" cy="150" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="818.0" cy="150" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="864.0" cy="150" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="910.0" cy="150" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="818.0" cy="204" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="749.0" cy="258" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="795.0" cy="258" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="841.0" cy="258" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<circle cx="887.0" cy="258" r="16" fill="#102f40" stroke="none" stroke-width="3"/>
+<rect x="644" y="322" width="348" height="287" rx="18" fill="#e6f0e9" stroke="#196b66" stroke-width="3"/>
+<text x="818" y="371" font-size="34" fill="#102f40" font-weight="700" text-anchor="middle">MOLA</text>
+<text x="818" y="416" font-size="28" fill="#196b66" font-weight="700" text-anchor="middle">proti směru</text>
+<circle cx="795.0" cy="460" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="841.0" cy="460" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="726.0" cy="514" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="772.0" cy="514" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="818.0" cy="514" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="864.0" cy="514" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="910.0" cy="514" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="795.0" cy="568" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+<circle cx="841.0" cy="568" r="16" fill="#a84328" stroke="none" stroke-width="3"/>
+</svg>

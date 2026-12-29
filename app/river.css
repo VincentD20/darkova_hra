@@ -1,0 +1,57 @@
+.shore[data-step=lights] {
+  background:radial-gradient(ellipse at 42% 28%,#15384c 0,#081c2c 54%,#05131f 95%);
+}
+.shore .rvPage { width:100%; padding:0 0 12px; }
+.shore .rvPage h1 { margin:2px auto 6px; font-size:clamp(28px,3.35vw,64px); }
+.shore .rvPage .shLine { max-width:min(91%,63ch); margin:5px auto; font-size:clamp(19px,1.8vw,40px); }
+.shore .rvPage p { width:92%; max-width:76ch; margin:9px auto; }
+.rvStage { width:100%; margin:0 auto; position:relative; --chart:min(95%,94svh,1480px); }
+.rvStage svg { display:block; margin:auto; overflow:visible; width:var(--chart); }
+.rvSea { overflow:hidden; mask-image:linear-gradient(transparent,#000 13%,#000 85%,transparent); }
+.rvNames { width:var(--chart); margin:-2svh auto 0; display:flex; position:relative; justify-content:space-around; gap:4px; }
+.rvNames span { flex:1; color:#bcd8db; font-size:clamp(13px,1.1vw,22px); }
+.rvNames .lit { color:#ffe09f; }
+.rvBoat { transform:translateX(0); }
+.rvStage[data-docked=true] .rvBoat { transform:translateX(966px); }
+.rvStage[data-docked=true] .rvMist { opacity:.2; }
+.rvRadio { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:auto; }
+.rvRadio section { border:1px solid #85bebe4a; padding:14px; border-radius:14px; width:min(92%,350px); background:#0d2837; }
+.rvStrip { display:grid; grid-template-columns:1fr auto 34px 34px; text-align:left; gap:6px; align-items:center; margin:5px auto; }
+.rvStrip span { color:#c1ddde; font-size:14px; }
+.rvStrip b,.shore .rvDial button {
+  height:34px; font:600 24px/1 Georgia,serif; color:#bcd0d3; display:grid; place-items:center;
+  border-radius:6px; background:#051924; border:1px solid #44707e;
+}
+.rvStrip .on,.shore .rvDial button[aria-pressed=true] {
+  border-color:#ffd26e; background:radial-gradient(#fff6b8,#f4a444); color:#6b391c; box-shadow:0 0 14px #fbc35538;
+}
+.shore .rvRadio button { width:100%; padding:6px 9px; }
+.shore .rvShare { margin-top:5px; background:#204353; }
+.shore .rvRadio .rvSubmit:enabled { color:#232012; background:#ffcf80; border:1px solid #ffe6af; }
+.shore .rvRadio p { font-size:14px; margin:5px auto 0; }
+.rvDial { display:grid; grid-template-columns:1fr 1fr; gap:6px; width:144px; margin:10px auto; }
+.shore .rvDial button { height:54px; font-size:32px; }
+.personal .rvStage { --chart:min(95%,530px); }
+.personal .rvNames { display:none; }
+@media (max-width:740px) {
+  .shore .rvPage p { font-size:15px; line-height:1.35; }
+  .rvRadio { gap:8px; }
+  .rvRadio section { padding:8px 12px; }
+  .shore .rvPage h1 { margin:0; }
+  .rvDial { margin:7px auto; }
+  .shore.personal[data-step=lights] .shDock:not(:has(.shGo)) { display:none; }
+  .shore.personal .rvPage:not(:has(.rvStage[data-docked=true])) .rvStage { display:none; }
+  .rvNames { flex-wrap:wrap; }
+  .rvNames span { flex:1 1 28%; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion="off"]) .rvFloat { animation:rvBob 4s ease-in-out infinite alternate; }
+  html:not([data-motion="off"]) .rvReflection { animation:rvShine 3.2s ease-in-out infinite alternate; }
+  html:not([data-motion="off"]) .rvMist { animation:rvMist 17s ease-in-out infinite alternate; transition:opacity 1.8s; }
+  html:not([data-motion="off"]) .rvRay { transform-origin:982px 61px; animation:rvRay 9s ease-in-out infinite alternate; }
+  html:not([data-motion="off"]) .rvBoat { transition:transform 4.7s cubic-bezier(.27,.44,.49,.98); }
+}
+@keyframes rvRay { to { transform:rotate(11deg); } }
+@keyframes rvBob { from { transform:translateY(-3px); } to { transform:translateY(6px); } }
+@keyframes rvMist { from { transform:translateX(-170px); } to { transform:translateX(180px); } }
+@keyframes rvShine { from { opacity:.45; } to { opacity:.9; } }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680">
+<rect x="4" y="4" width="992" height="672" rx="8" fill="#fcf9f1" stroke="#194253" stroke-width="4"/>
+<rect x="58" y="46" width="884" height="588" fill="none" stroke="#9e9177" stroke-width="2" stroke-dasharray="14 12"/>
+<path d="M22 22h90l-90 90ZM978 22h-90l90 90ZM22 658h90l-90 -90ZM978 658h-90l90 -90Z" fill="#1e665f"/>
+<path d="M500 266l14 46 48 1-39 29 15 46-38-27-39 27 15-46-38-29 48-1Z" fill="#e8dcc5"/>
+</svg>

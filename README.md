@@ -1,25 +1,92 @@
 # The World Beyond the Lie
 
-První hratelná zkouška kapitoly The Perfect World pro TV a 4 až 6 hráčů. Rozhraní TV slouží současně jako ovládací panel hostitele.
+Rodinná hra pro 4 až 6 hráčů se společnou obrazovkou. Hostitel ovládá místnost ze své karty. Pro televizi je určen samostatný pohled.
+
+**Druhý břeh 2.6** je samostatná rodinná kampaň u stolu. [Sešit D49](docs/kampan/D49-Druhy-breh.md) a [průvodce pro jednu obrazovku](docs/kampan/TWBTL_Pruvodce_26.html) spojují Poslední spoj, Poštu beze jmen a Poslední políčko. [Přechod na web D50](docs/kampan/D50-Prechod-na-web.md) a [starší dokumenty D01–D48](docs/kampan/README.md) slouží autorům.
+
+## Druhý břeh na webu • Celý příběh od přístavu
+
+[Průvodce pro hostitele bez řešení záhad](docs/kampan/D51-Web-Album.md) shrnuje zapojení telefonů, Album a pravidla výhry.
+
+**Při hře** otevři ikonou mapy **Mapu a deník**. Zlatý kruh označuje současné místo, přerušované kruhy označují místa dřívějších rozhodnutí. Když se rozdělíte, uvidíš u každé cesty počet hráčů. Můžeš si přiblížit povodí Lumy i ulice přístavu, připomenout už přečtené části úvodu a podívat se na společná rozhodnutí. Tvoje prohlížení na ostatních obrazovkách nic nezmění.
+
+V nabídce **Zvuk a obraz** zapni ruchy na TV. Každé zařízení začíná potichu. Ukládá se hlasitost a volba omezení pohybu. Po návratu ze skryté karty zapni zvuk znovu. Hra respektuje i omezení pohybu v systému. Na zařízení s místním českým hlasem lze na vybraných stránkách spustit čtení veřejné části scény. Změna scény nebo pauza čtení ukončí.
+
+V hlavním menu zvol **Harmony Live + Druhý břeh** nebo **Rodinná hra** s importem D10 v1. V nové místnosti se připojí 4–6 hráčů, každý na vlastním zařízení. Hostitel a TV mají oddělené pohledy. Uložte si osobní kódy pro návrat. V čekárně hostitel vybere rozsah výpravy. Výchozí výprava začíná v přístavu a pokračuje přes Poštu, zahrady, doly a Sněmovnu až k rodinnému stolu. Poštu lze při zakládání vynechat. Pro samostatné vyzkoušení závěru zvolte **Zkouška Sněmovny · studna** nebo **Zkouška Sněmovny · dovoz**. V obou případech je Iva doma, doklady ověřené a zvon zachovaný. Až budou všichni online, hostitel zvolí **Vyplout na Druhý břeh**.
+
+- Úvod a přístav podle stran 4–6 D49 se hrají celé v prohlížeči. Tisk není potřeba. Každý čte svým tempem a potvrzuje na telefonu. Po dočtení všech pokračuje hostitel.
+- U zvonku hráči prohazují dvě destičky. U přepážky skládají pořadí zpráv a označí rozpor. Telefon ukazuje pouze vlastní stopy. Při úpravě společného řešení je nutné nové potvrzení.
+- O pečeti každý hlasuje soukromě. Po přezkumu nebo návratu převoznice se zobrazí společný deník. Pokud jste zařadili Poštu, po potvrzení všech se setkáte s Martou.
+- V Poště beze jmen (D49, strany 7–12) si každý na svém telefonu vybere trasu. Vyrazit lze teprve po obsazení všech tří cest, s potvrzením celé posádky. Změna sestavy před odchodem ruší připravenost. Po odchodu od hodin už skupiny zůstávají spolu. Při výpadku hráče počkejte na jeho návrat.
+- Během doručování otevři **Prozkoumat okolí**. Ve třech ulicích je devět míst. Obrázek můžeš posouvat prstem nebo místo vybrat pod ním. Na každé trase najdeš vzpomínku, vzkaz pro jiný tým a jeden díl promítačky. Čluny lze táhnout i ovládat tlačítky. Rozpracovaný hlavolam zůstane po obnovení stejné karty, nálezy a odeslané vzkazy se ukládají do společné hry. K průzkumu po potvrzení se vrať zrušením připravenosti před odchodem od zásilek.
+- Po nalezení všech tří dílů otevře **Kino pod hodinami** čtyři ručně posouvané záběry. Film můžeš pustit i na TV, u rodinného stolu a v titulcích. Průzkum ulic nemění skóre ani podmínky doručení.
+- Na tržnici se otáčí záplatou, v loděnici se počítají údery a ve sklenících se hledá průjezd pro vozík. Každá skupina sdílí jeden hlavolam a společně vybere dárek. Na TV se ukazuje stav skupin. Po návratu přeneste tři otisky na dvířka a rozhodněte o doručování. V delší výpravě najdete přehled zásilek v deníku na hrázi.
+- Za městem (D49, strany 12–15) posádka hlasuje o pořadí zastávek. První návštěva usnadní druhou. V zahradách ovládá každý jen své ventily, měrku lze na každé ze dvou listin posouvat nezávisle. V dolech se každý podělí o vlastní zápis. Na TV se ukazují společné kotouče.
+- Před odjezdem může kterýkoli hráč vyvolat nové hlasování o vodě. Předchozí potvrzení se tím zruší. Po druhém hlasování o vodě už lze jen potvrdit odjezd. Zvon je nevratná volba. Na hrázi deník ukáže dopady na zásobování i podmínky pro pozdější rozhodování.
+- Ve Sněmovně sedmi (D49, strany 16–18) hráči postupně předkládají šest listin a společně sepisují námitku. V léčebně skládají obvod ze šesti otočných dílů. Zkoušejí, jestli lze umlčet zvon a zachovat dodávku vody.
+- Po rozpravě hlasuje každý tajně. Při shodě rozhoduje opakovaná volba mezi vítěznými návrhy. Pokud se všichni zdrží, hlasování se opakuje. Po dvou remízách lze společně pověřit mluvčího. Počty hlasů se zveřejní až po uzavření kola.
+- O cestě domů (D49, strany 21–22) rozhodují volby v přístavu, v údolí a ve Sněmovně. Při výpravě s Poštou se ukáže také osud všech tří zásilek. Po posledním potvrzení u stolu se zobrazí jména posádky.
+- **Dům č. 12** je dobrovolná záhada v obou celých výpravách. První obrázek se otevře u cisterny na konci přístavu, druhý po návštěvě zahrad i dolů a třetí před hlasováním ve Sněmovně. Před potvrzením kroku přesuň střed lupy od křížku přes tři kroužky v pořadí po čáře. Funguje prst, myš i šipky na klávesnici. **Ukázat cestu** odhalí celou linku. Na telefonu zvol **Odkrýt zápis pro všechny**. Zápisy si ostatní mohou otevřít vlastním tempem i na TV. Rozpracovaný obrázek se uchovává ve stejné kartě. Server ukládá společné nálezy a prvního nálezce každého zápisu. Pátrání nemá vliv na soutěž ani hlasování.
+- **Pohlednice z Lumy** je k dispozici při návratu, u stolu a v titulcích i bez dokončeného pátrání. V každém z těchto kroků lze chybějící zápisy doplnit. Zvol **Uložit pohlednici** pro PNG 2080 × 1144 podle rozhodnutí posádky. Obrázek neobsahuje skutečná jména hráčů, osobní vzkazy ani přístupové údaje.
+- **Soukromé rozhovory** poznáš podle portrétu na telefonu. Můžeš položit jednu nebo dvě otázky. Volbou věty na rozloučenou rozhovor uzavřeš. U Nely a Oly získá soutěžící za první otázku po deseti bodech. Další odpovědi skóre nemění. Rozhovor můžeš také vynechat. **Moje rozhovory a vzkazy** najdeš u stolu a v titulcích na svém telefonu. Odpovědi se ukládají do místnosti k tvému místu u stolu. Na TV se nezobrazují a předčítání je nepoužívá.
+- **Navázat na rozhovor** se objeví u stejného hráče, pokud při setkání zvolil větu na rozloučenou. V celé výpravě s Poštou a Albem se může vrátit všech osm postav. Pozdější odpověď se u stolu a v titulcích promítne do dovětku u osobního vzkazu. Další body se za ni nepřidávají.
+- **Album** je v čekárně u obou celých výprav výchozí. Můžete ho vypnout nezávisle na Poště. Obálka se objeví u hodin. Na otázky v zahradách a dolech odpoví svědkyně jen tazateli. Po Sněmovně společně složíte šest útržků, označíte důkaz a dohodnete se na jediném novém portrétu. V titulcích si ho můžete uložit.
+- **Světla na řece** jsou při zakládání obou celých výprav v prohlížeči zapnutá. Lze je vypnout před vyplutím. V rozehraných místnostech z dřívější verze se nepřidají. Před večeří každý řídí vlastní bóji se čtyřmi okénky. Dvě řady pro ostatní lze popsat nahlas nebo odeslat jejich majitelům. Rozsvícená hvězda znamená světlo, čárka tmu. Nanečisto můžeš měnit okénka bez připojení k serveru, potom stiskni **Vyslat signál**. Až odvysílají všichni, případnou chybu uvidí majitel bóje a může vyslat opravu. Doručené řady a vyslané signály přežijí obnovení stránky. Teprve po správném sestavení připluje loď. Rychlost ani počet pokusů nemají vliv na výhru.
+- **Osobní karty** se při vyplutí rozdají bez opakování. Úkol a zakončení se objeví jen konkrétnímu hráči. Kdo se rozhodne úkol vynechat, může si uložit obrázek na památku.
+- **Soutěž o dárek** zapíná hostitel před vyplutím. Vyžaduje alespoň dva způsobilé hráče. Za pátrání, spolupráci, průzkum a závěrečné rekonstrukce lze získat 100 bodů. Při shodě následuje soukromý rozstřel, pak případně jediný los. Nabídku z formuláře D10 dostane jen vítěz. Jednu potvrzenou volbu uvidí všichni, v titulcích rodinné soutěže také věnování. Bez kategorií se dar předává po dohodě.
+- Stav je součástí místnosti. Při lokálním spuštění bez databáze vydrží jen do restartu serveru. Pauza ani výpadek hráče neposunou příběh. Rozehrané výpravy od přístavu s údolím mohou pokračovat z hráze do Sněmovny. Samostatná zkouška zahrad a dolů končí na hrázi.
+
+Pro kontrolu použij `npm test`. Na místním serveru bez externí databáze spustí `PLAYERS=4 node scripts/shore.mjs` test hostitele, TV a telefonů v Chromiu. Lze zvolit i 5 nebo 6 hráčů a nastavit `PORT` a `CHROMIUM_PATH`. U obou celých výprav nastav `ALBUM=0` pro vynechání Alba, `LIGHTS=0` pro vynechání bójí a `CONTEST=1` pro kontrolu soutěže včetně rozstřelu. Parametr `FIRST=mine` nebo `FIRST=garden` určí první návštěvu v testu.
+
+| Volba hostitele | Parametr testu |
+|---|---|
+| Celý příběh od přístavu | `TRIP=campaign` (výchozí) |
+| Celý příběh bez Pošty | `TRIP=short` |
+| Zkouška Alba · po Sněmovně | `TRIP=album` |
+| Zkouška Sněmovny · studna | `TRIP=council` |
+| Zkouška Sněmovny · dovoz | `TRIP=councilDry` |
+| Jen zahrady a doly | `TRIP=valley` |
+| Přístav a Pošta beze jmen | `TRIP=both` |
+| Jen přístav | `TRIP=port` |
+| Jen Pošta beze jmen | `TRIP=post` |
+
+### Kontrola obrazu a zvuku
+
+- `MEMORIES=1 TRIP=campaign PLAYERS=4 node scripts/shore.mjs` prověří soukromé návraty všech osmi postav v celé výpravě s Albem, obnovu telefonu a osobní dovětky u stolu. [Kontrola před předáním hry](docs/kampan/D52-Pred-predanim.md) pokrývá také skutečná zařízení.
+
+- `WINDOWS=1 TRIP=campaign PLAYERS=4 TOUCH=1 EXPLORE=1 CONTEST=1 node scripts/shore.mjs` prověří společné pátrání včetně návratu po obnovení telefonu. `WINDOWS=1 node scripts/shore-endings.mjs` projde tři závěry s pohlednicemi a ověří pozdní dokončení pátrání i stále stejný výsledek soutěže. Oba testy používají místní server a podporují `PORT` a `SHOTS`.
+
+- Na místním serveru ověř tři ulice, doručení vzkazů, návrat po obnovení stránky, film a dohrání celé Pošty příkazem `TRIP=post EXPLORE=1 node scripts/shore.mjs`. Parametr `TOUCH=1` ověří tažení člunu dotykem v Chromiu. Příkaz `node scripts/lanes.mjs` obnoví tři ilustrace v `public/shore/lanes`.
+
+- Na spuštěném místním serveru ověř úvod, pauzu, mapu a mobilní ovládání přes `node scripts/shore-cinema.mjs`. Parametr `SHOTS=../nahledy` uloží snímky. S `VOICE_STUB=1` ověříš výběr hlasu a soukromí na simulovaném hlasovém rozhraní.
+- `node scripts/shore-sound.mjs` ověří ruchy v Chromiu bez serveru a reproduktorů. Parametr `WAV=../Luma.wav` uloží krátkou ukázku.
+- `node scripts/shore-endings.mjs` na běžícím místním serveru projde tři varianty závěru přes API. V Chromiu otevře titulky jako TV a hráč po návratu s kódem. Pro snímky lze použít `SHOTS=../zavery`.
+- `node scripts/luma.mjs` znovu vytvoří třináct ilustrací a dvě vrstvy přívozu v `public/shore/luma`. Příkaz `node scripts/faces.mjs` vygeneruje osm portrétů do `public/shore/faces`. Sestavení používá přiložené SVG.
+
+## Původní Harmony Live
+
+Původní hra stále používá 19 scén a časové limity. Do pole pro rodinný dokument patří výhradně původní soukromý import D10 v1.
 
 ## Hra na jedné Wi-Fi
 
 1. S Node.js 24 spusť v adresáři projektu `npm ci`, poté `npm run build` a `npm start`. Pro vývoj použij `npm run dev`.
 2. Na počítači připojeném k TV otevři v prohlížeči síťovou adresu počítače s portem 3000. Použij jeho IP adresu ve Wi-Fi, aby stejná adresa v QR kódu fungovala i na telefonech.
-3. Vyber **Vytvořit místnost na TV**. Každý hráč načte QR kód nebo otevře stejnou adresu a zadá šestimístný kód a jméno. Hostitel spustí přenos.
-4. Porovnejte své soukromé vzpomínky. Pomocí joysticku, šipek nebo WASD dojdi ze studia doprava do archivu. U kruhu ERROR obnov záznam. Všichni hlasují na vlastním zařízení. Hostitel může hlasování předčasně ukončit.
-5. Při výpadku ponech stejnou kartu otevřenou. Obnovení stránky zachová identitu díky sessionStorage. Odpojení nebo zavření karty ji zruší a místo zůstane rezervované do resetu.
+3. Vyber **Harmony Live** nebo **Rodinná hra** se souborem D10 v1. Otevři **Otevřít TV bez ovládání**. Hráči se připojí z pozvánky. Osobní návratové kódy si uschovejte mimo TV.
+4. Pro rodinnou výpravu bez časomíry vyber **Celý příběh od přístavu**. Až budou všichni online, stiskni **Vyplout na Druhý břeh**. Tlačítko **Představit dárek** najdeš jen po rozbalení volby **Harmony Live · starší hra s časovači**.
+5. Při výpadku ponech stejnou kartu otevřenou. Na jiném zařízení lze použít volbu **Vrátit se osobním kódem**.
 
 ## Uložení stavu
 
-Místní režim používá paměť jednoho serveru. Restart zruší místnosti. Pro místní Supabase spusť v SQL editoru schema.sql a nastav na serveru SUPABASE_DB_URL na připojovací řetězec PostgreSQL z nabídky Connect (pro Vercel transaction pooler). Lokálně použij .env.local. Zachovej ověření TLS a případně přidej certifikát CA projektu přes NODE_EXTRA_CA_CERTS před spuštěním Node.js. Přístupové údaje neukládej do Gitu.
+Bez databáze používá místní režim paměť jednoho serveru. Restart pak zruší místnosti. Pro místní Supabase spusť v SQL editoru schema.sql a nastav na serveru SUPABASE_DB_URL na připojovací řetězec PostgreSQL z nabídky Connect (pro Vercel transaction pooler). Lokálně použij .env.local. Zachovej ověření TLS a případně přidej certifikát CA projektu přes NODE_EXTRA_CA_CERTS před spuštěním Node.js. Přístupové údaje neukládej do Gitu.
 
-Na Vercelu je databáze povinná. Tato varianta ještě vyžaduje ověření proti živému projektu. Prototyp synchronizuje stav opakovanými HTTP požadavky a zamyká řádek místnosti během aktualizace. Před veřejným provozem je potřeba ověřit latenci a náklady, omezit frekvenci požadavků na serveru a doplnit mazání starých místností.
+Na Vercelu je databáze povinná. Hra při změnách zamyká řádek místnosti. Čekárna i Druhý břeh porovnávají aktuální pohled konkrétního zařízení s minulou odpovědí. Pokud je stejný, přijde HTTP 204 bez těla. Server i nadále kontroluje přístup a přítomnost. Během čtení se interval dotazů prodlouží. Kliknutí má přednost před čekajícím dotazem na stav. Při širším provozu sleduj latenci a náklady, nastav omezení frekvence dotazů a pravidla mazání starých místností.
 
 ## Kontroly
 
 - `npm test` ověří pravidla a kolize.
-- `npm run smoke` spouštěj vedle běžícího serveru na portu 3000. Používá Chromium z /usr/bin/chromium nebo CHROMIUM_PATH a simuluje TV a čtyři hráče. Vytvoří jednu testovací místnost.
+- `node scripts/shore-network.mjs` vytvoří jednu testovací místnost na místním serveru, připojí hostitele, TV a šest simulovaných hráčů, změří odezvy a ověří souběžná potvrzení a návrat. Parametr `--production` výslovně přepne test na darkova-hra.vercel.app. Používají se pouze testovací jména. Zkouška vytvoří běžnou místnost v cílové databázi.
+- `node scripts/shore-priority.mjs` v Chromiu podrží odpověď na pozadí a ověří, že potvrzení odejde hned a právě jednou. `node scripts/lobby-network.mjs` simuluje zpoždění a chyby 429 a 503. Místní testy přijímají číslo portu v proměnné `PORT`.
+- `npm run smoke` spouštěj vedle běžícího serveru na portu 3000. Používá Chromium z /usr/bin/chromium nebo CHROMIUM_PATH a simuluje hostitele, TV a šest hráčů. Vytvoří jednu testovací místnost.
 
 ## Vercel a Supabase
 
@@ -45,7 +112,7 @@ V každé původní místnosti jsou průchody podél levé strany směrem na sev
 
 ## Harmony Live · příběhové fáze I až IV
 
-V hlavním menu vytvoří **Harmony Live** místnost pro 4–6 lidí. Připojení hráčů, QR i oddělená TV fungují stejně jako v původním režimu. **Rodinná hra** a nahraj dokument D10. Pro běžnou skupinu bez dokumentu vyber **Harmony Live** nadále spouští původní prototyp.
+Obě volby v hlavním menu vedou do stejné kampaně. Rodinná hra navíc načítá profily a vlastní obsah z D10 v1.
 
 Sólový náhled na /pribeh používá samostatnou relaci. Vyber **Spustit zkoušku**, sleduj trasu nebo klikni na **K cíli**. Interakci potvrdíš tlačítkem nebo E. Přes **Zkouška +** můžeš měnit pohled. Ke změně scény tu stačí jeden hráč. Na TV i ve zkoušce lze zapnout hudbu.
 

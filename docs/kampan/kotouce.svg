@@ -1,0 +1,68 @@
+<svg width="1000" height="1290" viewBox="0 0 1000 1290" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,sans-serif"><title>Dva samostatné kruhy. Od tečky po směru hodin K V O L K O L V V K L O a 1 2 3 3 1 2 2 3 2 1 1 3.</title>
+<circle cx="500" cy="375" r="365" fill="#fffef9" stroke="#102f40" stroke-width="3"/>
+<circle cx="500" cy="375" r="358" fill="#e6f0e9" stroke="#14665f" stroke-width="1"/>
+<path d="M592.92 28.23L569.88 114.2" stroke="#14665f" stroke-width="2"/>
+<text x="500.0" y="72.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">K</text>
+<circle cx="500.0" cy="27.0" r="6" fill="#964725" stroke="#964725" stroke-width="3"/>
+<path d="M753.85 121.15L690.92 184.08" stroke="#14665f" stroke-width="2"/>
+<text x="658.0" y="114.34" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">V</text>
+<path d="M846.77 282.08L760.8 305.12" stroke="#14665f" stroke-width="2"/>
+<text x="773.66" y="230.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">O</text>
+<path d="M846.77 467.92L760.8 444.88" stroke="#14665f" stroke-width="2"/>
+<text x="816.0" y="388.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">L</text>
+<path d="M753.85 628.85L690.92 565.92" stroke="#14665f" stroke-width="2"/>
+<text x="773.66" y="546.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">K</text>
+<path d="M592.92 721.77L569.88 635.8" stroke="#14665f" stroke-width="2"/>
+<text x="658.0" y="661.66" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">O</text>
+<path d="M407.08 721.77L430.12 635.8" stroke="#14665f" stroke-width="2"/>
+<text x="500.0" y="704.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">L</text>
+<path d="M246.15 628.85L309.08 565.92" stroke="#14665f" stroke-width="2"/>
+<text x="342.0" y="661.66" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">V</text>
+<path d="M153.23 467.92L239.2 444.88" stroke="#14665f" stroke-width="2"/>
+<text x="226.34" y="546.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">V</text>
+<path d="M153.23 282.08L239.2 305.12" stroke="#14665f" stroke-width="2"/>
+<text x="184.0" y="388.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">K</text>
+<path d="M246.15 121.15L309.08 184.08" stroke="#14665f" stroke-width="2"/>
+<text x="226.34" y="230.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">L</text>
+<path d="M407.08 28.23L430.12 114.2" stroke="#14665f" stroke-width="2"/>
+<text x="342.0" y="114.34" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">O</text>
+<circle cx="500" cy="375" r="270" fill="#fffef9" stroke="#14665f" stroke-width="2"/>
+<text x="500" y="337" font-size="22" fill="#14665f" font-weight="700" text-anchor="middle">OBJÍMKA</text>
+<text x="500" y="439" font-size="19" fill="#102f40" font-weight="700" text-anchor="middle">STŘED</text>
+<circle cx="500" cy="375" r="10" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M484 375L516 375" stroke="#102f40" stroke-width="2"/>
+<path d="M500 359L500 391" stroke="#102f40" stroke-width="2"/>
+<circle cx="500" cy="1025" r="230" fill="#fffef9" stroke="#102f40" stroke-width="3"/>
+<circle cx="500" cy="1025" r="223" fill="#e6f0e9" stroke="#14665f" stroke-width="1"/>
+<path d="M557.98 808.63L534.94 894.6" stroke="#14665f" stroke-width="2"/>
+<text x="500.0" y="857.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">1</text>
+<circle cx="500.0" cy="812.0" r="6" fill="#964725" stroke="#964725" stroke-width="3"/>
+<path d="M658.39 866.61L595.46 929.54" stroke="#14665f" stroke-width="2"/>
+<text x="590.5" y="881.25" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">2</text>
+<path d="M716.37 967.02L630.4 990.06" stroke="#14665f" stroke-width="2"/>
+<text x="656.75" y="947.5" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">3</text>
+<path d="M716.37 1082.98L630.4 1059.94" stroke="#14665f" stroke-width="2"/>
+<text x="681.0" y="1038.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">3</text>
+<path d="M658.39 1183.39L595.46 1120.46" stroke="#14665f" stroke-width="2"/>
+<text x="656.75" y="1128.5" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">1</text>
+<path d="M557.98 1241.37L534.94 1155.4" stroke="#14665f" stroke-width="2"/>
+<text x="590.5" y="1194.75" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">2</text>
+<path d="M442.02 1241.37L465.06 1155.4" stroke="#14665f" stroke-width="2"/>
+<text x="500.0" y="1219.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">2</text>
+<path d="M341.61 1183.39L404.54 1120.46" stroke="#14665f" stroke-width="2"/>
+<text x="409.5" y="1194.75" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">3</text>
+<path d="M283.63 1082.98L369.6 1059.94" stroke="#14665f" stroke-width="2"/>
+<text x="343.25" y="1128.5" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">2</text>
+<path d="M283.63 967.02L369.6 990.06" stroke="#14665f" stroke-width="2"/>
+<text x="319.0" y="1038.0" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">1</text>
+<path d="M341.61 866.61L404.54 929.54" stroke="#14665f" stroke-width="2"/>
+<text x="343.25" y="947.5" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">1</text>
+<path d="M442.02 808.63L465.06 894.6" stroke="#14665f" stroke-width="2"/>
+<text x="409.5" y="881.25" font-size="36" fill="#102f40" font-weight="700" text-anchor="middle">3</text>
+<circle cx="500" cy="1025" r="135" fill="#fffef9" stroke="#14665f" stroke-width="2"/>
+<text x="500" y="987" font-size="22" fill="#14665f" font-weight="700" text-anchor="middle">RAZIDLO</text>
+<text x="500" y="1089" font-size="19" fill="#102f40" font-weight="700" text-anchor="middle">STŘED</text>
+<circle cx="500" cy="1025" r="10" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M484 1025L516 1025" stroke="#102f40" stroke-width="2"/>
+<path d="M500 1009L500 1041" stroke="#102f40" stroke-width="2"/>
+</svg>

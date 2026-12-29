@@ -1,0 +1,37 @@
+.shore .wiOuter { display:flex; align-items:center; justify-content:center; gap:9px; flex-wrap:wrap; margin:9px auto; }
+.shore .wiOuter .wiOpen {
+  display:flex; gap:11px; align-items:center; text-align:left; font-size:17px;
+  color:#ffe8b2; border-color:#c6915f; padding:7px 19px 7px 11px;
+  background:linear-gradient(90deg,#081b28 50%,#144046cf),url(/shore/luma/letter.svg) center/cover;
+}
+.wiOpen span:first-child { font:42px/1 Georgia,serif; }
+.wiOpen small { display:block; font-size:10px; }
+.wiBody { max-width:790px; padding:0 12px; margin:auto; }
+.wiTabs,.wiHint { display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; margin:10px auto; }
+.shore .wiBody button:not(.shGo) { min-height:44px; padding:7px 12px; }
+.shore .wiBody .wiTabs button:disabled { opacity:.5; }
+.wiScene { display:block; width:min(100%,74vh); max-width:680px; margin:10px auto 15px; border-radius:8px; box-shadow:0 0 0 1px #e7b16880; }
+.wiScene[data-scan=true] { touch-action:none; user-select:none; cursor:crosshair; }
+.wiScene:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+.wiBody p { max-width:50ch; }
+.wiNow { padding-top:10px; border-top:1px solid #96795777; margin-top:14px; }
+.shore .wiNow p { font-size:15px; }
+.wiCard svg { display:block; width:100%; height:auto; margin:16px auto; }
+.wiLetter { border-radius:6px; padding:20px; margin:18px auto; max-width:550px; background:linear-gradient(130deg,#ffeac1,#dab37c); color:#2b2630; }
+.wiLetter svg { width:min(75%,270px); }
+.wiLetter blockquote { font:400 clamp(22px,3vw,32px)/1.35 Georgia,serif; margin:10px auto 22px; }
+.shore .wiLetter p { color:#3e3030; font-size:17px; }
+@media (max-width:500px) {
+  .shore .wiBody .wiTabs button { padding:7px 9px; font-size:14px; }
+  .wiHint { font-size:14px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-motion="off"]) .wiScene .wiFerry { animation:wiFloat 5s ease-in-out infinite alternate; }
+  html:not([data-motion="off"]) .wiScene .wiEye { animation:wiEye 4s ease-in-out infinite alternate; }
+  html:not([data-motion="off"]) .wiScene .wiRipples { animation:wiRiver 3s ease-in-out infinite alternate; }
+  html:not([data-motion="off"]) .wiScene .wiBell { transform-origin:69px 78px; animation:wiBell 4s ease-in-out infinite alternate; }
+}
+@keyframes wiFloat { from { transform:translate(-23px,0); } to { transform:translate(24px,5px); } }
+@keyframes wiEye { from { opacity:.75; } to { opacity:1; } }
+@keyframes wiRiver { from { transform:translateX(-11px); } to { transform:translateX(9px); } }
+@keyframes wiBell { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }

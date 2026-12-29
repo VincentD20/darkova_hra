@@ -48,6 +48,10 @@ try {
     open(players[0], 320, 568),
     open({ code, token: tvKey }, 1920, 1080, true),
   ]);
+  const classic=host.locator(".legacyStart");
+  await classic.waitFor();
+  assert.equal(await classic.evaluate(d=>d.open),false);
+  await classic.locator("summary").click();
   await host.getByText("Představit dárek").click();
   for (const p of [host, mobile, tv]) {
     const dialog = p.locator("dialog.giftIntro[open]");
@@ -72,6 +76,7 @@ try {
       p.locator("dialog.giftIntro").waitFor({ state: "detached" }),
     ),
   );
+  if(!await classic.evaluate(d=>d.open)) await classic.locator("summary").click();
   await host.getByText("Představit dárek").click();
   await mobile.locator("dialog[open]").waitFor();
   await host.getByText("Zahájit přenos").click();

@@ -1,0 +1,53 @@
+.twPrivate { margin:2px auto 12px; width:min(92%,460px); }
+.shore .twPrivate .twInvite {
+  display:flex; width:100%; align-items:center; gap:12px; padding:6px 15px 6px 8px;
+  min-height:50px; border-radius:28px; color:#ffe8be; text-align:left;
+  background:linear-gradient(115deg,#183a44,#0b2232); border:1px solid #bc995e;
+}
+.shore .twInvite span { font-size:24px; font-weight:400; margin-left:auto; }
+.shore .twInvite img { width:38px; height:38px; }
+.shore .twTalk { width:min(94%,450px); background:#0f3040; padding:0 20px 20px; }
+.shore .twTalk .lmTop { padding:12px 0; margin-bottom:12px; }
+.twFace { display:flex; align-items:center; gap:18px; margin-bottom:14px; }
+.twFace img { width:clamp(72px,20vw,98px); height:auto; }
+.twFace h2 { font:400 30px Georgia,serif; color:#ffdfaa; margin:0; }
+.shore .twTalk p { text-align:left; font-size:16px; }
+.shore .twFace p { margin:3px 0; color:#bcdad5; font-size:14px; }
+.twExchange { display:flex; flex-direction:column; gap:9px; }
+.shore .twExchange button { width:100%; padding:11px 14px; text-align:left; color:#d5f9ec; background:#0b2433; }
+.shore .twExchange .twQuestion[aria-pressed=true] { border-color:#ffce80; background:#604228; color:#fff0c8; }
+.twTalk blockquote { margin:8px 0 12px; padding:6px 0 6px 15px; border-left:2px solid #f9bc77; font:400 21px/1.38 Georgia,serif; color:#fff0d6; }
+.shore .twExchange p { margin:5px 0; font-size:14px; }
+.shore .twTalk .twYou { color:#ffd497; font-weight:600; font-size:16px; }
+.twList { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.shore .twList button { width:100%; min-width:0; font-size:12px; padding:6px 0; }
+.shore .twList img { width:40px; height:40px; display:block; margin:0 auto 4px; }
+.twLetter { padding:16px 0 0; }
+.twLetter details { border-top:1px solid var(--edge); }
+.twLetter summary { padding-left:0; }
+.shore[data-step=credits] article { padding-block:14px; }
+.shore[data-step=credits] article h1 { font-size:clamp(42px,5vw,100px); margin:10px 0; }
+.shore[data-step=credits] article p { margin:8px 0; }
+.shore[data-step=credits] .twThanks {
+  font:italic clamp(19px,1.8vw,33px)/1.34 Georgia,serif; border-top:1px solid #d5ab6959;
+  padding-top:14px; margin-top:16px; color:#ffdb9e;
+}
+.shore[data-step=credits] article a { display:inline-block; text-decoration:underline; padding-block:9px; }
+@media(max-width:740px) {
+  .shore .twTalk { padding:0 14px 14px; }
+  .shore .twTalk .lmTop { padding:8px 0; }
+  .twFace { margin:8px auto; gap:12px; }
+  .twFace h2 { font-size:25px; }
+  .twTalk blockquote { font-size:19px; margin:4px 0; }
+  .shore .twList button { font-size:10px; }
+  .shore.personal:is([data-step=iva],[data-step=seal],[data-step=chair],[data-step=office]) .lmVista { height:clamp(138px,23svh,260px); }
+  .shore.personal .twPrivate { margin-bottom:8px; }
+  .shore.personal:has(.twPrivate) article .shLine { font-size:19px; }
+  .shore.personal:has(.twPrivate) article p { font-size:16px; }
+  .shore.personal:has(.twPrivate) article { padding-block:10px; }
+}
+.twRecall { background:#091f2c; padding:9px 13px; border-radius:8px; color:#bcdad5; font-size:14px; }
+.shore .twAgain .twRecall p { margin:2px 0 0; }
+.twPost { background:#16444a; padding:10px 14px; border-radius:8px; margin-bottom:12px; }
+.shore .twPost p { margin:3px 0; color:#ffeccf; }
+.shore .twAgain button:focus-visible { outline-offset:0; }

@@ -1,0 +1,36 @@
+<svg width="1000" height="660" viewBox="0 0 1000 660" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,sans-serif"><title>Tři sloupce a dva řádky. Zvon je vlevo od 1, pumpa vpravo od 3, zdroj vpravo od 6.</title>
+<rect x="155" y="84" width="230" height="230" rx="0" fill="#e6f0e9" stroke="#102f40" stroke-width="2"/>
+<text x="270.0" y="210.0" font-size="31" fill="#14665f" font-weight="700" text-anchor="middle">1</text>
+<rect x="385" y="84" width="230" height="230" rx="0" fill="#e6f0e9" stroke="#102f40" stroke-width="2"/>
+<text x="500.0" y="210.0" font-size="31" fill="#14665f" font-weight="700" text-anchor="middle">2</text>
+<rect x="615" y="84" width="230" height="230" rx="0" fill="#e6f0e9" stroke="#102f40" stroke-width="2"/>
+<text x="730.0" y="210.0" font-size="31" fill="#14665f" font-weight="700" text-anchor="middle">3</text>
+<rect x="155" y="314" width="230" height="230" rx="0" fill="#e6f0e9" stroke="#102f40" stroke-width="2"/>
+<text x="270.0" y="440.0" font-size="31" fill="#14665f" font-weight="700" text-anchor="middle">4</text>
+<rect x="385" y="314" width="230" height="230" rx="0" fill="#e6f0e9" stroke="#102f40" stroke-width="2"/>
+<text x="500.0" y="440.0" font-size="31" fill="#14665f" font-weight="700" text-anchor="middle">5</text>
+<rect x="615" y="314" width="230" height="230" rx="0" fill="#e6f0e9" stroke="#102f40" stroke-width="2"/>
+<text x="730.0" y="440.0" font-size="31" fill="#14665f" font-weight="700" text-anchor="middle">6</text>
+<path d="M77 199L155 199" stroke="#102f40" stroke-width="32"/>
+<path d="M77 199L155 199" stroke="#f5c578" stroke-width="12"/>
+<circle cx="77" cy="199" r="30" fill="#14665f" stroke="#102f40" stroke-width="2"/>
+<circle cx="77" cy="199" r="10" fill="#f5c578" stroke="#f5c578" stroke-width="3"/>
+<text x="77" y="150" font-size="26" fill="#102f40" font-weight="700" text-anchor="middle">ZVON</text>
+<path d="M926 199L845 199" stroke="#102f40" stroke-width="32"/>
+<path d="M926 199L845 199" stroke="#f5c578" stroke-width="12"/>
+<circle cx="926" cy="199" r="30" fill="#14665f" stroke="#102f40" stroke-width="2"/>
+<circle cx="926" cy="199" r="10" fill="#f5c578" stroke="#f5c578" stroke-width="3"/>
+<text x="926" y="150" font-size="26" fill="#102f40" font-weight="700" text-anchor="middle">PUMPA</text>
+<path d="M926 429L845 429" stroke="#102f40" stroke-width="32"/>
+<path d="M926 429L845 429" stroke="#f5c578" stroke-width="12"/>
+<circle cx="926" cy="429" r="30" fill="#14665f" stroke="#102f40" stroke-width="2"/>
+<circle cx="926" cy="429" r="10" fill="#f5c578" stroke="#f5c578" stroke-width="3"/>
+<text x="926" y="380" font-size="26" fill="#102f40" font-weight="700" text-anchor="middle">ZDROJ</text>
+<path d="M385 544L385 579" stroke="#964725" stroke-width="4"/>
+<path d="M615 544L615 579" stroke="#964725" stroke-width="4"/>
+<path d="M499 84L499 49" stroke="#964725" stroke-width="4"/>
+<text x="385" y="610" font-size="24" fill="#964725" font-weight="700" text-anchor="middle">4 / 5</text>
+<text x="615" y="610" font-size="24" fill="#964725" font-weight="700" text-anchor="middle">5 / 6</text>
+<text x="500" y="35" font-size="24" fill="#964725" font-weight="700" text-anchor="middle">2 / 5</text>
+<text x="500" y="653" font-size="23" fill="#14665f" font-weight="700" text-anchor="middle">Tři možné spoje pro šňůrku</text>
+</svg>

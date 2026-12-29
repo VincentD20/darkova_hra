@@ -1,0 +1,34 @@
+<svg width="920" height="316" viewBox="0 0 920 316" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,sans-serif"><title>Dvířka pod hodinami. Zleva po řádcích 8 2 5, 9 0 4, 1 6 3.</title>
+<rect x="0" y="0" width="920" height="316" rx="16" fill="#102f40" stroke="#102f40" stroke-width="1"/>
+<rect x="321" y="17" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M339 34h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="368" y="89" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">8</text>
+<rect x="415" y="17" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M433 34h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="462" y="89" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">2</text>
+<rect x="509" y="17" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M527 34h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="556" y="89" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">5</text>
+<rect x="321" y="111" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M339 128h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="368" y="183" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">9</text>
+<rect x="415" y="111" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M433 128h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="462" y="183" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">0</text>
+<rect x="509" y="111" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M527 128h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="556" y="183" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">4</text>
+<rect x="321" y="205" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M339 222h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="368" y="277" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">1</text>
+<rect x="415" y="205" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M433 222h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="462" y="277" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">6</text>
+<rect x="509" y="205" width="94" height="94" rx="6" fill="#1b4754" stroke="#ffbc63" stroke-width="2"/>
+<path d="M527 222h58" fill="none" stroke="#102f40" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="556" y="277" font-size="43" fill="#fffae9" font-weight="700" text-anchor="middle">3</text>
+<circle cx="125" cy="160" r="79" fill="#102f40" stroke="#ffbc63" stroke-width="2"/>
+<path d="M76 125h98v69h-98Z M76 125l49 43l49 -43 M76 194l36 -36 M174 194l-36 -36" fill="none" stroke="#ffbc63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<circle cx="793" cy="160" r="79" fill="#102f40" stroke="#ffbc63" stroke-width="2"/>
+<path d="M744 125h98v69h-98Z M744 125l49 43l49 -43 M744 194l36 -36 M842 194l-36 -36" fill="none" stroke="#ffbc63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</svg>

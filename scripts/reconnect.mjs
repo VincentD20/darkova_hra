@@ -44,6 +44,10 @@ try {
     }),
   );
   const key = await players[0].locator(".returnKey code").textContent();
+  const classic=host.locator(".legacyStart");
+  await classic.waitFor();
+  assert.equal(await classic.evaluate(d=>d.open),false);
+  await classic.locator("summary").click();
   await host.getByText("Představit dárek").click();
   await Promise.all(
     [...players, tv].map((p) => p.locator("dialog.giftIntro[open]").waitFor()),

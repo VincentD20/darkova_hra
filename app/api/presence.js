@@ -13,8 +13,20 @@ export async function saveHeartbeat(db, code, player, index, phase) {
 
 // Timers and other game changes must still be replayed on the locked row.
 export async function snapshot(db, code, token, run) {
-  const [row] =
-    await db`select state from public.metropolis where code=${code}`;
+  // Only for read-only shore requests. The classic script is needed solely
+  // for the fallback dedication at credits. Never write a projection back:
+  // saveHeartbeat updates one field, all other changes reload the locked row.
+  const [row] = await db`
+    select case
+      when state->>'phase'='shore' then
+        (state - 'family' - 'party' #- '{shore,recent}') ||
+        case when state ? 'family' then jsonb_build_object('family',jsonb_build_object(
+          'profiles',state#>'{family,profiles}',
+          'dedication',state#>'{family,dedication}',
+          'script',case when state#>>'{shore,step}'='credits' then state#>'{family,script}' end
+        )) when state ? 'party' then '{"party":{}}'::jsonb else '{}'::jsonb end
+      else state
+    end as state from public.metropolis where code=${code}`;
   if (!row) throw Error("Místnost nenalezena.");
   const r = row.state;
   const index = r.players.findIndex((p) => p.token === token);

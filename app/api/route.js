@@ -1,3 +1,5 @@
+import { roomResponse } from "./room-response";
+import { shore } from "./shore";
 import { partyPack, decorateParty } from "./party";
 import { shuffle } from "./edition";
 import { importEdition, decorateRoom, familyActions, remix } from "./edition";
@@ -23,6 +25,7 @@ export async function POST(req) {
         : room(b.token)
       : null;
     if (initial) initial.story = b.action === "create" || b.story === true;
+    if (b.action === "create") initial.offerShore = true;
     if (initial?.story && b.action === "create" && b.edition != null)
       initial.family = importEdition(b.edition, b.eligible, b.categories);
     if (b.action === "create" && !initial.family)
@@ -87,14 +90,16 @@ export async function POST(req) {
           delete player.joinUntil;
         } else r.host = b.token;
       }
+      const engine = r.shore || b.action === "sail" ? shore : play;
       const view = r.rehearsal
         ? preview(r, b)
-        : play(
+        : engine(
             r,
             b.action === "recover" || prior
               ? { action: "sync", token: b.token }
               : b,
           );
+      if (r.offerShore && view.phase === "lobby" && view.admin) view.offerShore = true;
       if (joining && !prior) {
         const joined = r.players[view.me];
         joined.joinKey = b.joinKey;
@@ -116,10 +121,7 @@ export async function POST(req) {
         else decorateParty(r, view);
         familyActions(r, view, b);
       }
-      return Response.json(
-        { ...view, code, token: b.token },
-        { headers: { "Cache-Control": "no-store" } },
-      );
+      return roomResponse(b,view,code);
     }
     if (db && create) {
       // Include the first recovery key in the insert, before replying to the host.

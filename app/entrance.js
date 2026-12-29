@@ -355,7 +355,7 @@ export function Entrance({ demo, send, prologue }) {
             className="outline"
             onClick={() => send("create", { story: true })}
           >
-            ▷ Harmony Live <small>RYCHLÝ START</small>
+            ▷ Harmony Live <small>+ DRUHÝ BŘEH</small>
           </button>
           <button className="outline" onClick={() => show("join")}>
             <span>→</span> Připojit se <small>I NÁVRAT</small>
@@ -377,12 +377,21 @@ export function Lobby({ s, send, error }) {
   const url =
     location.origin + "/?room=" + s.code + (s.family ? "&private=1" : "");
   const [copy, setCopy] = useState("");
+  const [trip, setTrip] = useState("campaign");
+  const [lights,setLights]=useState(true);
+  const [album,setAlbum]=useState(true);
+  const [contest,setContest]=useState(false);
+  const full=trip==="campaign" || trip==="short";
   const me = s.players[s.me];
   const online = s.players.filter((p) => p.online).length;
   const offline = s.players.length - online;
   function start() {
     if (!offline || confirm("Zahájit hru i s offline hráči?")) send("cinema");
   }
+  const originalStart=<button disabled={online < 4}
+    onClick={s.family || s.party ? () => send("presentGift", { open: true }) : start}>
+    {s.family || s.party ? "Představit dárek" : "Zahájit přenos"}
+  </button>;
   if (s.cinemaMs != null)
     return (
       <Prologue
@@ -447,9 +456,42 @@ export function Lobby({ s, send, error }) {
         </p>
       )}
       {s.recovery && <RecoveryKey s={s} />}
+      {s.offerShore && (
+        <div className="shoreInvite">
+          <small>DRUHÝ BŘEH　/　RODINNÁ VÝPRAVA</small>
+          <p>4–6 hráčů • Bez časového limitu. Každý hraje na svém telefonu a potvrzuje, kdy může příběh pokračovat.</p>
+          <label>Rozsah výpravy
+            <select value={trip} onChange={e => setTrip(e.target.value)}>
+              <option value="campaign">Celý příběh od přístavu</option>
+              <option value="short">Celý příběh bez Pošty</option>
+              <option value="album">Zkouška Alba · po Sněmovně</option>
+              <option value="valley">Jen zahrady a doly</option>
+              <option value="council">Zkouška Sněmovny · studna</option>
+              <option value="councilDry">Zkouška Sněmovny · dovoz</option>
+              <option value="both">Přístav a Pošta beze jmen</option>
+              <option value="port">Jen přístav</option>
+              <option value="post">Jen Pošta beze jmen</option>
+            </select>
+          </label>
+          {trip.startsWith("council") && <p>Zkouška začne v síni. Iva je doma, oba doklady máte a zvon zůstal celý. {trip==="council" ? "Studna zajistí zálohu." : "Ostrovy nemají zálohu."}</p>}
+          {trip==="album" && <p>Začnete v ateliéru. Iva je doma, studna funguje a Sněmovna rozdělila pravomoci.</p>}
+          {full && <div className="alSettings">
+            <label><input type="checkbox" checked={album} onChange={e=>setAlbum(e.target.checked)}/> Album · záhada fotografie</label>
+            <label><input type="checkbox" checked={lights} onChange={e=>setLights(e.target.checked)}/> Světla na řece · společný návrat lodí</label>
+            <label><input type="checkbox" checked={contest} onChange={e=>setContest(e.target.checked)}/> Soutěž o dárek</label>
+            {contest && <p>Soutěží {s.players.filter(p=>p.profile?.eligible!==false).map(p=>p.name).join(", ") || "zatím nikdo"}. {s.prizeCount?"Počet kategorií dárku · "+s.prizeCount:"Výherce si dárek domluví s rodinou."}</p>}
+          </div>}
+          <small>Bez časomíry{!(full && contest) && " a soutěže"}</small>
+          <p>Než začnete, uložte si osobní kódy pro návrat.</p>
+          <button disabled={online < 4 || offline > 0} onClick={() => send("sail", { trip, lights:full && lights, album:full && album, contest:full && contest })}>
+            Vyplout na Druhý břeh
+          </button>
+          {(online < 4 || offline > 0) && <p>Potřebujete aspoň čtyři hráče. Všichni přihlášení musí být online.</p>}
+        </div>
+      )}
       {s.admin && (s.family || s.party) && (
         <details className="returnKey">
-          <summary>Kontrola před startem</summary>
+          <summary>Kontrola před startem Harmony Live</summary>
           <p>
             Připraveno {s.players.filter((a) => a.online && a.ready).length} z{" "}
             {online} připojených. O výhru hraje{" "}
@@ -548,16 +590,11 @@ export function Lobby({ s, send, error }) {
               uvolni jejich místa.
             </p>
           )}
-          <button
-            disabled={online < 4}
-            onClick={
-              s.family || s.party
-                ? () => send("presentGift", { open: true })
-                : start
-            }
-          >
-            {s.family || s.party ? "Představit dárek" : "Zahájit přenos"}
-          </button>
+          {s.offerShore?<details className="returnKey legacyStart">
+            <summary>Harmony Live · starší hra s časovači</summary>
+            <p>Tady spustíš původní hru. Pro rodinnou výpravu bez časového limitu zvol nahoře Vyplout na Druhý břeh.</p>
+            {originalStart}
+          </details>:originalStart}
           <a target="_blank" rel="noopener noreferrer" href={url}>
             Hrát v nové kartě ↗
           </a>

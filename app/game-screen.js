@@ -6,6 +6,7 @@ import { colors } from "./game";
 import { ViewTools, Radar, locationName } from "./hud";
 import FestivalView from "./festival-view";
 import City from "./city";
+import ShoreView from "./shore-view";
 
 import MapView from "./studio";
 import { Tasks, Final, Missing } from "./tasks";
@@ -24,13 +25,14 @@ export default function GameScreen({
         : "game";
   const actor = useRef(0);
 
-  const { s, error, send, dir, leave, navigate, following } = useControls({
+  const { s, error, send, dir, leave, navigate, following, posting } = useControls({
     storage,
     tv,
     demo,
     prologue,
     actor,
   });
+  if (s?.shore) return <ShoreView posting={posting} s={s} send={send} leave={leave} error={error} />;
   function stick(e) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const b = e.currentTarget.getBoundingClientRect();

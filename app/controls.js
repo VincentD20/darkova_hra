@@ -1,10 +1,21 @@
-import { playTimeoutMs } from "./connection.js";
+import { playTimeoutMs, refreshDelay } from "./connection.js";
 import { useEffect, useRef, useState } from "react";
 import { move } from "./game";
 import { walker, access, walkingRoute, inReach } from "./plan";
 import { integrate, backlogMs, speed } from "./motion";
 import { newToken, rehearsal, preview } from "./api/rehearsal";
 
+function boardState(q) {
+  if (q?.lights?.lamps) return q.lights.lamps.join("/");
+  if (q?.album?.pieces) return JSON.stringify(q.album.pieces);
+  if (q?.album?.found!==undefined) return q.album.found;
+  if (q?.album?.totals) return q.album.totals.join("/");
+  const c=q?.council;
+  if (!c) return q?.valley?.versions?.join("/");
+  if (c.argument) return c.argument.join("");
+  if (c.opened) return c.opened.join("")+"/"+(c.called??"");
+  if (c.tiles) return c.tiles.map(tile=>tile.version).join("/")+"/"+(c.cut??"");
+}
 function forgetSession(key) {
   try {
     sessionStorage.removeItem(key);
@@ -37,6 +48,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     [error, fail] = useState("");
   const state = useRef({ inputs: [], busy: false, queue: [], pendingMs: 0 });
   const [following, follow] = useState(false);
+  const [posting, setPosting] = useState(false);
   function cancel() {
     state.current.path = null;
     follow(false);
@@ -92,6 +104,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       )
     )
       cancel();
+    if (action === "shore") setPosting(true);
     const background = action === "sync" || action === "move";
     if (g.busy) {
       // Repeating a toggle or creating another room before the first reply is unsafe.
@@ -102,6 +115,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           "join",
           "recover",
           "start",
+          "shore",
+          "sail",
           "pause",
           "ready",
           "advance",
@@ -113,8 +128,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         ].includes(action)
       )
         return;
-      if (!background && !g.queue.some((item) => item.action === action))
+      if (!background && !g.queue.some((item) => item.action === action)) {
         g.queue.push({ action, extra, scene: g.session?.scene });
+        // Only a read-only refresh can yield. Never cancel a move or write.
+        g.poll?.abort();
+      }
       return;
     }
     g.busy = true;
@@ -130,7 +148,11 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       inputs,
       ...extra,
     };
-    let serverIssue = "";
+    const poll=action==="sync" && !inputs.length && !g.local &&
+      (g.view?.phase==="shore" || g.view?.phase==="lobby") ? new AbortController() : null;
+    g.poll=poll;
+    if (poll && g.viewTag) request.known=g.viewTag;
+    let serverIssue = "", nextTag;
     try {
       let data;
       if (demo && prologue && action === "resumeSolo") {
@@ -171,31 +193,36 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         }
       } else {
         if (action === "join") request.joinKey = newToken();
+        if (action === "shore") request.id = newToken().slice(0, 24);
         const body = JSON.stringify(request);
         const transmit = async () => {
-          const res = await fetch("/api", {
-            method: "POST",
-            body,
-            signal: AbortSignal.timeout(
-              g.view?.phase === "play" ? playTimeoutMs : 10000,
-            ),
-          });
-          if (res.status >= 500 || res.status === 429) {
-            serverIssue =
-              res.status === 429
-                ? "Server je vytížený."
-                : "Server je dočasně nedostupný.";
-            throw Error();
+          const timeout = poll ? setTimeout(()=>poll.abort(),10000) : undefined;
+          let res;
+          try {
+            res = await fetch("/api", {
+              method: "POST", body,
+              signal: poll?.signal ?? AbortSignal.timeout(
+                g.view?.phase === "play" ? playTimeoutMs : 10000,
+              ),
+            });
+            if (res.status >= 500 || res.status === 429) {
+              serverIssue = res.status === 429
+                ? "Server je vytížený." : "Server je dočasně nedostupný.";
+              throw Error();
+            }
+            if (res.status===204 && request.known) return null;
+            nextTag=res.headers.get("X-Room-View");
+            return await res.json();
+          } finally {
+            clearTimeout(timeout);
           }
-          return res.json();
         };
         try {
           data = await transmit();
         } catch (error) {
-          // Only repeat a join carrying the same one-time key. Never replay
-          // game decisions, votes or lobby toggles after an uncertain result.
-          if (action !== "join") throw error;
-          fail("Čekám na potvrzení místa. Zkouším připojení znovu…");
+          // Both retries carry the original deduplication key.
+          if (action !== "join" && action !== "shore") throw error;
+          fail("Čekám na potvrzení. Zkouším připojení znovu…");
           await new Promise((resolve) =>
             setTimeout(resolve, 700 + Math.random() * 400),
           );
@@ -205,6 +232,12 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       }
       g.failures = 0;
       g.retryAt = 0;
+      if (data===null && request.known) {
+        g.unchanged=Math.min(3,(g.unchanged??0)+1);
+        g.refreshAt=performance.now()+refreshDelay(g.view,g.unchanged);
+        fail(g.shoreError?.text || "");
+        return;
+      }
       if (data.error) {
         if (
           background &&
@@ -217,6 +250,12 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           g.session = null;
           forgetSession(storage);
           render(null);
+        }
+        if (action === "shore") {
+          g.shoreError = {
+            text:data.error, revision:extra.revision, teamVersion:extra.teamVersion,
+            board:boardState(g.view?.shore),
+          };
         }
         fail(data.error);
         return;
@@ -264,16 +303,22 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       g.session = session;
       // Stagger lobby polling after each response, including user actions.
       // Keep input batches independent from idle refreshes during play.
-      g.refreshAt =
-        data.phase === "lobby"
-          ? performance.now() + 1150 + Math.random() * 350
-          : g.local
-            ? 0
-            : performance.now() + 80 + Math.random() * 80;
+      g.unchanged=0;
+      g.viewTag=nextTag;
+      g.refreshAt=g.local?0:performance.now()+refreshDelay(data,0);
       if (!g.local && g.noTabSave) data.noTabSave = true;
-      render(predict(data, g.inputs));
-      fail("");
+      // Reading a story can take minutes. Keep checking presence and errors,
+      // but leave the current page alone on an identical room snapshot.
+      if (!background || !data.shore || JSON.stringify(data)!==JSON.stringify(g.view)) {
+        render(predict(data, g.inputs));
+      }
+      if (!background || g.shoreError?.revision !== data.shore?.revision ||
+          g.shoreError?.teamVersion !== data.shore?.post?.teamVersion ||
+          g.shoreError?.board !== boardState(data.shore) ||
+          data.shore?.post?.open) delete g.shoreError;
+      fail(g.shoreError?.text || "");
     } catch {
+      if (poll?.signal.aborted && g.queue.length) return;
       if (!g.local && g.session) {
         g.failures = (g.failures ?? 0) + 1;
         g.retryAt =
@@ -301,6 +346,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
               : "Potvrzení nedorazilo. Po obnovení spojení zkontroluj, zda se akce uložila.",
       );
     } finally {
+      if (action === "shore") setPosting(false);
+      g.poll = null;
       g.busy = false;
       g.inFlight = null;
       const next = g.queue.shift();
@@ -507,5 +554,5 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     forgetSession(localKey);
     location.href = "/";
   }
-  return { s, error, send, dir, leave, navigate, following };
+  return { s, error, send, dir, leave, navigate, following, posting };
 }

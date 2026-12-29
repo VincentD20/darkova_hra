@@ -1,0 +1,68 @@
+<svg width="1000" height="1240" viewBox="0 0 1000 1240" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,sans-serif"><title>Šest malých osobních úkolů</title>
+<rect x="4" y="4" width="496" height="410" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="26" y="54" font-size="29" fill="#14665f" font-weight="700" text-anchor="start">Z okna do okna</text>
+<text x="471" y="53" font-size="22" fill="#964725" font-weight="700" text-anchor="end">str. 5</text>
+<text x="26" y="110" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Iva vám pošle pozdrav pro</text>
+<text x="26" y="148" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Adu. Odpověz po zazvonění.</text>
+<text x="26" y="186" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">A   Dvakrát klepni na stůl.</text>
+<text x="26" y="224" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">B   Dvakrát zamávej přes stůl.</text>
+<path d="M28 254L469 254" stroke="#14665f" stroke-width="2"/>
+<text x="26" y="294" font-size="20" fill="#14665f" font-weight="700" text-anchor="start">NA KONCI    /    STRANA 22</text>
+<text x="26" y="343" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">A   Ada učí sousedy tvůj signál.</text>
+<text x="26" y="378" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">B   V okně přibyla druhá lampa.</text>
+<rect x="500" y="4" width="496" height="410" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="522" y="54" font-size="29" fill="#14665f" font-weight="700" text-anchor="start">Přes přepážku</text>
+<text x="967" y="53" font-size="22" fill="#964725" font-weight="700" text-anchor="end">str. 6</text>
+<text x="522" y="110" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Nakresli jednoduchý plánek</text>
+<text x="522" y="148" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">od branky k místu pro čekání.</text>
+<text x="522" y="186" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">A   Dej ho Miře pro všechny.</text>
+<text x="522" y="224" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">B   Dej ho soukromě Ivě.</text>
+<path d="M524 254L965 254" stroke="#14665f" stroke-width="2"/>
+<text x="522" y="294" font-size="20" fill="#14665f" font-weight="700" text-anchor="start">NA KONCI    /    STRANA 22</text>
+<text x="522" y="343" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">A   Kopie visí u každé branky.</text>
+<text x="522" y="378" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">B   Iva připsala místo pro Adu.</text>
+<rect x="4" y="414" width="496" height="410" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="26" y="464" font-size="29" fill="#14665f" font-weight="700" text-anchor="start">Pekařská služba</text>
+<text x="471" y="463" font-size="22" fill="#964725" font-weight="700" text-anchor="end">str. 13</text>
+<text x="26" y="520" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Po druhé zkoušce dej jeden</text>
+<text x="26" y="558" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">papírový bochník stranou.</text>
+<text x="26" y="596" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">A   Pro noční službu v lékárně.</text>
+<text x="26" y="634" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">B   Pro děti od přístaviště.</text>
+<path d="M28 664L469 664" stroke="#14665f" stroke-width="2"/>
+<text x="26" y="704" font-size="20" fill="#14665f" font-weight="700" text-anchor="start">NA KONCI    /    STRANA 22</text>
+<text x="26" y="753" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">A   Vrátil se čistý ubrousek.</text>
+<text x="26" y="788" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">B   Nela našla jen pytlík drobků.</text>
+<rect x="500" y="414" width="496" height="410" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="522" y="464" font-size="29" fill="#14665f" font-weight="700" text-anchor="start">Dopis bez jmen</text>
+<text x="967" y="463" font-size="22" fill="#964725" font-weight="700" text-anchor="end">str. 14</text>
+<text x="522" y="520" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Ola potřebuje doručit otisk.</text>
+<text x="522" y="558" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Nepiš žádná jména.</text>
+<text x="522" y="596" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">A   Doruč opis do síně na str. 16.</text>
+<text x="522" y="634" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">B   Svěř opis přímo Ole.</text>
+<path d="M524 664L965 664" stroke="#14665f" stroke-width="2"/>
+<text x="522" y="704" font-size="20" fill="#14665f" font-weight="700" text-anchor="start">NA KONCI    /    STRANA 22</text>
+<text x="522" y="753" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">A   Ola ti svěřuje další dopis.</text>
+<text x="522" y="788" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">B   „Zařídila jsem to. Díky.“</text>
+<rect x="4" y="824" width="496" height="410" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="26" y="874" font-size="29" fill="#14665f" font-weight="700" text-anchor="start">Na okraji zápisu</text>
+<text x="471" y="873" font-size="22" fill="#964725" font-weight="700" text-anchor="end">str. 16</text>
+<text x="26" y="930" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Zapiš krátkou poznámku pro</text>
+<text x="26" y="968" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">toho, kdo přijde po vás.</text>
+<text x="26" y="1006" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">A   Připiš rok původní otázky.</text>
+<text x="26" y="1044" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">B   Podtrhni dobu souhlasu.</text>
+<path d="M28 1074L469 1074" stroke="#14665f" stroke-width="2"/>
+<text x="26" y="1114" font-size="20" fill="#14665f" font-weight="700" text-anchor="start">NA KONCI    /    STRANA 22</text>
+<text x="26" y="1163" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">A   Archiv teď tiskne obě data.</text>
+<text x="26" y="1198" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">B   U podpisu je nově i lhůta.</text>
+<rect x="500" y="824" width="496" height="410" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="522" y="874" font-size="29" fill="#14665f" font-weight="700" text-anchor="start">Služba u pumpy</text>
+<text x="967" y="873" font-size="22" fill="#964725" font-weight="700" text-anchor="end">str. 17</text>
+<text x="522" y="930" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Před zkouškou si vyber, čí</text>
+<text x="522" y="968" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">cestu budeš hlídat prstem.</text>
+<text x="522" y="1006" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">A   Zkus umlčet jen zvon.</text>
+<text x="522" y="1044" font-size="23" fill="#102f40" font-weight="700" text-anchor="start">B   Ukaž, co zastaví oba.</text>
+<path d="M524 1074L965 1074" stroke="#14665f" stroke-width="2"/>
+<text x="522" y="1114" font-size="20" fill="#14665f" font-weight="700" text-anchor="start">NA KONCI    /    STRANA 22</text>
+<text x="522" y="1163" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">A   Mira si vzala kus šňůrky.</text>
+<text x="522" y="1198" font-size="22" fill="#102f40" font-weight="400" text-anchor="start">B   U zdroje visí výstražný štít.</text>
+</svg>

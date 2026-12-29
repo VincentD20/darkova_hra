@@ -1,0 +1,76 @@
+<svg width="1000" height="1230" viewBox="0 0 1000 1230" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans,sans-serif"><title>Šest zápisků z dolů a šest samostatných dílů strojovny</title>
+<rect x="4" y="4" width="496" height="201" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="26" y="49" font-size="26" fill="#14665f" font-weight="700" text-anchor="start">A   /   Okraj zvonu</text>
+<text x="26" y="111" font-size="24" fill="#102f40" font-weight="400" text-anchor="start">V okénku 9 je O.</text>
+<text x="26" y="151" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Na čísle uvnitř nezáleží.</text>
+<rect x="500" y="4" width="496" height="201" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="522" y="49" font-size="26" fill="#14665f" font-weight="700" text-anchor="start">B   /   Měřička</text>
+<text x="522" y="111" font-size="24" fill="#102f40" font-weight="400" text-anchor="start">V okénku 10 je L.</text>
+<text x="522" y="151" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Na čísle uvnitř nezáleží.</text>
+<rect x="4" y="205" width="496" height="201" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="26" y="250" font-size="26" fill="#14665f" font-weight="700" text-anchor="start">C   /   První zub</text>
+<text x="26" y="312" font-size="24" fill="#102f40" font-weight="400" text-anchor="start">V okénku 1 nesmí být 2.</text>
+<text x="26" y="352" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Vnější písmeno může být jakékoli.</text>
+<rect x="500" y="205" width="496" height="201" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="522" y="250" font-size="26" fill="#14665f" font-weight="700" text-anchor="start">D   /   Druhý zub</text>
+<text x="522" y="312" font-size="24" fill="#102f40" font-weight="400" text-anchor="start">V okénku 2 nesmí být 3.</text>
+<text x="522" y="352" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">Vnější písmeno může být jakékoli.</text>
+<rect x="4" y="406" width="496" height="201" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="26" y="451" font-size="26" fill="#14665f" font-weight="700" text-anchor="start">E   /   Dvojí úder</text>
+<text x="26" y="513" font-size="24" fill="#102f40" font-weight="400" text-anchor="start">Přesně dvakrát se po obvodu</text>
+<text x="26" y="553" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">potká K s číslem 2.</text>
+<rect x="500" y="406" width="496" height="201" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<text x="522" y="451" font-size="26" fill="#14665f" font-weight="700" text-anchor="start">F   /   Jediný kaz</text>
+<text x="522" y="513" font-size="24" fill="#102f40" font-weight="400" text-anchor="start">Přesně jednou se po obvodu</text>
+<text x="522" y="553" font-size="23" fill="#102f40" font-weight="400" text-anchor="start">potká O s číslem 3.</text>
+<text x="500" y="676" font-size="25" fill="#14665f" font-weight="700" text-anchor="middle">STROJOVNA     /     6 SAMOSTATNÝCH DÍLŮ</text>
+<rect x="155" y="725" width="230" height="230" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M270.0 840.0L270.0 955.0" stroke="#102f40" stroke-width="32"/>
+<path d="M270.0 840.0L155.0 840.0" stroke="#102f40" stroke-width="32"/>
+<circle cx="270.0" cy="840.0" r="16.0" fill="#102f40" stroke="#102f40" stroke-width="0"/>
+<path d="M270.0 840.0L270.0 955.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M270.0 840.0L155.0 840.0" stroke="#f5c578" stroke-width="12"/>
+<circle cx="270.0" cy="840.0" r="6.0" fill="#f5c578" stroke="#f5c578" stroke-width="0"/>
+<rect x="385" y="725" width="230" height="230" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M500.0 840.0L500.0 725.0" stroke="#102f40" stroke-width="32"/>
+<path d="M500.0 840.0L500.0 955.0" stroke="#102f40" stroke-width="32"/>
+<circle cx="500.0" cy="840.0" r="16.0" fill="#102f40" stroke="#102f40" stroke-width="0"/>
+<path d="M500.0 840.0L500.0 725.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M500.0 840.0L500.0 955.0" stroke="#f5c578" stroke-width="12"/>
+<circle cx="500.0" cy="840.0" r="6.0" fill="#f5c578" stroke="#f5c578" stroke-width="0"/>
+<rect x="615" y="725" width="230" height="230" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M730.0 840.0L845.0 840.0" stroke="#102f40" stroke-width="32"/>
+<path d="M730.0 840.0L730.0 955.0" stroke="#102f40" stroke-width="32"/>
+<circle cx="730.0" cy="840.0" r="16.0" fill="#102f40" stroke="#102f40" stroke-width="0"/>
+<path d="M730.0 840.0L845.0 840.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M730.0 840.0L730.0 955.0" stroke="#f5c578" stroke-width="12"/>
+<circle cx="730.0" cy="840.0" r="6.0" fill="#f5c578" stroke="#f5c578" stroke-width="0"/>
+<rect x="155" y="955" width="230" height="230" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M270.0 1070.0L270.0 955.0" stroke="#102f40" stroke-width="32"/>
+<path d="M270.0 1070.0L385.0 1070.0" stroke="#102f40" stroke-width="32"/>
+<path d="M270.0 1070.0L155.0 1070.0" stroke="#102f40" stroke-width="32"/>
+<circle cx="270.0" cy="1070.0" r="16.0" fill="#102f40" stroke="#102f40" stroke-width="0"/>
+<path d="M270.0 1070.0L270.0 955.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M270.0 1070.0L385.0 1070.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M270.0 1070.0L155.0 1070.0" stroke="#f5c578" stroke-width="12"/>
+<circle cx="270.0" cy="1070.0" r="6.0" fill="#f5c578" stroke="#f5c578" stroke-width="0"/>
+<circle cx="270.0" cy="1070.0" r="32" fill="#14665f" stroke="#102f40" stroke-width="3"/>
+<text x="270.0" y="1081.0" font-size="32" fill="#fffef9" font-weight="700" text-anchor="middle">T</text>
+<rect x="385" y="955" width="230" height="230" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M500.0 1070.0L615.0 1070.0" stroke="#102f40" stroke-width="32"/>
+<path d="M500.0 1070.0L385.0 1070.0" stroke="#102f40" stroke-width="32"/>
+<circle cx="500.0" cy="1070.0" r="16.0" fill="#102f40" stroke="#102f40" stroke-width="0"/>
+<path d="M500.0 1070.0L615.0 1070.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M500.0 1070.0L385.0 1070.0" stroke="#f5c578" stroke-width="12"/>
+<circle cx="500.0" cy="1070.0" r="6.0" fill="#f5c578" stroke="#f5c578" stroke-width="0"/>
+<rect x="615" y="955" width="230" height="230" rx="0" fill="#fffef9" stroke="#102f40" stroke-width="2"/>
+<path d="M730.0 1070.0L730.0 955.0" stroke="#102f40" stroke-width="32"/>
+<path d="M730.0 1070.0L615.0 1070.0" stroke="#102f40" stroke-width="32"/>
+<circle cx="730.0" cy="1070.0" r="16.0" fill="#102f40" stroke="#102f40" stroke-width="0"/>
+<path d="M730.0 1070.0L730.0 955.0" stroke="#f5c578" stroke-width="12"/>
+<path d="M730.0 1070.0L615.0 1070.0" stroke="#f5c578" stroke-width="12"/>
+<circle cx="730.0" cy="1070.0" r="6.0" fill="#f5c578" stroke="#f5c578" stroke-width="0"/>
+<path d="M385 725L385 1185" stroke="#964725" stroke-width="2"/>
+<path d="M615 725L615 1185" stroke="#964725" stroke-width="2"/>
+<path d="M155 955L845 955" stroke="#964725" stroke-width="2"/>
+</svg>

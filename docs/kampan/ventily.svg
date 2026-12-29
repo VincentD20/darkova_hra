@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" font-family="DejaVu Sans, sans-serif">
+<rect x="4" y="4" width="492" height="216" rx="0" fill="white" stroke="#102737"/>
+<circle cx="58" cy="50" r="27" fill="#102737" stroke="none" stroke-width="1"/>
+<text x="58" y="60" text-anchor="middle" font-weight="700" font-size="27" fill="#faf4df">A</text>
+<circle cx="229.5" cy="52" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<circle cx="270.5" cy="52" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<text x="250" y="116" text-anchor="middle" font-weight="400" font-size="25" fill="#102737">2 kapky</text>
+<text x="250" y="174" text-anchor="middle" font-weight="700" font-size="32" fill="#102737">Domy   /   Sady</text>
+<rect x="502" y="4" width="492" height="216" rx="0" fill="white" stroke="#102737"/>
+<circle cx="556" cy="50" r="27" fill="#102737" stroke="none" stroke-width="1"/>
+<text x="556" y="60" text-anchor="middle" font-weight="700" font-size="27" fill="#faf4df">B</text>
+<circle cx="707.0" cy="52" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<circle cx="748.0" cy="52" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<circle cx="789.0" cy="52" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<text x="748" y="116" text-anchor="middle" font-weight="400" font-size="25" fill="#102737">3 kapky</text>
+<text x="748" y="174" text-anchor="middle" font-weight="700" font-size="32" fill="#102737">Domy   /   Lékárna</text>
+<rect x="4" y="226" width="492" height="216" rx="0" fill="white" stroke="#102737"/>
+<circle cx="58" cy="272" r="27" fill="#102737" stroke="none" stroke-width="1"/>
+<text x="58" y="282" text-anchor="middle" font-weight="700" font-size="27" fill="#faf4df">C</text>
+<circle cx="250.0" cy="274" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<text x="250" y="338" text-anchor="middle" font-weight="400" font-size="25" fill="#102737">1 kapka</text>
+<text x="250" y="396" text-anchor="middle" font-weight="700" font-size="32" fill="#102737">Domy   /   Pekárna</text>
+<rect x="502" y="226" width="492" height="216" rx="0" fill="white" stroke="#102737"/>
+<circle cx="556" cy="272" r="27" fill="#102737" stroke="none" stroke-width="1"/>
+<text x="556" y="282" text-anchor="middle" font-weight="700" font-size="27" fill="#faf4df">D</text>
+<circle cx="748.0" cy="274" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<text x="748" y="338" text-anchor="middle" font-weight="400" font-size="25" fill="#102737">1 kapka</text>
+<text x="748" y="396" text-anchor="middle" font-weight="700" font-size="32" fill="#102737">Sady   /   Lékárna</text>
+<rect x="4" y="448" width="492" height="216" rx="0" fill="white" stroke="#102737"/>
+<circle cx="58" cy="494" r="27" fill="#102737" stroke="none" stroke-width="1"/>
+<text x="58" y="504" text-anchor="middle" font-weight="700" font-size="27" fill="#faf4df">E</text>
+<circle cx="209.0" cy="496" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<circle cx="250.0" cy="496" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<circle cx="291.0" cy="496" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<text x="250" y="560" text-anchor="middle" font-weight="400" font-size="25" fill="#102737">3 kapky</text>
+<text x="250" y="618" text-anchor="middle" font-weight="700" font-size="32" fill="#102737">Sady   /   Pekárna</text>
+<rect x="502" y="448" width="492" height="216" rx="0" fill="white" stroke="#102737"/>
+<circle cx="556" cy="494" r="27" fill="#102737" stroke="none" stroke-width="1"/>
+<text x="556" y="504" text-anchor="middle" font-weight="700" font-size="27" fill="#faf4df">F</text>
+<circle cx="727.5" cy="496" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<circle cx="768.5" cy="496" r="12" fill="#156158" stroke="none" stroke-width="1"/>
+<text x="748" y="560" text-anchor="middle" font-weight="400" font-size="25" fill="#102737">2 kapky</text>
+<text x="748" y="618" text-anchor="middle" font-weight="700" font-size="32" fill="#102737">Lékárna   /   Pekárna</text>
+<text x="500" y="710" text-anchor="middle" font-weight="700" font-size="22" fill="#102737">Ž E T O N Y   •   1 2   K A P E K</text>
+<circle cx="96" cy="797" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(96 797) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="257" cy="797" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(257 797) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="418" cy="797" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(418 797) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="579" cy="797" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(579 797) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="740" cy="797" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(740 797) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="901" cy="797" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(901 797) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="96" cy="922" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(96 922) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="257" cy="922" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(257 922) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="418" cy="922" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(418 922) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="579" cy="922" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(579 922) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="740" cy="922" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(740 922) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+<circle cx="901" cy="922" r="45" fill="#ecf6f7" stroke="#102737" stroke-width="2"/>
+<g transform="translate(901 922) scale(1.35)">
+<path d="M0 -23 C-3 -14 -15 -3 -15 5 A15 15 0 0 0 15 5 C15 -3 3 -14 0 -23 Z" fill="#c3e6e3" stroke="#102737" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<path d="M-8 7 q1 5 7 6" fill="none" stroke="#102737" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+</g>
+</svg>

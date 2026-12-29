@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="164" viewBox="0 0 1000 164" font-family="DejaVu Sans, sans-serif">
+<rect x="0" y="0" width="201" height="164" rx="0" fill="#102737" stroke="none"/>
+<circle cx="100" cy="45" r="20" fill="none" stroke="#faf4df" stroke-width="3"/>
+<text x="100" y="100" text-anchor="middle" font-weight="700" font-size="18" fill="#faf4df">Stín • klid</text>
+<text x="100" y="134" text-anchor="middle" font-weight="400" font-size="16" fill="#faf4df">#102737</text>
+<rect x="200" y="0" width="201" height="164" rx="0" fill="#18665f" stroke="none"/>
+<path d="M274 42l13 -12 13 12 13 -12 13 12m-52 15 13 -12 13 12 13 -12 13 12" fill="none" stroke="#faf4df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="300" y="100" text-anchor="middle" font-weight="700" font-size="18" fill="#faf4df">Měď • návrat</text>
+<text x="300" y="134" text-anchor="middle" font-weight="400" font-size="16" fill="#faf4df">#18665F</text>
+<rect x="400" y="0" width="201" height="164" rx="0" fill="#ffc775" stroke="none"/>
+<path d="M500 20l22 24 -22 24 -22 -24z" fill="none" stroke="#102737" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="500" y="100" text-anchor="middle" font-weight="700" font-size="18" fill="#102737">Mosaz • akce</text>
+<text x="500" y="134" text-anchor="middle" font-weight="400" font-size="16" fill="#102737">#FFC775</text>
+<rect x="600" y="0" width="201" height="164" rx="0" fill="#923e37" stroke="none"/>
+<circle cx="700" cy="43" r="20" fill="none" stroke="#faf4df" stroke-width="4"/>
+<path d="M692 43h16" fill="none" stroke="#faf4df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="700" y="100" text-anchor="middle" font-weight="700" font-size="18" fill="#faf4df">Pečeť • cena</text>
+<text x="700" y="134" text-anchor="middle" font-weight="400" font-size="16" fill="#faf4df">#923E37</text>
+<rect x="800" y="0" width="201" height="164" rx="0" fill="#efe5ce" stroke="none"/>
+<path d="M883 23h34v42h-34z M891 37h18m-18 12h13" fill="none" stroke="#102737" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="none"/>
+<text x="900" y="100" text-anchor="middle" font-weight="700" font-size="18" fill="#102737">Papír • důkaz</text>
+<text x="900" y="134" text-anchor="middle" font-weight="400" font-size="16" fill="#102737">#EFE5CE</text>
+</svg>
