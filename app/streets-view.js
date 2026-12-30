@@ -1,6 +1,7 @@
 import { useState } from "react";
 import FestivalMap from "./festival-map";
-import {witnesses} from "./odraz-world";
+import {Citizen} from "./odraz-map";
+import {districtAt,witnesses} from "./odraz-world";
 import { inReach,point } from "./plan";
 
 function Landmark({site,index,select}) {
@@ -34,9 +35,11 @@ export default function Streets({s,act,movement,posting,error}) {
   const me=s.players[s.me];
   const [picked,pick]=useState(0);
   const [speaker,ask]=useState(null);
-  const witness=s.arc&&me&&witnesses(s.field.deck,s.arc.ch).find(([,x,y])=>inReach(me,point([x,y]),s.field.zone));
-  const reply=speaker&&s.arc?.mine?.notes?.find(t=>t.startsWith(speaker+" · "));
+  const witness=s.arc&&me&&witnesses(s.field.deck,s.arc.ch).find(([name,x,y])=>!(name==="Ada"&&s.field.guide!=null)&&inReach(me,point([x,y]),s.field.zone));
+  const reply=speaker&&s.arc?.mine?.conversations?.[speaker];
   const d=me && sites[picked];
+  const guide=s.players[s.field.guide];
+  const local=me&&s.arc?districtAt(s.field.zone,me):null;
   const near=me && inReach(me,d,s.field.zone??9);
   const inspect=()=>act("streetVisit",picked);
   const go=k=>{
@@ -53,12 +56,18 @@ export default function Streets({s,act,movement,posting,error}) {
   return <div className="streets">
     <FestivalMap s={{...s,story:{scene:s.field.zone??9,destination:d}}} near={near}
       onTarget={me?()=>go(picked):undefined}>
+      {guide&&<g style={{transform:"translate("+(guide.x+26)+"px,"+(guide.y+6)+"px)"}} className={s.field.guide===s.me?"":"odCompanion"}>
+        <Citizen i={11} child/>
+        <text y="-41" fill="#ffefae" fontSize="12" stroke="#101c2c" strokeWidth="4" paintOrder="stroke">ADA</text>
+      </g>}
       {s.arc?.ping && <circle cx={s.arc.ping.x} cy={s.arc.ping.y} r="61" fill="none" stroke="#ff9477" strokeWidth="6"/>}
       {sites.map((site,k)=><Landmark key={k} site={site} index={k} select={me?go:null}/>)}
     </FestivalMap>
     <div className="streetGoal">
-      <h1>{title}</h1>
+      {local&&<div className="odLocation">{me.role} · {local}</div>}
+      <h1>{title}{s.arc&&d&&<span>　→ {d.name}</span>}</h1>
       <p>{hint}</p>
+      {s.arc?.mine?.item&&<span className="odCargo">▣ {s.arc.mine.item}</span>}
       {me && s.arc?.ping && <p>{s.arc.ping.text}</p>}
       {me && sites.length>1 && <div className="streetPins">
         {sites.map((site,k)=><button key={k} aria-pressed={k===picked} onClick={()=>{

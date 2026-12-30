@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { odraz, practice } from "./app/api/odraz.js";
-import { cast } from "./app/api/odraz-story.js";
+import { cast, rescue, rescueChoices, stakes } from "./app/api/odraz-story.js";
 import { point, route, clear } from "./app/plan.js";
 import { room, play } from "./app/game.js";
 import { partyPack, decorateParty } from "./app/api/party.js";
@@ -220,4 +220,99 @@ test("Oslovení obyvatele vyžaduje blízkost, zápis čte pouze tazatel", () =>
   act(players[0], "listen", "Pekařka");
   assert.match(sync(players[0]).arc.mine.notes[0], /Pekařka/);
   for (const token of [tv, host, players[1]]) assert.doesNotMatch(JSON.stringify(sync(token)), /Pekařka/);
+});
+
+function atFerry(volunteers) {
+  const game = session(4);
+  const { r, explore, advance, act, sync, players } = game;
+  explore();
+  advance();
+  const q = r.shore;
+  for (const [i, t] of players.entries()) {
+    for (let n = 0; n < 2; n++) {
+      Object.assign(q.walkers[i], sync(t).field.sites[0]);
+      act(t, "streetVisit", 0);
+    }
+    const task = sync(t).arc.mine.task;
+    assert.equal(task.result, undefined);
+    assert.equal(task.source, (i + 3) % 4);
+    assert.ok(!task.fallback);
+    act(t, "solve", q.task.lines[i]);
+    assert.deepEqual(sync(t).arc.mine.task.pattern, task.pattern);
+    act(t, "personal", i < volunteers ? "find" : "wait");
+  }
+  return game;
+}
+test("Odraz · po odpojení přebírá Adu druhý dobrovolník, skupina počká na návrat", () => {
+  const { r, sync, act, players } = atFerry(2);
+  assert.equal(sync(tv).field.guide, 0);
+  assert.throws(() => act(players[2], "ready"));
+  assert.throws(() => act(players[0], "streetVisit", 0));
+  r.players[0].last = 0;
+  act(host, "away", 0);
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  const field = sync(players[1]).field;
+  assert.equal(field.guide, 1);
+  assert.equal(field.active, true);
+  assert.equal(field.verb, "Dovést k Miře");
+  assert.ok(route(r.shore.walkers[1], field.sites[0], field.zone).length);
+  Object.assign(r.shore.walkers[1], field.sites[0]);
+  act(players[1], "streetVisit", 0);
+  assert.equal(sync(tv).arc.escort, "family");
+  assert.equal(sync(tv).field, undefined);
+  players.slice(1).forEach((t) => act(t, "ready"));
+  act(host, "next");
+  assert.equal(sync(players[0]).arc.ch, 3);
+  assert.match(sync(players[3]).arc.contacts[0][1], /lístek/);
+  assert.equal(sync(players[3]).arc.mine.messages.length, 2);
+  assert.doesNotMatch(JSON.stringify(sync(tv)), /Doporučuji počkat/);
+});
+test("Odraz · hlídka dokončí doprovod bez dalšího průvodce", () => {
+  const { r, sync, act, players } = atFerry(1);
+  r.players[0].last = 0;
+  act(host, "away", 0);
+  assert.equal(sync(tv).arc.escort, "patrol");
+  players.slice(1).forEach((t) => act(t, "ready"));
+  act(host, "next");
+  assert.match(sync(players[3]).arc.contacts[0][1], /hlídky/);
+});
+test("Odraz · oznámené ztráty odpovídají výsledku při všech kombinacích záloh", () => {
+  for (const ally of ["voss", "union", "town"])
+    for (const inside of ["inside", "rin", "public"])
+      for (const listen of ["listen", "go"])
+        for (const trust of ["loyal", "alone"])
+          for (const reunion of ["family", "patrol"])
+            for (const resistance of ["free", "deny", "leave"]) {
+              const q = {
+                votes: { 7: inside, 9: ally, 10: listen, 11: resistance },
+                personal: [{ 14: trust }],
+                reunion,
+              };
+              for (const [id, , description] of rescueChoices(q).slice(1)) {
+                q.votes[20] = id;
+                const { hospital, routes, tram } = rescue(q);
+                assert.ok([hospital, routes, tram].filter(Boolean).length < 3);
+                assert.equal(description.includes("operační sál"), !hospital);
+                assert.equal(description.includes("spojení regionů"), !routes);
+                assert.equal(description.includes("evakuační tramvaje"), !tram);
+                assert.equal(stakes(q).routes, routes);
+                if (id === "hospital")
+                  assert.equal(routes, reunion === "family" && listen === "listen" && resistance === "free");
+              }
+            }
+});
+import { initialTurns, localCircuit } from "./app/odraz-circuit.js";
+import { solve } from "./app/api/odraz-tasks.js";
+test("Odraz · ruční obejití jádra oběma cestami náleží jen do poslední mise", () => {
+  const q = { ch: 21 };
+  const top = [1, 1, 2, 3, 0, 0, 2, 0, 0],
+    bottom = [0, 0, 3, 2, 0, 1, 0, 1, 3];
+  for (const bypass of [top, bottom]) {
+    assert.ok(solve(q, 0, { bypass }));
+    assert.equal(localCircuit(bypass).powered.length, 5);
+    assert.equal(solve({ ch: 3 }, 0, { bypass }), false);
+  }
+  for (const bypass of [initialTurns, [], [...top, 1], top.map(() => 0), top.map((x) => String(x))]) {
+    assert.equal(solve(q, 0, { bypass }), false);
+  }
 });

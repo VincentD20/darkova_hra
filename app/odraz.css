@@ -324,3 +324,126 @@ html[data-motion="off"] .odChild {
   width: 100%;
   display: block;
 }
+.odProgress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #ace4d4;
+  font-size: 14px;
+  margin: 12px auto;
+}
+.odProgress progress {
+  display: block;
+  accent-color: #7ed1b7;
+  height: 10px;
+  width: 135px;
+}
+.od .odPick {
+  display: block;
+  color: #9be7ce;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+.odLocation {
+  color: #a5d6cd;
+  font:
+    600 12px/1.35 "Inter Variable",
+    sans-serif;
+  margin-bottom: 3px;
+}
+.odCargo {
+  font-size: 13px;
+  color: var(--gold);
+}
+.od .streetGoal h1 span {
+  font:
+    500 15px/1.25 "Inter Variable",
+    sans-serif;
+  color: #fff4d8;
+}
+.odCompanion {
+  transition: transform 0.39s linear;
+}
+.od .odTerminal .odRow:nth-child(2) button {
+  padding: 7px 10px;
+  min-height: 40px;
+  font-size: 14px;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 800px) {
+  .od .streetPad .stick {
+    display: none;
+  }
+  .od .streetPad {
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 540px) {
+  .od .streetGoal h1 {
+    font-size: 16px;
+  }
+  .od .streetGoal h1 span {
+    font-size: 14px;
+  }
+  .od .streetGoal p {
+    font-size: 13px;
+  }
+  .od[data-street] .shBar {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+  .od[data-street] .shBar > button {
+    padding-inline: 6px;
+    min-height: 42px;
+  }
+  .od[data-street] .shBar > button.odSkill {
+    min-width: 0;
+    flex-shrink: 1;
+    max-width: none;
+    line-height: 1.05;
+  }
+  .od .streetGoal {
+    top: calc(58px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 360px) {
+  .od[data-street] .shBar > button {
+    font-size: 10px;
+    padding-inline: 4px;
+  }
+}
+.odCircuit {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  align-items: center;
+  margin: auto;
+  max-width: 306px;
+  color: var(--gold);
+  font-size: 20px;
+}
+.odCircuit > div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  align-items: center;
+  font-size: 12px;
+}
+.od .odCircuit button {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 8px;
+  color: #99b2bf;
+  min-height: 0;
+}
+.od .odCircuit button[data-live] {
+  color: #ffe09a;
+  background: #523e25;
+}
+.odCircuit svg {
+  display: block;
+  width: 100%;
+}

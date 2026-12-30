@@ -76,7 +76,7 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
               "px)",
           }}
         >
-          {s.arc ? <CityMap zone={zone} ch={s.arc.ch}/> : origin ? (
+          {s.arc ? <CityMap zone={zone} ch={s.arc.ch} escort={s.field.guide!=null}/> : origin ? (
             <Origin />
           ) : archive ? (
             <>

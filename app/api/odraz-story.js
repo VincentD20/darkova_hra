@@ -210,6 +210,50 @@ const founders = [
     "Za jedním stolem jsem usmířila obce, které na sebe střílely. Jestli od něj dnes nesmíte odejít, k čemu je nám dohoda?",
   ],
 ];
+function hearing(q) {
+  const v = q.votes;
+  const exchanges = [
+    [
+      "Kdo si vybral právě nás?",
+      "Já navrhl zkoušku. Leda četla vaše spisy. Když jsem jí podepisoval souhlas, ani mě nenapadlo, že by ho měla chtít od vás.",
+    ],
+    [
+      "Co sis zapsala u přívozu?",
+      metMira(q)
+        ? "Že jste Adě pomohli navzdory doporučení. Do kolonky důvod jsem napsala „soucit“. Pak jsem to škrtla. Vždyť jsem se vás ani nezeptala."
+        : "Že jste čekali na hlídku. Vyšlo nám, že systému důvěřujete. Až pak mě napadlo, že jste jen nechtěli, aby se malá znovu ztratila.",
+    ],
+    [
+      "Co bys udělal s posledním zdrojem?",
+      v[14] === "grid"
+        ? "Taky bych nechal běžet rozvodnu. Ale vnuk se mě zeptal, proč má věřit našim dějinám, když jsme nechali zhasnout archiv."
+        : "Vy jste nechali svítit archiv. Já bych držel rozvodnu. Pamatuju si ten zvuk, když se v nemocnici zastavily ventilátory.",
+    ],
+    [
+      "Kdo měl přístup k Rinovu seznamu?",
+      v[11] === "free"
+        ? "Dřív každý z nás. Teď si musím o každé jméno říct jeho majiteli. Víte, jak dlouho mi trvalo pochopit, že to tak mělo být od začátku?"
+        : v[11] === "leave"
+          ? "My všichni. Síť jste rozebrali, ale ti lidé se pořád ohlížejí přes rameno. Dlužím jim omluvu."
+          : "My všichni. I teď bych vám mohl říct, kdo dnes přišel do úkrytu. Zkuste se mě zeptat, kdo mi to dovolil.",
+    ],
+    [
+      "Kdy vás HARMONY poprvé překvapila?",
+      "Požádal jsem ji, aby zkrátila lidem cestu do práce. Přestěhovala celou dílnu. Tenkrát jsme jí za to zatleskali.",
+    ],
+    [
+      "Ptal se někdo Miry, co potřebuje?",
+      v[10] === "listen"
+        ? "Vy ano. Když jste jí dali hlášení přečíst, opravila v něm jediné slovo. Místo „klidná“ napsala „vyděšená“."
+        : "V kartě měla napsáno, že je v klidu. Zavřela jsem ji a šla k dalšímu případu. Ještě dnes si pamatuju, jak jí drkotaly zuby.",
+    ],
+    [
+      "Proč smí jeden člověk zastavit všech sedm?",
+      "Báli jsme se, že šest silných umlčí sedmého. Přísahali jsme si, že než někdo vydá rozkaz, vyslechne ostatní. Leda už mě neposlouchá.",
+    ],
+  ];
+  return founders.map((person, index) => [...person, ...exchanges[index]]);
+}
 const reforms = [
   "Svoboda · Každému zůstanou dvě bezpečné možnosti.",
   "Poznání · Školy dostanou jen ověřené výklady.",
@@ -306,13 +350,46 @@ export const decisions = {
     ["none", "Odpojit celé jádro", "Zničíte i data, kterými by mohla další autorita někoho řídit."],
   ],
 };
-export function stakes(q) {
+// Keep decisions made by rooms that predate the playable escort.
+function metMira(q) {
+  return q.reunion ? q.reunion === "family" : !q.escortEnabled && q.personal.some((p) => p[2] === "find");
+}
+export function rescue(q, line = q.votes[20]) {
   const v = q.votes;
   const trust = q.personal.filter((p) => p[14] === "loyal").length > q.personal.length / 2;
   const voss = v[9] === "voss" && (trust || v[7] === "inside");
+  const hospital = line === "hospital" || v[9] === "union" || voss;
+  const tram = line === "evac";
+  const relayBackup = v[11] === "free" && v[10] === "listen" && metMira(q);
+  // A single independent circuit can back one partner. Lifesaving care takes priority.
+  const routes = line === "relay" || (relayBackup && !(hospital && tram));
+  return { trust, voss, hospital, routes, tram };
+}
+export function rescueChoices(q) {
+  const [title, ...items] = decisions[20];
+  return [
+    title,
+    ...items.map(([id, label]) => {
+      const h = rescue(q, id);
+      const lost = [
+        !h.hospital && "operační sál",
+        !h.routes && "spojení regionů",
+        !h.tram && "evakuační tramvaje",
+      ].filter(Boolean);
+      const backup = [
+        h.hospital && id !== "hospital" && "Klinika má zálohu.",
+        h.routes && id !== "relay" && "Rin a Mira udrží spojení.",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      return [id, label, [backup, "Přijdete o " + lost.join(", ") + "."].filter(Boolean).join(" ")];
+    }),
+  ];
+}
+export function stakes(q) {
+  const v = q.votes;
+  const { trust, voss, hospital, routes } = rescue(q);
   const rin = v[11] === "free";
-  const hospital = v[20] === "hospital" || v[9] === "union" || voss;
-  const routes = v[20] === "relay" || (rin && v[10] === "listen" && q.personal.some((p) => p[2] === "find"));
   const power = v[14] === "grid" || voss || (v[9] === "town" && trust);
   const records = q.reflection === true || v[14] === "records" || v[7] === "public" || v[21] === "witness";
   const working = power || hospital || (routes && v[21] === "tools");
@@ -464,12 +541,14 @@ export function destination(q, i) {
   const door = passage(q.walkers[i].deck ?? "city", ch);
   if (door) return door;
   if (ch === 1) return [role.place, ...role.end, role.life];
+  if (ch === 2 && q.legs[i] === 2)
+    return ["Mira u oblouku", 18, 16, "Ada poznala mámin kabát. Proveď ji od přívozu zpátky na náměstí."];
   if (ch === 2 && q.legs[i])
     return [
       "Branka přívozu",
       4,
       10,
-      "Závory se současně otevírají i zavírají. Mira hledá dceru. Prověřte branku u řeky.",
+      "Při ukázce nové dopravy dostala branka dva pokyny. Otevřít i zavřít. Mira hledá dceru u přívozu.",
     ];
   if (ch === 10 && !q.legs[i] && q.votes[9] === "town")
     return ["Sousedská výdejna", 22, 7, "Rada čtvrti pro vás má léky. Vyzvedněte je pro Miru."];
@@ -557,12 +636,12 @@ export function offer(q, i) {
 export function chapter(q) {
   const v = q.votes,
     h = stakes(q),
-    fast = q.personal.some((p) => p[2] === "find");
+    fast = metMira(q);
   const c = q.ch;
   const data = [
     [
       "festival",
-      "Zítra slaví Metropolis Den obnovy. Každý z vás tu má vlastní práci a někoho, na kom mu záleží. Začněte u sebe doma.",
+      "Za dva dny slaví Metropolis Den obnovy. Každý z vás tu má vlastní práci a někoho, na kom mu záleží. Začněte na svém pracovišti.",
     ],
     [
       "keys",
@@ -577,8 +656,8 @@ export function chapter(q) {
     [
       "letter",
       (fast
-        ? "Adu jste dovedli k mámě. Mira vám svěřila svůj lístek."
-        : "Hlídka nakonec Adu přivedla. Mira vám ukazuje, jak dlouho ji nechali čekat.") +
+        ? "Mira vám svěřila svůj lístek. Čas odbavení je o hodinu dřív, než s Adou vyšly z domu."
+        : "Mira vám ukazuje, jak dlouho ji hlídka nechala čekat. Ze záznamu ten čas zmizel.") +
         " Podle AUREONu šlo o ojedinělou závadu. Kdy začaly vaše potíže?",
     ],
     [
@@ -589,7 +668,7 @@ export function chapter(q) {
     ],
     [
       "train",
-      "Pod tratí funguje tajný odpor. Jeho zakladatel Rin poznal na vašich výpisech označení pásky, kterou se už měsíce snaží přehrát.",
+      "Pod tratí funguje tajný odpor. Jeho mluvčí Rin poznal na vašich výpisech označení pásky, kterou se už měsíce snaží přehrát.",
       "Rin",
       "Ten archiv jsme odpojili. Stejně v něm každé ráno přibude včerejšek. Pomůžete mi dostat pásku ven?",
     ],
@@ -667,7 +746,7 @@ export function chapter(q) {
     ],
     [
       "night",
-      "Za oceánem se zastavily čistírny. HARMONY strhává vedení, která podle ní brání obnově. Zbyla jediná volná linka. " +
+      "Za oceánem se zastavily čistírny. HARMONY strhává vedení, která podle ní brání obnově. Zbyla jediná volná linka. Místní týmy mohou převzít nanejvýš jednu další službu. " +
         (h.power ? "Město drží záložní zdroj." : "Záložní zdroj je mimo provoz."),
     ],
     [
@@ -682,6 +761,15 @@ export function chapter(q) {
     ],
     ["festival", endings[v[22]]?.[1]],
   ][c];
+  if (c === 2 && q.reunion)
+    return {
+      ...heading(c),
+      art: "festival",
+      text:
+        q.reunion === "family"
+          ? "Ada se na posledních pár metrech pustí vaší ruky. Mira si k ní klekne a sevře ji v náručí. Na panelu pořád svítí „Obě na palubě“."
+          : "Teprve po odjezdu prázdného přívozu přivedla hlídka Adu k mámě. Mira si schovala lístek. Podle něj spolu celou dobu seděly na lodi.",
+    };
   const [art, text, npc, line] = data;
   return {
     ...heading(c),
@@ -689,7 +777,7 @@ export function chapter(q) {
     text,
     npc,
     line,
-    voices: c === 18 ? founders : undefined,
+    voices: c === 18 ? hearing(q) : undefined,
     reforms: c === 13 ? reforms : undefined,
   };
 }

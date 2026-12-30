@@ -391,7 +391,7 @@ function Streetscape({ ch }) {
     </>
   );
 }
-function Citizen({ i, child }) {
+export function Citizen({ i, child }) {
   return (
     <g transform={child ? "scale(.73)" : ""} stroke="#202637" strokeWidth="2" strokeLinejoin="round">
       <ellipse rx="15" ry="5" fill="#10234366" stroke="none" />
@@ -484,7 +484,7 @@ function Below({ base }) {
   );
 }
 
-const CityMap = memo(function CityMap({ zone, ch, small = false }) {
+const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false }) {
   const { base, shapes, edges, walls, items, closures } = cityPlan(zone);
   const sea = base === "city",
     id = small ? "pocket" : "main",
@@ -580,15 +580,18 @@ const CityMap = memo(function CityMap({ zone, ch, small = false }) {
           </g>
         ))}
       {!small &&
-        witnesses(base, ch).map(([name, x, y], k) => (
-          <g key={name} transform={stamp(x, y)}>
-            <Citizen i={k + 1} child={name === "Ada"} />
-            <circle cy="-61" r="11" fill="#133452" stroke="#90f7cc" strokeWidth="2" />
-            <text y="-57" fill="#bcffed" fontSize="12">
-              ···
-            </text>
-          </g>
-        ))}
+        witnesses(base, ch).map(
+          ([name, x, y], k) =>
+            !(escort && name === "Ada") && (
+              <g key={name} transform={stamp(x, y)}>
+                <Citizen i={k + 1} child={name === "Ada"} />
+                <circle cy="-61" r="11" fill="#133452" stroke="#90f7cc" strokeWidth="2" />
+                <text y="-57" fill="#bcffed" fontSize="12">
+                  ···
+                </text>
+              </g>
+            ),
+        )}
       {closures.map(([x, y, r, b]) => (
         <g key={x} transform={stamp((x + r) / 2, (y + b) / 2)}>
           <rect

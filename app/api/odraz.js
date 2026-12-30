@@ -13,6 +13,7 @@ import {
   introduction,
   offer,
   decisions,
+  rescueChoices,
   future,
   aftermath,
   endings,
@@ -24,13 +25,17 @@ function check(ok, message = "Tato akce už není dostupná.") {
 }
 const indices = (q) => q.roles.map((_, i) => i).filter((i) => !q.away.includes(i));
 const role = (q) => q.roles.map((k) => cast[k]);
-const options = (q) => (q.ch === 22 ? future(q) : decisions[q.ch]);
+const options = (q) => (q.ch === 22 ? future(q) : q.ch === 20 ? rescueChoices(q) : decisions[q.ch]);
 const result = (q) =>
   options(q)
     ?.slice(1)
     .find((x) => x[0] === q.votes[q.ch]);
 const reached = (q, i) => q.visited[i] || !destination(q, i);
-const finished = (q, i) => reached(q, i) && (!q.task || q.solved[i]) && (!offer(q, i) || q.personal[i][q.ch]);
+const finished = (q, i) =>
+  (q.ch !== 2 || !q.escortEnabled || !!q.reunion) &&
+  reached(q, i) &&
+  (!q.task || q.solved[i]) &&
+  (!offer(q, i) || q.personal[i][q.ch]);
 const complete = (q) => indices(q).every((i) => finished(q, i));
 const locked = (q) => indices(q).every((i) => q.ready[i]);
 const delegate = (q) => indices(q).find((i) => q.roles[i] === 0 && q.ch === 14) ?? indices(q)[0];
@@ -70,6 +75,7 @@ function begin(r, contest) {
     list = r.players;
   const q = {
     odraz: true,
+    escortEnabled: true,
     casting: true,
     roles: list.map(() => null),
     revision: 0,
@@ -105,6 +111,28 @@ function next(q) {
   } else {
     q.history.push([chapter(q).title, result(q)?.[1]]);
     enter(q, q.ch + 1);
+  }
+}
+function arrangeEscort(q) {
+  if (!q.escortEnabled || q.ch !== 2 || q.reunion) return;
+  const active = indices(q);
+  if (!active.every((i) => q.personal[i][2])) return;
+  const guides = active.filter((i) => q.personal[i][2] === "find");
+  if (!guides.length) {
+    q.reunion = "patrol";
+    delete q.guide;
+    return;
+  }
+  const j = guides[0];
+  q.guide = j;
+  if (q.legs[j] === 1) {
+    q.legs[j] = 2;
+    q.visited[j] = false;
+    delete q.skill[j];
+  }
+  if (q.visited[j]) {
+    q.reunion = "family";
+    delete q.guide;
   }
 }
 function settle(q) {
@@ -156,19 +184,22 @@ function field(q, i) {
   if (!sites.length) return;
   return {
     sites,
+    guide: q.ch === 2 ? q.guide : undefined,
     deck: floor,
     zone: mapKey(floor, q.ch),
     arrived: q.roles.map((_, j) => !active.includes(j)),
     active: i < 0 || active.includes(i),
     title: chapter(q).mission,
     verb:
-      i >= 0 && passage(floor, q.ch)
-        ? "Projít"
-        : q.ch === 20 && !q.legs[i]
-          ? "Vzít článek"
-          : q.ch === 2 && !q.legs[i]
-            ? "Na slavnost"
-            : "Prozkoumat",
+      q.ch === 2 && q.legs[i] === 2
+        ? "Dovést k Miře"
+        : i >= 0 && passage(floor, q.ch)
+          ? "Projít"
+          : q.ch === 20 && !q.legs[i]
+            ? "Vzít článek"
+            : q.ch === 2 && !q.legs[i]
+              ? "Na slavnost"
+              : "Prozkoumat",
     hint:
       i < 0
         ? q.ping
@@ -189,13 +220,17 @@ function visit(q, i) {
     return;
   }
   q.visited[i] = true;
+  if (q.ch === 2 && q.legs[i] === 2) {
+    arrangeEscort(q);
+    return;
+  }
   const note = record(q, i);
   if (note) q.personal[i]["note" + q.ch] = note;
 }
 function advice(q, i) {
   const who = role(q)[i];
   if (q.ch === 1) return who.excuse + " Doporučuji přijmout vysvětlení.";
-  if (q.ch === 2) return "Doporučuji počkat na hlídku. " + reportsFor(q, i);
+  if (q.ch === 2 && !q.reunion) return "Doporučuji počkat na hlídku. " + reportsFor(q, i);
   if (q.ch === 4)
     return (
       "Doporučuji " + (q.roles[i] % 2 ? "zveřejnit nabídku." : "přijmout ochranu. Usnadní přístup do depa.")
@@ -241,6 +276,7 @@ function power(q, i) {
   const k = q.roles[i];
   if (!q.skill[i]) return;
   if (!reached(q, i)) {
+    if (q.ch === 2 && q.legs[i] === 2) return "Žlutá stopa vede od branky přes molo k Miře.";
     if (q.ch === 2 && q.legs[i]) return cast[k].skill + " · " + record(q, i);
     if (q.ch === 1) return cast[k].job + " · " + cast[k].place + ". Ověř záznam přímo na místě.";
     if (passage(deck(q, i), q.ch)) return "Přechod · " + passage(deck(q, i), q.ch)[3];
@@ -249,6 +285,15 @@ function power(q, i) {
   }
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
   if (q.ch === 1) return cast[k].insight;
+  if (k === 1 && q.task?.order)
+    return (
+      "Časová osa · " +
+      manual(q, i).labels[q.task.order.indexOf(0)] +
+      " → " +
+      manual(q, i).labels[q.task.order.indexOf(1)]
+    );
+  if (k === 3 && q.ch === 10)
+    return "Mira se zarazí pokaždé, když mluvíme o rozhodování za druhé. Chce si hlášení přečíst sama.";
   return hint(q, i) ?? record(q, i) ?? cast[k].insight;
 }
 function change(r, b, i, admin, now) {
@@ -285,6 +330,7 @@ function change(r, b, i, admin, now) {
       "Tento hráč je připojený.",
     );
     q.away.push(v);
+    arrangeEscort(q);
     if (routesOpen(q) && paths(q).length > indices(q).length) q.disbanded = true;
     if (q.disbanded && paths(q).length)
       for (const j of indices(q)) q.route[j] ??= indices(q).indexOf(j) % paths(q).length;
@@ -354,7 +400,9 @@ function change(r, b, i, admin, now) {
     return;
   }
   if (op === "listen") {
-    const witness = witnesses(deck(q, i), c).find(([name]) => name === v);
+    const witness = witnesses(deck(q, i), c).find(
+      ([name]) => name === v && !(v === "Ada" && q.guide != null),
+    );
     check(
       !reached(q, i) && witness && inReach(q.walkers[i], point(witness.slice(1)), zone(q, i)),
       "Dojdi blíž k postavě.",
@@ -412,6 +460,7 @@ function change(r, b, i, admin, now) {
           .some((a) => a[0] === v),
     );
     p[c] = v;
+    arrangeEscort(q);
     if (c === 4 && v === "tell") q.shared.push({ i, text: "Voss mi nabídl ochranu za mlčení." });
     return;
   }
@@ -437,6 +486,44 @@ function change(r, b, i, admin, now) {
   }
   check(false);
 }
+function contacts(q) {
+  const v = q.votes,
+    c = q.ch,
+    items = [];
+  if (c >= 3)
+    items.push([
+      "Mira a Ada",
+      v[10] === "listen"
+        ? "Mira s vámi sdílí hlášení."
+        : v[10] === "go"
+          ? "Mira už vám neodpovídá."
+          : q.reunion === "family"
+            ? "Mira vám svěřila lístek z přívozu."
+            : "Mira čeká na vysvětlení zpoždění hlídky.",
+    ]);
+  if (c >= 5)
+    items.push([
+      "Dorian Voss",
+      v[9] === "voss" ? "AUREON přislíbil záložní techniku." : "Ředitel AUREONu chrání pověst firmy.",
+    ]);
+  if (c >= 6)
+    items.push([
+      "Rin",
+      {
+        leave: "Úkryt je prázdný.",
+        free: "Členové se znovu spojili dobrovolně.",
+        deny: "Původní síť stále přijímá hlášení.",
+      }[v[11]] ?? "Zavedl vás k pásce s předpověďmi.",
+    ]);
+  if (c >= 17)
+    items.push(["Jon", c === 17 ? "Jeden ze sedmi zakladatelů." : "Navrhl zkoušku svobodné volby."]);
+  if (c >= 18)
+    items.push([
+      "Leda",
+      c >= 20 ? "Její poslední rozkaz spustil kolaps." : "Využila skutečné poruchy k vašemu setkání.",
+    ]);
+  return items;
+}
 function project(r, i, admin, now) {
   const q = r.shore,
     c = q.ch,
@@ -454,6 +541,7 @@ function project(r, i, admin, now) {
     route: q.route[j],
     x: q.walkers[j].x,
     y: q.walkers[j].y,
+    solved: !!q.solved[j],
     done: !q.casting && !!finished(q, j) && (!options(q) || !!result(q)),
   }));
   const view = {
@@ -488,6 +576,9 @@ function project(r, i, admin, now) {
     }));
     return view;
   }
+  if (q.task) a.teamTask = { done: active.filter((j) => q.solved[j]).length, total: active.length };
+  if (c === 2 && q.escortEnabled) a.escort = q.reunion ?? (q.guide != null ? "walking" : "deciding");
+  if (c === 2 && q.guide != null) a.guide = r.players[q.guide].name;
   if (c === 0) a.frame = q.frame ?? 0;
   if (c === 6) {
     a.photo = q.photo;
@@ -495,6 +586,7 @@ function project(r, i, admin, now) {
       a.reflection =
         "Ve skle se vedle dvou cestujících odráží třetí osoba. Fotografii někdo upravil až po uložení originálu. Máte nezávislou kopii záznamu.";
   }
+  a.contacts = contacts(q);
   if (c === 11 && complete(q)) a.discovery = manual(q, active[0]).result;
   if (c === 0)
     a.film = [
@@ -524,6 +616,13 @@ function project(r, i, admin, now) {
       .filter(([k]) => k.startsWith("note"))
       .map(([, v]) => v);
     const choice = offer(q, i);
+    const messages = [1, 2, 4, 6, 13]
+      .filter((k) => k < c || (k === c && here))
+      .flatMap((k) => {
+        if (!p["note" + k] && !p[k]) return [];
+        const msg = advice({ ...q, ch: k, reunion: null }, i);
+        return msg ? [[k, msg]] : [];
+      });
     a.mine = {
       name: who.name,
       job: who.job,
@@ -531,7 +630,15 @@ function project(r, i, admin, now) {
       insight: power(q, i),
       shortcut: canUse(q, i),
       item,
+      messages,
       notes,
+      conversations: !here
+        ? Object.fromEntries(
+            witnesses(deck(q, i), c)
+              .map(([name]) => [name, p["note" + c + "-" + name]])
+              .filter(([, line]) => line),
+          )
+        : undefined,
       secret: c >= 1 ? who.secret : null,
       log: c >= 6 ? trace(q, i) : null,
       decisions: [1, 2, 4, 10, 14]

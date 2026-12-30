@@ -420,3 +420,15 @@ export function witnesses(deck, ch) {
         : []),
   ];
 }
+
+export function districtAt(zone, p) {
+  if (!zone || !p) return "";
+  const { areas, base } = cityPlan(zone);
+  const x = Math.floor(p.x / 32),
+    y = Math.floor(p.y / 32);
+  for (let i = areas.length - 1; i >= 0; i--) {
+    const [, name, rects] = areas[i];
+    if (rects.some(([a, b, r, t]) => x >= a && x <= r && y >= b && y <= t)) return name;
+  }
+  return cityNames[base];
+}
