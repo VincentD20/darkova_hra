@@ -1,4 +1,4 @@
-import { passage } from "../odraz-world.js";
+import { booths, passage } from "../odraz-world.js";
 // Server-only narrative. A phone receives its own record and the current chapter.
 // Positions use the festival district grid, including the two harbour bridges.
 export const cast = [
@@ -554,8 +554,12 @@ export function paths(q) {
 export function destination(q, i) {
   const ch = q.ch,
     role = cast[q.roles[i]];
-  const door = passage(q.walkers[i].deck ?? "city", ch);
+  const door = passage(q.walkers[i].deck ?? "city", ch, q.cinema);
   if (door) return door;
+  if (q.cinema && ch === 6)
+    return ["Stůl " + (i + 1), ...booths[i], "Vlož svou část pásky do čtečky. V sále má každý vlastní stůl."];
+  if (q.cinema && ch === 7)
+    return ["Vysílač", 41, 9, "Rin připojil vysílač pod plátnem. Přijďte rozhodnout, komu předáte záznamy."];
   if (ch === 1) return [role.place, ...role.end, role.life];
   if (ch === 2 && q.legs[i] === 2)
     return ["Mira u oblouku", 18, 16, "Ada poznala mámin kabát. Proveď ji od přívozu zpátky na náměstí."];
@@ -862,6 +866,9 @@ const testimony = {
     "Maminka mi řekla, ať počkám u vody. Tady je voda na obou stranách.",
     "Když mi ukážou dvě cesty, můžu jít i po trávě?",
   ],
+  Promítač: [
+    "Každá cívka začíná záběrem přístavu. Podle polohy lodi a světel poznáte, kam který obraz patří.",
+  ],
   Archivář: ["Na starých listech zůstává číslo stránky. V novém vydání se čísluje znovu."],
   Rin: ["U první schůzky nás bylo pět. Všichni jsme dostali tip na stejnou prázdnou místnost."],
   Mechanik: ["Tohle potrubí je starší než město nahoře. Podle nových plánů vůbec neexistuje."],
@@ -870,6 +877,10 @@ const testimony = {
 };
 export function testimonyAt(name, ch, role) {
   const lines = testimony[name];
+  if (name === "Rin" && ch === 6)
+    return "Nechal jsem tu i kopii z kamery u přívozu. Když obě pásky srovnáme, uvidíme, co bylo v plánu už před slavností.";
+  if (name === "Rin" && ch === 7)
+    return "Mám jeden vysílač a plný stůl jmen. O tom, kdo je uslyší, nemůžu rozhodnout sám.";
   if (name === "Sestra" && role === 3)
     return "Poslední pacient se poprvé rozplakal, když jsem mu řekla, že může odejít. Přitom celou dobu tvrdil, že je spokojený.";
   return lines[ch >= 8 ? 1 : 0] ?? lines[0];

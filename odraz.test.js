@@ -79,6 +79,7 @@ function session(n, offset = 0) {
         act(t, "streetVisit", 0);
       }
       if (sync(t).arc.mine.work) act(t, "inspect", solutions[q.roles[i]]);
+      if (q.reels) act(t, "align", q.reels.slates[i]);
       if (q.task) {
         const value = q.task.lines?.[i] ?? q.task.order.map((_, j) => q.task.order.indexOf(j));
         assert.throws(() => act(t, "solve", [...value].reverse()));
@@ -87,6 +88,11 @@ function session(n, offset = 0) {
       const choice = sync(t).arc.mine.choice;
       if (choice) act(t, "personal", q.ch === 1 ? first : choice[1][0]);
     });
+    if (q.reels)
+      players.forEach((t) => {
+        act(t, "screen", 1);
+        act(t, "screen", 2);
+      });
   }
   return { r, sync, act, players, advance, explore };
 }
@@ -190,7 +196,7 @@ test("Odraz · odpojení jednoho hráče nezablokuje společný krok", () => {
 
 import { cityPlan, cityTile, passage, witnesses } from "./app/odraz-world.js";
 test("Všechny oblasti mají souvislou cestu i po uzavírkách a průchod se otevře až ve třetím dějství", () => {
-  for (const key of ["city", "citySplit", "cityFall", "tunnels", "chamber"]) {
+  for (const key of ["city", "citySplit", "cityFall", "tunnels", "chamber", "lumen"]) {
     const grid = cityPlan(key);
     const cells = new Set();
     grid.grid.forEach((row, y) =>
@@ -423,6 +429,7 @@ test("Překážka na místě uložené postavy ani uzavírka při postupu ji neu
   const { r, act, sync, players, explore, advance } = session(4);
   const q = r.shore;
   delete q.workplaces;
+  delete q.cinema;
   Object.assign(q.walkers[0], point([33, 25]));
   const untouched = { ...q.walkers[1] };
   sync(players[0]);
@@ -438,4 +445,228 @@ test("Překážka na místě uložené postavy ani uzavírka při postupu ji neu
   advance();
   assert.ok(clear(q.walkers[0].x, q.walkers[0].y, "citySplit"));
   assert.ok(route(q.walkers[0], sync(players[0]).field.sites[0], "citySplit").length);
+});
+
+function atCinema(n = 4) {
+  const s = session(n),
+    { r, act, sync, explore, advance, players } = s;
+  while (r.shore.ch < 6) {
+    explore();
+    advance();
+  }
+  for (const [i, t] of players.entries()) {
+    assert.throws(() => act(t, "align", r.shore.reels.slates[i]));
+    for (const deck of ["tunnels", "city", "lumen"]) {
+      const f = sync(t).field;
+      assert.equal(f.deck, deck);
+      if (deck === "lumen") assert.equal(f.sites[0].name, "Stůl " + (i + 1));
+      Object.assign(r.shore.walkers[i], f.sites[0]);
+      act(t, "streetVisit", 0);
+    }
+  }
+  return s;
+}
+test("LUMEN · předlohy, návrat, individuální projekce a společná TV", () => {
+  const { r, players, act, sync, advance } = atCinema(7);
+  const q = r.shore;
+  const [first, second] = players;
+  const mine = sync(first).arc.mine;
+  assert.equal(mine.reel.reference, undefined);
+  assert.equal(mine.note, undefined);
+  assert.equal(mine.log, null);
+  assert.equal(sync(tv).arc.photo, undefined);
+  assert.ok(!JSON.stringify(sync(tv)).includes(cast[0].forecast));
+  assert.throws(() => act(first, "remember"));
+  assert.throws(() => act(first, "transmit", 3));
+  assert.throws(() => act(first, "screen", 1));
+  assert.throws(() => act(first, "align", [0, 0]));
+  act(first, "transmit", 1);
+  assert.deepEqual(sync(second).arc.mine.reel.reference, mine.reel.clue);
+  assert.throws(() => act(first, "transmit", 1));
+  act(first, "skill");
+  assert.deepEqual(sync(first).arc.mine.reel.reference, q.reels.slates[0]);
+  for (const [i, t] of players.entries()) {
+    assert.throws(() => act(t, "ready"));
+    act(t, "align", q.reels.slates[i]);
+    assert.throws(() => act(t, "align", q.reels.slates[i]));
+    assert.throws(() => act(t, "ready"));
+  }
+  assert.equal(sync(tv).arc.projection.page, 0);
+  assert.throws(() => act(first, "screen", 2));
+  act(first, "screen", 1);
+  act(host, "screen", 1);
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  assert.equal(sync(tv).arc.projection.page, 1);
+  assert.equal(sync(first).arc.projection.page, 1);
+  assert.equal(sync(second).arc.projection.page, 0);
+  assert.throws(() => act(first, "remember"));
+  assert.equal(sync(first).arc.mine.log, null);
+  assert.equal(sync(first).arc.photo, undefined);
+  assert.ok(!JSON.stringify(sync(first)).includes(cast[0].forecast));
+  act(first, "screen", 0);
+  players.forEach((t) => {
+    act(t, "screen", 1);
+    act(t, "screen", 2);
+  });
+  advance();
+  assert.equal(sync(first).arc.ch, 7);
+  assert.equal(sync(first).field.deck, "lumen");
+  assert.equal(sync(first).field.sites[0].name, "Vysílač");
+});
+test("LUMEN · po odpojení se vodítka přerozdělí i již hotovým hráčům", () => {
+  const { r, players, act, sync } = atCinema();
+  const [first, second, third, last] = players;
+  act(first, "align", r.shore.reels.slates[0]);
+  r.players[1].last = 0;
+  act(host, "away", 1);
+  assert.throws(() => act(first, "transmit", 1));
+  assert.equal(sync(third).arc.mine.reel.source, 0);
+  assert.equal(sync(first).arc.mine.reel.other, 2);
+  act(first, "transmit", 2);
+  act(third, "align", sync(third).arc.mine.reel.reference);
+  assert.equal(sync(tv).arc.restoring, true);
+  r.players[3].last = 0;
+  act(host, "away", 3);
+  assert.equal(sync(tv).arc.projection.page, 0);
+  assert.equal(sync(third).arc.mine.note, undefined);
+  act(third, "screen", 1);
+  act(third, "screen", 2);
+  assert.equal(sync(third).arc.mine.note, cast[2].forecast);
+  assert.throws(() => act(second, "screen", 1));
+  assert.throws(() => act(last, "align", r.shore.reels.slates[3]));
+});
+test("LUMEN · odpověď na vzpomínku uvidí jen příjemce, zůstane i doma", () => {
+  const { r, players, explore, advance, act, sync } = session(4);
+  while (r.shore.ch < 6) {
+    explore();
+    advance();
+  }
+  explore();
+  const [a, b, c] = players;
+  act(a, "remember");
+  assert.throws(() => act(b, "reply", [0, 0]));
+  act(a, "share", "memory");
+  assert.throws(() => act(a, "reply", [0, 0]));
+  assert.throws(() => act(b, "reply", [0, 3]));
+  const text = sync(b).arc.mine.replyTo[0].answers[1];
+  act(b, "reply", [0, 1]);
+  assert.throws(() => act(b, "reply", [0, 0]));
+  assert.deepEqual(sync(a).arc.mine.letters, [{ from: 1, text }]);
+  assert.deepEqual(sync(c).arc.mine.letters, []);
+  assert.doesNotMatch(JSON.stringify(sync(tv)), /letters|odpověď|replyTo/);
+  advance();
+  while (r.shore.ch < 10) {
+    explore();
+    if (standard[r.shore.ch]) players.forEach((t) => act(t, "vote", standard[r.shore.ch]));
+    advance();
+  }
+  assert.deepEqual(sync(a).arc.mine.letters, [{ from: 1, text }]);
+  assert.deepEqual(sync(c).arc.mine.letters, []);
+});
+test("U stolu · soukromá karta, pantomima, předání role a dobrovolný konec", () => {
+  const { r, explore, advance, sync, act, players } = session(7);
+  const [a, b, c] = players;
+  assert.equal(sync(a).arc.live, undefined);
+  explore();
+  assert.equal(new Set(players.map((t) => sync(t).arc.live.card)).size, 7);
+  assert.equal(sync(tv).arc.live.card, undefined);
+  advance();
+  explore();
+  advance();
+  assert.throws(() => act(a, "live", [0, "act"]));
+  explore();
+  act(a, "live", [0, "act"]);
+  const secret = sync(a).arc.live.card;
+  assert.ok(secret);
+  assert.throws(() => act(b, "live", [0, "act"]));
+  assert.throws(() => act(b, "live", [0, "show"]));
+  for (const t of [tv, host, b, c]) assert.ok(!JSON.stringify(sync(t)).includes(secret));
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  assert.equal(sync(a).arc.live.card, secret);
+  act(a, "live", [0, "show"]);
+  assert.equal(sync(tv).arc.live.card, secret);
+  act(c, "live", [0, "again"]);
+  assert.throws(() => act(b, "live", [0, "act"]));
+  act(b, "live", [1, "act"]);
+  assert.notEqual(sync(b).arc.live.card, secret);
+  r.players[1].last = 0;
+  act(host, "away", 1);
+  act(c, "live", [2, "act"]);
+  assert.equal(sync(tv).arc.live.card, undefined);
+  assert.ok(sync(c).arc.live.card);
+  assert.deepEqual(sync(tv).arc.live.turns, [2]);
+  act(c, "live", [2, "leave"]);
+  assert.deepEqual(sync(tv).arc.live.turns, []);
+  assert.equal(r.shore.score[0], r.shore.score[2]);
+  players.filter((t) => t !== b).forEach((t) => act(t, "ready"));
+  act(host, "next");
+  assert.equal(sync(tv).arc.ch, 4);
+  assert.equal(sync(tv).arc.live, undefined);
+});
+test("U stolu · domluva gesty, popisem a poklepem, debata obrací preference", () => {
+  const { r, explore, advance, sync, act, players } = session(4);
+  const [a, b, c] = players;
+  const modes = { 8: /gesta/, 14: /popisy/, 20: /klepnutí/ };
+  for (let ch = 1; ch <= 20; ch++) {
+    explore();
+    const live = sync(tv).arc.live;
+    assert.equal(!!live, [1, 3, 5, 9, 10].includes(ch));
+    if (ch === 9) {
+      act(a, "live", [0, 0]);
+      assert.throws(() => act(b, "live", [0, 0]));
+      act(b, "live", [0, 1]);
+      assert.throws(() => act(c, "live", [0, 1]));
+      assert.deepEqual(sync(tv).arc.live.sides, [live.topics[1], live.topics[0]]);
+      act(a, "live", [0, "leave"]);
+      assert.deepEqual(sync(tv).arc.live.sides, [live.topics[0]]);
+    }
+    if (modes[ch]) {
+      const t = sync(a).arc.mine.task;
+      assert.match(t.method.receive, modes[ch]);
+      assert.deepEqual(
+        t.pattern,
+        r.shore.task.lines[1].map((k) => t.labels[k]),
+      );
+      assert.equal(t.fallback, null);
+      assert.equal(sync(tv).arc.mine, undefined);
+      act(b, "skill");
+      assert.ok(sync(b).arc.mine.insight.includes(t.pattern.join(" ")));
+    }
+    if (standard[ch]) players.forEach((t) => act(t, "vote", standard[ch]));
+    advance();
+  }
+});
+test("Sólo nemá prázdné výzvy a rozehrané rozvody používají původní znaky", () => {
+  const { r, explore, advance, sync, act, players } = session(1);
+  for (let ch = 1; ch <= 8; ch++) {
+    explore();
+    const a = sync(players[0]).arc;
+    assert.equal(a.live, undefined);
+    if (ch === 8) {
+      assert.equal(a.mine.task.method, undefined);
+      assert.equal(a.mine.task.fallback.length, 4);
+    }
+    if (standard[ch]) act(players[0], "vote", standard[ch]);
+    advance();
+  }
+});
+
+test("Na řadě je dvojice na místě, po předání signálu se vystřídá", () => {
+  const { r, explore, advance, sync, act, players } = session(4);
+  explore();
+  advance();
+  for (const [i, t] of players.entries()) {
+    while (sync(t).field?.active) {
+      Object.assign(r.shore.walkers[i], sync(t).field.sites[0]);
+      act(t, "streetVisit", 0);
+    }
+    if (i === 0) assert.equal(sync(t).arc.signal, undefined);
+  }
+  for (let i = 0; i < 4; i++) {
+    const to = (i + 1) % 4;
+    assert.deepEqual(sync(tv).arc.signal, { from: i, to });
+    assert.deepEqual(sync(players[i]).arc.signal, { from: i, to });
+    act(players[to], "solve", r.shore.task.lines[to]);
+  }
+  assert.equal(sync(tv).arc.signal, undefined);
 });

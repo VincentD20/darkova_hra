@@ -1,3 +1,5 @@
+import { livePack, liveRound, withdraw, playLive, liveView } from "./odraz-live.js";
+import { reels, finishReels, reelView, projection, replies, letters } from "./odraz-projection.js";
 import { jobs, inspected } from "../odraz-work.js";
 import { cityPlan, mapKey, passage, witnesses } from "../odraz-world.js";
 import { randomInt } from "node:crypto";
@@ -35,6 +37,7 @@ const result = (q) =>
 const reached = (q, i) => q.visited[i] || !destination(q, i);
 const working = (q, i) => q.workplaces && q.ch === 1 && !q.solved[i];
 const finished = (q, i) =>
+  (!q.reels || (q.reels.open && q.personal[i].screen === 2)) &&
   !working(q, i) &&
   (q.ch !== 2 || !q.escortEnabled || !!q.reunion) &&
   reached(q, i) &&
@@ -82,6 +85,8 @@ function enter(q, ch) {
     tied: null,
     solved: {},
     task: taskFor(ch, n),
+    live: liveRound(q, ch),
+    reels: q.cinema && ch === 6 ? reels(n) : null,
     ping: null,
     skill: {},
     away: [],
@@ -104,6 +109,8 @@ function begin(r, contest) {
     odraz: true,
     escortEnabled: true,
     workplaces: true,
+    cinema: true,
+    livePack: r.solo ? null : livePack(pack),
     casting: true,
     roles: list.map(() => null),
     revision: 0,
@@ -221,7 +228,7 @@ function field(q, i) {
     verb:
       q.ch === 2 && q.legs[i] === 2
         ? "Dovést k Miře"
-        : i >= 0 && passage(floor, q.ch)
+        : i >= 0 && passage(floor, q.ch, q.cinema)
           ? "Projít"
           : q.ch === 20 && !q.legs[i]
             ? "Vzít článek"
@@ -237,7 +244,7 @@ function field(q, i) {
   };
 }
 function visit(q, i) {
-  const door = passage(deck(q, i), q.ch);
+  const door = passage(deck(q, i), q.ch, q.cinema);
   if (door) {
     q.walkers[i] = { ...point([door[5], door[6]]), deck: door[4] };
     delete q.skill[i];
@@ -248,6 +255,10 @@ function visit(q, i) {
     return;
   }
   q.visited[i] = true;
+  if (q.reels) {
+    delete q.skill[i];
+    return;
+  }
   if (q.ch === 2 && q.legs[i] === 2) {
     arrangeEscort(q);
     return;
@@ -296,7 +307,7 @@ function bonus(q) {
 }
 function canUse(q, i) {
   return (
-    !passage(deck(q, i), q.ch) &&
+    !passage(deck(q, i), q.ch, q.cinema) &&
     [3, 5, 11].includes(q.ch) &&
     !reached(q, i) &&
     ([0, 2, 5, 6].includes(q.roles[i]) || q.personal[i][4] === "accept") &&
@@ -311,10 +322,11 @@ function power(q, i) {
     if (q.ch === 2 && q.legs[i] === 2) return "Žlutá stopa vede od branky přes molo k Miře.";
     if (q.ch === 2 && q.legs[i]) return cast[k].skill + " · " + record(q, i);
     if (q.ch === 1) return cast[k].job + " · " + cast[k].place + ". Ověř záznam přímo na místě.";
-    if (passage(deck(q, i), q.ch)) return "Přechod · " + passage(deck(q, i), q.ch)[3];
+    if (passage(deck(q, i), q.ch, q.cinema)) return "Přechod · " + passage(deck(q, i), q.ch, q.cinema)[3];
     if (canUse(q, i)) return "Přístup ověřen. Záznam můžeš otevřít i na dálku.";
     return (k === 6 ? "Průchozí spojení · " : "Cíl · ") + spot(q, i).name + ". " + destination(q, i)[3];
   }
+
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
   if (working(q, i)) return jobs[k].hint;
   if (q.ch === 1) return cast[k].insight;
@@ -340,6 +352,19 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(!q.paused, "Hra je pozastavená.");
+  if (op === "screen") {
+    check(q.reels?.open && Number.isInteger(v) && v >= 0 && v <= 2);
+    if (admin) {
+      check(Math.abs(v - q.reels.screen) === 1);
+      q.reels.screen = v;
+    } else {
+      check(indices(q).includes(i) && !q.ready[i] && Math.abs(v - (q.personal[i].screen ?? 0)) === 1);
+      q.personal[i].screen = v;
+      delete q.skill[i];
+      if (v === 2) q.personal[i].note6 = record(q, i);
+    }
+    return;
+  }
   if (op === "frame") {
     check(
       admin &&
@@ -363,7 +388,9 @@ function change(r, b, i, admin, now) {
       "Tento hráč je připojený.",
     );
     q.away.push(v);
+    withdraw(q, v);
     arrangeEscort(q);
+    finishReels(q, indices(q));
     if (routesOpen(q) && paths(q).length > indices(q).length) q.disbanded = true;
     if (q.disbanded && paths(q).length)
       for (const j of indices(q)) q.route[j] ??= indices(q).indexOf(j) % paths(q).length;
@@ -395,6 +422,13 @@ function change(r, b, i, admin, now) {
     q.roles[i] = v;
     return;
   }
+  if (op === "live") {
+    check(
+      q.live && indices(q).length > 1 && finished(q, i) && playLive(q, i, v),
+      "Zadání nebo obsazení se změnilo. Zkontroluj kartu.",
+    );
+    return;
+  }
   if (op === "ready") {
     check(c < 23 && q.roles[i] != null && !routesOpen(q) && finished(q, i) && (!options(q) || result(q)));
     q.ready[i] = true;
@@ -413,6 +447,10 @@ function change(r, b, i, admin, now) {
   }
   if (op === "skill") {
     check(c >= 1 && c < 21);
+    if (q.reels && reached(q, i) && p.screen !== 2) {
+      if (!q.reels.open) q.reels.sent[i] = true;
+      return;
+    }
     q.skill[i] = true;
     return;
   }
@@ -452,11 +490,45 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(reached(q, i));
-  if (working(q, i) && !(op === "share" && v === "secret")) {
+  const sharingSecret = op === "share" && v === "secret";
+  if (working(q, i) && !sharingSecret) {
     check(op === "inspect" && inspected(q.roles[i], v), "Nejdřív dokonči práci na stanovišti.");
     q.solved[i] = true;
     p.note1 = record(q, i);
     delete q.skill[i];
+    return;
+  }
+  if (q.reels && !q.reels.open && !sharingSecret) {
+    const active = indices(q);
+    if (op === "transmit") {
+      const ref = reelView(q, i, active);
+      check(ref.clue && v === ref.other && !ref.sent, "Příjemce se mezitím změnil.");
+      q.reels.sent[v] = true;
+      return;
+    }
+    check(op === "align" && !q.solved[i] && Array.isArray(v) && v.length === 2);
+    const [dock, mask] = q.reels.slates[i];
+    check(v[0] === dock, "Přívoz je u jiného mola. Posuň záběr vlevo nebo vpravo.");
+    check(v[1] === mask, "Molo souhlasí. Zkontroluj čtyři lampy zleva doprava.");
+    q.solved[i] = true;
+    delete q.skill[i];
+    finishReels(q, active);
+    return;
+  }
+  if (q.reels && !sharingSecret) check(p.screen === 2, "Nejdřív si prohlédni všechny záběry.");
+  if (op === "reply") {
+    check(c === 6 && Array.isArray(v) && v.length === 2 && v.every(Number.isInteger));
+    const [to, id] = v,
+      recipient = q.personal[to];
+    check(
+      recipient &&
+        i !== to &&
+        replies[id] &&
+        recipient.letters?.[i] == null &&
+        q.shared.some((x) => x.i === to && x.text === recipient.noteMemory),
+    );
+    recipient.letters ??= {};
+    recipient.letters[i] = id;
     return;
   }
   if (op === "remember") {
@@ -638,12 +710,33 @@ function project(r, i, admin, now) {
     }));
     return view;
   }
-  if (q.task || (q.workplaces && c === 1))
+  if (q.live && active.length > 1 && (i < 0 || (active.includes(i) && finished(q, i))))
+    a.live = liveView(q, i);
+  const restoring = q.reels && !q.reels.open;
+  if (q.task || q.reels || (q.workplaces && c === 1))
     a.teamTask = { done: active.filter((j) => q.solved[j]).length, total: active.length };
+  if (q.task?.lines && active.length > 1) {
+    const from = active.findIndex((j, k) => {
+      const to = active[(k + 1) % active.length];
+      return reached(q, j) && reached(q, to) && !q.solved[to];
+    });
+    if (from >= 0) a.signal = { from: active[from], to: active[(from + 1) % active.length] };
+  }
   if (c === 2 && q.escortEnabled) a.escort = q.reunion ?? (q.guide != null ? "walking" : "deciding");
   if (c === 2 && q.guide != null) a.guide = r.players[q.guide].name;
   if (c === 0) a.frame = q.frame ?? 0;
-  if (c === 6) {
+  if (restoring) {
+    a.text =
+      active.length === 1
+        ? "Srovnej záběr přístavu podle předlohy."
+        : "Nejdřív srovnejte záběry přístavu. Každý má předlohu pro někoho jiného.";
+    a.restoring = true;
+  }
+  if (q.reels?.open) {
+    a.projection = projection(q, i >= 0 ? (p.screen ?? 0) : q.reels.screen);
+    a.text = a.projection.text;
+  }
+  if (c === 6 && !restoring && (i < 0 || !q.reels || p.screen === 2)) {
     a.photo = q.photo;
     if (q.correlated)
       a.comparison =
@@ -706,7 +799,8 @@ function project(r, i, admin, now) {
           )
         : undefined,
       secret: c >= 1 ? who.secret : null,
-      log: c >= 6 ? trace(q, i) : null,
+      letters: letters(q, i),
+      log: c >= 6 && (!q.reels || p.note6) ? trace(q, i) : null,
       decisions: [1, 2, 4, 10, 14]
         .filter((k) => p[k])
         .map(
@@ -717,10 +811,18 @@ function project(r, i, admin, now) {
         ),
       epilogue: c === 23 ? (p[10] === "left" ? who.a : p[10] === "right" ? who.b : who.life) : null,
     };
-    if (here && working(q, i)) {
+    if (here && restoring) {
+      a.mine.reel = reelView(q, i, active);
+    } else if (here && working(q, i)) {
       a.mine.work = who.place;
-    } else if (here)
+    } else if (here && (!q.reels || p.screen === 2))
       Object.assign(a.mine, {
+        replyTo:
+          c === 6
+            ? q.shared
+                .filter((x) => x.i !== i && x.text === q.personal[x.i].noteMemory)
+                .map((x) => ({ ...x, answers: q.personal[x.i].letters?.[i] == null ? replies : undefined }))
+            : undefined,
         memory: c === 6 ? p.noteMemory : null,
         copy: c === 6 && p[1] === "copy" ? (p.compared ? "shared" : "private") : undefined,
         note: p["note" + c],

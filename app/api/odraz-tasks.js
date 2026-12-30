@@ -53,6 +53,27 @@ const circuits = {
   20: ["Nouzový rozvod", "Volná linka je připravená. O dalším provozu rozhodnou i místní zálohy.", 5],
 };
 const glyphs = ["◆", "☀", "☂", "▲", "✚", "☾", "◎"];
+// These relays use two different phones. Keep saved boards and solo controls intact.
+const relays = {
+  8: {
+    labels: ["Stůj", "Zatoč", "Zazvoň", "Otevři dveře", "Zavři dveře", "Ukaž jízdenku", "Sedni si"],
+    count: 2,
+    send: "V kabině přes sklo není nic slyšet. Vsedě předveď oba pokyny beze slov a ve správném pořadí.",
+    receive: "odkoukej dvě gesta a vyber odpovídající pokyny.",
+  },
+  14: {
+    labels: ["Nemocnice", "Vodárna", "Přístav", "Archiv", "Škola", "Nádraží", "Rozhlas"],
+    count: 2,
+    send: "Z rozvaděče zmizely štítky. Vysvětli, k čemu obě místa slouží. Nepoužij jejich názvy ani slova se stejným kořenem.",
+    receive: "si poslechni popisy a označ obě místa ve správném pořadí.",
+  },
+  20: {
+    labels: ["1", "2", "3", "4"],
+    count: 3,
+    send: "Hlasové spojení vypadlo. Až se na tebe spoluhráč soustředí, vyťukej kód prstem do stolu. Mezi skupinami udělej pauzu.",
+    receive: "zachyť tři skupiny klepnutí. Zadej jejich počty. Kód jde ukázat i na prstech.",
+  },
+};
 function shuffled(n) {
   const ids = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
@@ -64,7 +85,16 @@ function shuffled(n) {
 }
 export function taskFor(ch, n) {
   if (sequences[ch]) return { order: shuffled(sequences[ch][1].length) };
-  if (circuits[ch]) return { lines: Array.from({ length: n }, () => shuffled(7).slice(0, circuits[ch][2])) };
+  if (circuits[ch]) {
+    const relay = n > 1 && relays[ch];
+    const count = relay ? relay.count : circuits[ch][2];
+    return {
+      physical: !!relay,
+      lines: Array.from({ length: n }, () =>
+        shuffled(relay ? relay.labels.length : glyphs.length).slice(0, count),
+      ),
+    };
+  }
 }
 export function manual(q, i) {
   if (!q.task || i < 0) return;
@@ -75,15 +105,18 @@ export function manual(q, i) {
     const other = active[(active.indexOf(i) + 1) % active.length];
     const source = active[(active.indexOf(i) + active.length - 1) % active.length];
     const local = q.away.includes(i);
+    const method = task.physical ? relays[ch] : null;
+    const labels = method?.labels ?? glyphs;
     return {
       title: circuits[ch][0],
       result: q.solved[i] ? circuits[ch][1] : undefined,
       other,
       source,
-      pattern: task.lines[other].map((k) => glyphs[k]),
-      labels: glyphs,
+      pattern: task.lines[other].map((k) => labels[k]),
+      labels,
+      method: method ? { send: method.send, receive: method.receive } : undefined,
       count: line.length,
-      fallback: active.length === 1 || local ? line.map((k) => glyphs[k]) : null,
+      fallback: active.length === 1 || local ? line.map((k) => labels[k]) : null,
     };
   }
   const [title, labels, result] = sequences[ch];
@@ -108,6 +141,6 @@ export function solve(q, i, picks) {
 export function hint(q, i) {
   const game = manual(q, i);
   if (!game) return;
-  if (q.task.lines) return "Ruční odečet · " + q.task.lines[i].map((k) => glyphs[k]).join(" ");
+  if (q.task.lines) return "Ruční odečet · " + q.task.lines[i].map((k) => game.labels[k]).join(" ");
   return "První krok · " + game.labels[q.task.order.indexOf(0)];
 }

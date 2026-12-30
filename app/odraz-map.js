@@ -1,8 +1,13 @@
+import { Auditorium, Projector, Seats } from "./odraz-cinema";
 import { Equipment } from "./odraz-room";
 import { memo } from "react";
 import { cityPlan, witnesses } from "./odraz-world";
 
 const palette = {
+  booth: "#6e4850",
+  auditorium: "#624155",
+  film: "#54536a",
+  foyer: "#996344",
   homes: "#c4866a",
   water: "#976149",
   arts: "#84969b",
@@ -20,6 +25,11 @@ const palette = {
   closed: "#663d46",
 };
 const places = {
+  lumen: [
+    ["STŘIŽNA", 24, 8],
+    ["KABINA", 52, 6],
+    ["SÁL LUMEN", 39, 4],
+  ],
   city: [
     ["PŘÍSTAVNÍ ČTVRŤ", 11, 2],
     ["MIRA", 14, 5],
@@ -496,6 +506,7 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
   const { base, shapes, edges, walls, items, closures } = cityPlan(zone);
   const sea = base === "city",
     id = small ? "pocket" : "main",
+    theater = base === "lumen",
     fall = zone === "cityFall";
   const tint = zone === "city" ? "#78d2c2" : fall ? "#ee8969" : "#b199ca";
   return (
@@ -526,7 +537,7 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
         </pattern>
       </defs>
       <rect x="-3600" y="-2400" width="9800" height="6200" fill={"url(#" + id + "waves)"} />
-      {!small && (sea ? <Sea ch={ch} /> : <Mechanical chamber={base === "chamber"} />)}
+      {!small && (sea ? <Sea ch={ch} /> : theater ? null : <Mechanical chamber={base === "chamber"} />)}
       <path d={walls} transform="translate(6 10)" fill="#07162488" />
       <path d={walls} fill="#192a42" stroke="#142331" strokeWidth="2" />
       {Object.entries(shapes).map(([type, d]) => (
@@ -580,11 +591,15 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
           <Emblem x={63} y={14} r={101} />
         </>
       )}
-      {!small && (sea ? <Streetscape ch={ch} /> : <Below base={base} />)}
+      {!small && (sea ? <Streetscape ch={ch} /> : theater ? <Auditorium /> : <Below base={base} />)}
       {!small &&
         items.map(([type, x, y, role], k) => (
           <g key={k} transform={stamp(x, y)}>
-            {type === "work" ? (
+            {type === "seats" ? (
+              <Seats />
+            ) : type === "projector" ? (
+              <Projector index={role} />
+            ) : type === "work" ? (
               <g transform="scale(.47)">
                 <ellipse rx="81" ry="15" fill="#192a4159" />
                 <Equipment role={role} />
@@ -628,7 +643,7 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
         if (small && sea && ![0, 2, 4, 7, 8, 10].includes(k)) return null;
         const w = label.length * 9 + 29;
         return (
-          <g key={label} transform={stamp(x, y) + (small ? " scale(2.4)" : "")}>
+          <g key={label} transform={stamp(x, y) + (small ? (theater ? " scale(1.3)" : " scale(2.4)") : "")}>
             <rect
               x={-w / 2}
               y="-15"

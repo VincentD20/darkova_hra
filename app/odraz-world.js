@@ -1,6 +1,11 @@
 // One 32 px grid drives walking, scene geometry and the pocket map.
 // The rectangles are overlapping terraces, not room bounding boxes.
-export const cityNames = { city: "Metropolis", tunnels: "Podzemí", chamber: "Komplex Vyvolených" };
+export const cityNames = {
+  lumen: "Kino LUMEN",
+  city: "Metropolis",
+  tunnels: "Podzemí",
+  chamber: "Komplex Vyvolených",
+};
 export function level(ch) {
   if (ch >= 16 && ch !== 20) return "chamber";
   if ([5, 11, 12].includes(ch)) return "tunnels";
@@ -9,7 +14,39 @@ export function level(ch) {
 export function mapKey(deck, ch) {
   return deck === "city" ? (ch >= 19 ? "cityFall" : ch >= 8 ? "citySplit" : "city") : deck;
 }
-export function passage(deck, ch) {
+export const booths = [
+  [27, 11],
+  [35, 14],
+  [44, 14],
+  [52, 10],
+  [28, 20],
+  [49, 21],
+  [38, 23],
+];
+export function passage(deck, ch, cinema = false) {
+  if (cinema && (ch === 6 || ch === 7)) {
+    if (deck === "lumen") return;
+    if (deck === "city")
+      return [
+        "Kino LUMEN",
+        58,
+        6,
+        "Rin našel starou promítačku v kulturní čtvrti. Vejdi do kina u archivu.",
+        "lumen",
+        39,
+        28,
+      ];
+  }
+  if (deck === "lumen")
+    return [
+      "Východ z kina",
+      39,
+      28,
+      "Vrať se na ulici. Z náměstí se ozývá hlášení o zastavené dopravě.",
+      "city",
+      58,
+      6,
+    ];
   const target = level(ch);
   if (target === deck) return;
   if (deck === "city")
@@ -228,7 +265,58 @@ const complex = [
     ],
   ],
 ];
+const cinema = [
+  [
+    "auditorium",
+    "Velký sál",
+    [
+      [24, 7, 48, 22],
+      [27, 6, 46, 9],
+      [45, 10, 53, 18],
+      [30, 21, 49, 24],
+    ],
+  ],
+  [
+    "film",
+    "Střižna",
+    [
+      [20, 9, 29, 14],
+      [23, 14, 30, 21],
+    ],
+  ],
+  [
+    "booth",
+    "Projekční kabina",
+    [
+      [47, 7, 55, 12],
+      [49, 16, 54, 23],
+      [46, 20, 50, 24],
+    ],
+  ],
+  [
+    "foyer",
+    "Foyer",
+    [
+      [36, 23, 42, 27],
+      [33, 26, 47, 29],
+      [34, 27, 38, 30],
+    ],
+  ],
+];
 const decor = {
+  lumen: [
+    ...booths.map(([x, y], i) => ["projector", x, y - 1, i]),
+    ...[12, 16, 18, 20].flatMap((y) => [32, 36, 42, 46].map((x) => ["seats", x, y])),
+    ["case", 23, 10],
+    ["case", 23, 13],
+    ["case", 25, 19],
+    ["case", 53, 18],
+    ["desk", 41, 8],
+    ["desk", 45, 27],
+    ["tree", 34, 27],
+    ["tree", 51, 16],
+    ["tree", 29, 8],
+  ],
   city: [
     ["home", 6, 4],
     ["home", 10, 3],
@@ -340,7 +428,8 @@ const cache = new Map();
 export function cityPlan(key) {
   if (cache.has(key)) return cache.get(key);
   const base = key.startsWith("city") ? "city" : key;
-  const areas = base === "city" ? surface : base === "tunnels" ? underground : complex;
+  const areas =
+    base === "lumen" ? cinema : base === "city" ? surface : base === "tunnels" ? underground : complex;
   const grid = Array.from({ length: 34 }, () => Array(81).fill(""));
   function fill([l, t, r, b], value) {
     for (let y = t; y <= b; y++) grid[y].fill(value, l, r + 1);
@@ -369,7 +458,7 @@ export function cityPlan(key) {
     }
   for (const [type, x, y] of decor[base]) {
     if (type === "orb") fill([x - 1, y - 1, x + 1, y + 1], "");
-    else if (["home", "train", "tower", "solar", "desk", "case"].includes(type))
+    else if (["home", "train", "tower", "solar", "desk", "case", "seats"].includes(type))
       fill([x - 1, y, x + 1, y], "");
     else grid[y][x] = "";
   }
@@ -393,6 +482,11 @@ export function cityTile(key, x, y) {
 
 // These are places, not mission gates. Their private accounts live on the server.
 export function witnesses(deck, ch) {
+  if (deck === "lumen")
+    return [
+      ["Promítač", 43, 26],
+      ["Rin", 37, 9],
+    ];
   if (deck === "tunnels")
     return [
       ["Archivář", 58, 8],

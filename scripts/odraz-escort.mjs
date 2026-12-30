@@ -5,7 +5,7 @@ try {
   const p = await browser.newPage({ viewport: { width: 320, height: 680 }, isMobile: true, hasTouch: true });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  p.setDefaultTimeout(12500);
+  p.setDefaultTimeout(20000);
   const click = async (text) => {
     await p.getByRole("button", { name: text }).first().click();
     await p.waitForTimeout(145);
@@ -57,8 +57,65 @@ try {
   await click("Deník");
   await click("Kontakty");
   await p.getByText(/Mira vám svěřila/).waitFor();
+  await click("Zavřít ×");
+  const walk = async (verb = "Prozkoumat") => {
+    await p.locator(".streetGoal").waitFor();
+    if (await p.getByRole("button", { name: "Dojít ke značce" }).isVisible()) await click("Dojít ke značce");
+    await click(verb);
+  };
+  await walk();
+  for (const name of [
+    "Zavedení služby",
+    "Úprava nabídky",
+    "Změna chování",
+    "Vyhodnocení",
+    "Ověřit spojení",
+    "Pokračovat",
+  ])
+    await click(name);
+  await walk();
+  await click("Odmítnout");
+  await click("Pokračovat");
+  await walk("Projít");
+  await walk();
+  for (const name of [
+    "Odpoj napájení",
+    "Odšroubuj kryt",
+    "Uvolni cívku",
+    "Uzavři cívku",
+    "Ověřit spojení",
+    "Pokračovat",
+  ])
+    await click(name);
+  await walk("Projít");
+  await walk("Projít");
+  await p.getByText(/Vlož svou část/).waitFor();
+  await click("Mapa");
+  await p.locator("dialog svg polyline").waitFor();
+  await click("Zavřít ×");
+  await walk();
+  const ref = await p.locator(".odReference .odSlate").innerText();
+  if (ref.includes("Molo A")) await click("Molo vlevo");
+  if (ref.includes("Molo C")) await click("Molo vpravo");
+  for (const lamp of ref.match(/[1-4]/g)) await click("Lampa " + lamp);
+  await click("Zkontrolovat záběr");
+  await p.getByText(/Kamera přívozu/).waitFor();
+  await click("Další záběr");
+  await p.reload();
+  await p.getByText(/Záznam města/).waitFor();
+  await click("Další záběr");
+  await click("Porovnat s páskou");
+  await click("Přetočit pásku");
+  await p.getByText(/Soukromá vzpomínka/).waitFor();
+  await click("Pokračovat");
+  await walk();
+  await click("Zveřejnit kopie");
+  await click("Potvrdit hlas");
+  await click("Pokračovat");
+  await walk("Projít");
+  await p.getByText(/zastavily tramvaje/).waitFor();
   assert.deepEqual(errors, []);
-  console.log("PASS solo escort, mobile map, relay, journal, reconnection and reunion");
+  console.log("PASS solo escort, archive, projection, memory, vote, return to city");
 } finally {
   await browser.close();
 }

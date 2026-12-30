@@ -638,3 +638,187 @@ html[data-motion="off"] .odChild {
     transform: translateX(29px);
   }
 }
+.odReel {
+  max-width: 520px;
+  margin: auto;
+}
+.odHarbor {
+  display: block;
+  width: 100%;
+  margin: auto;
+  border-radius: 12px;
+  overflow: hidden;
+  text-anchor: middle;
+}
+.od .odReel p {
+  font-size: clamp(14px, 2vw, 17px);
+  line-height: 1.4;
+  margin: 12px auto;
+}
+.od .odReel .odRow {
+  margin: 8px 0;
+}
+.od .odReel .odRow button {
+  font-size: 20px;
+  min-width: 50px;
+  padding: 4px 12px;
+}
+.odExchange {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border: 1px solid #6f9ca4;
+  border-radius: 12px;
+  padding: 10px 6px;
+  background: #193445;
+}
+.odExchange strong {
+  color: #93e5d6;
+  overflow-wrap: anywhere;
+}
+.odSlate {
+  white-space: nowrap;
+  display: inline-block;
+  font-size: 15px;
+}
+.odReference .odSlate {
+  font-weight: bold;
+  color: var(--gold);
+}
+.odLights {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.od .odLights button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #281725;
+  box-shadow: 0 0 16px #ec964547;
+}
+.od .odLights button[aria-pressed="true"]::before {
+  content: "● ";
+}
+.od .odLights button[aria-pressed="false"]::before {
+  content: "○ ";
+}
+.odFilmGate {
+  background: #081420;
+  padding: 11px 0;
+  margin: 0 auto 15px;
+  max-width: 800px;
+  border-radius: 12px;
+}
+.odFilmGate svg {
+  border-radius: 0;
+}
+.odPlayback .shLine {
+  max-width: 48ch;
+  margin-inline: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odDepart {
+    animation: odSail 5s ease-in-out both;
+  }
+  html:not([data-motion="off"]) .odSeal {
+    animation: odImprint 0.6s ease-out 0.55s both;
+    transform-origin: 240px 160px;
+  }
+  html:not([data-motion="off"]) .odFilmGate {
+    animation: odOpen 0.45s ease-out;
+  }
+}
+@keyframes odSail {
+  from {
+    transform: translateX(-104px);
+  }
+  to {
+    transform: translateX(148px);
+  }
+}
+@keyframes odImprint {
+  from {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes odOpen {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.od .odLive {
+  border-color: #ce995c80;
+  background: linear-gradient(120deg, #302331, #142239);
+  overflow-wrap: anywhere;
+}
+.od .odLive .odLiveToggle {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  color: #ffdc9b;
+  background: #ffca6c0d;
+  border-color: #dfa67477;
+}
+.od .odLive p,
+.od .odSignals p {
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.45;
+  margin: 10px auto;
+}
+.od .odPrivate {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed #89d3c7;
+  border-radius: 12px;
+  background: #112235;
+}
+.od .odPrivate strong,
+.od .odReel p strong {
+  color: #93e5d6;
+  overflow-wrap: anywhere;
+}
+.od .odSignals {
+  margin: auto;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+.od .odSignals > strong {
+  display: block;
+  color: var(--gold);
+  font-size: clamp(17px, 2vw, 23px);
+}
+.od .odSignals > strong + p {
+  border-top: 1px solid #70bdbb59;
+  padding-top: 12px;
+}
+.od .odCue {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  background: #13413e;
+  border: 1px solid #65baa7;
+  border-radius: 12px;
+  max-width: 540px;
+  margin: 12px auto;
+  overflow-wrap: anywhere;
+}
+.od .odCue small {
+  color: #8ce4cf;
+}
+.od .odCue strong {
+  color: #fff3bb;
+  font-size: clamp(18px, 2.6vw, 27px);
+}
+.od .odCue span {
+  font-size: 15px;
+}

@@ -1,3 +1,5 @@
+import Live, { Signal } from "./odraz-live";
+import { Restore, Playback, Letters, Replies } from "./odraz-projection";
 import Desk from "./odraz-desk";
 import { Workroom } from "./odraz-room";
 import { jobs } from "./odraz-work";
@@ -55,6 +57,11 @@ function objective(s) {
   if (a.paths) return "Rozdělte se. Každou cestu musí někdo prozkoumat.";
   if (s.field?.active) return s.field.hint;
   if (p?.ready) return "Potvrzeno. Ostatní mají čas dočíst.";
+  if (a.restoring)
+    return m?.reel?.solved
+      ? "Pomoz ostatním s jejich předlohou."
+      : "Podle předlohy nastav loď a světla na své pásce.";
+  if (a.projection && !a.projection.last) return "Prohlédni si všechny tři záběry.";
   if (m?.work) return jobs[p.avatar].goal;
   if (m?.task && !m.solved) return m.task.title;
   if (m?.choice && !m.chosen) return m.choice[0];
@@ -104,6 +111,7 @@ function Terminal({ s, act, panel, show, leave, sound, toggle }) {
         {["Deník", "Úkoly", "Mapa", "Zprávy", "Kontakty", "Skupina", "Nastavení"].map((x) => (
           <button key={x} aria-pressed={x === panel} onClick={() => show(x)}>
             {x}
+            {x === "Zprávy" && m?.letters?.length > 0 ? " · " + m.letters.length : ""}
           </button>
         ))}
       </div>
@@ -125,6 +133,7 @@ function Terminal({ s, act, panel, show, leave, sound, toggle }) {
       )}
       {panel === "Zprávy" && (
         <>
+          <Letters s={s} />
           <h2>HARMONY</h2>
           {!m?.messages?.length && <p>Soukromá doporučení uvidíš na svém zařízení po setkání s HARMONY.</p>}
           {m?.messages
@@ -226,7 +235,11 @@ function Terminal({ s, act, panel, show, leave, sound, toggle }) {
               {districtAt(a.zone, player)}　→　<strong>{target.name}</strong>
             </p>
           )}
-          <svg viewBox="-80 -96 2720 1280" width="100%" aria-label="Mapa města">
+          <svg
+            viewBox={a.deck === "lumen" ? "544 45 1320 1024" : "-80 -96 2720 1280"}
+            width="100%"
+            aria-label="Mapa města"
+          >
             <CityMap zone={a.zone} ch={a.ch} small />
             {target && (
               <polyline
@@ -452,11 +465,7 @@ function Puzzle({ s, act }) {
   const [bypass, setBypass] = useState(false);
   const [seq, set] = useState([]);
   const { task: t, solved } = s.arc.mine;
-  const relay = t.pattern && t.other !== s.me && !s.players[t.other].solved && (
-    <p>
-      Pro hráče <strong>{s.players[t.other].name}</strong> · {t.pattern.join("　")}
-    </p>
-  );
+  const relay = t.pattern && <Signal s={s} task={t} />;
   if (solved)
     return (
       <div className="odBox">
@@ -486,26 +495,12 @@ function Puzzle({ s, act }) {
       {modes}
       <section className="odBox">
         <h2>{t.title}</h2>
-        {t.pattern && (
-          <>
-            {t.other !== s.me && (
-              <p>
-                Řekni hráči <strong>{s.players[t.other].name}</strong> pořadí jeho kontaktů　
-                <strong>{t.pattern.join("　")}</strong>
-              </p>
-            )}
-            <p>
-              {t.fallback
-                ? "Tvůj odečet · " + t.fallback.join("　")
-                : "Tvoje pořadí zná " + s.players[t.source].name + ". Požádej o něj nebo použij schopnost."}
-            </p>
-          </>
-        )}
+        {relay}
         <div className="odRow">
           {t.labels.map((x, k) => (
             <button
               key={k}
-              className={t.pattern ? "odSymbol" : ""}
+              className={t.pattern && !t.method ? "odSymbol" : ""}
               disabled={seq.includes(k) || seq.length === t.count}
               onClick={() => set([...seq, k])}
             >
@@ -569,6 +564,8 @@ function Personal({ s, act }) {
           )}
         </div>
       )}
+      {a.ch === 6 && <Replies s={s} act={act} />}
+      {(a.ch === 6 || a.ch === 10) && <Letters s={s} />}
       {m.advice && a.escort !== "walking" && (
         <div className="odBox odAdvice">
           <small>{a.ch === 6 ? "Doporučení → tvá skutečná volba" : "HARMONY"}</small>
@@ -734,6 +731,11 @@ function Scene({ s, act, show }) {
         <Cast s={s} act={act} />
       ) : a.film ? (
         <Film act={act} s={s} setDone={setDone} />
+      ) : a.restoring ? (
+        <>
+          <Restore s={s} act={act} />
+          <Progress a={a} />
+        </>
       ) : m?.work ? (
         <Desk s={s} act={act} />
       ) : a.ch === 23 ? (
@@ -768,78 +770,109 @@ function Scene({ s, act, show }) {
         </>
       ) : (
         <>
-          {a.ch === 1 && m ? <Workroom role={me.avatar} /> : <Scenery art={a.art} />}
-          <small>
-            {a.act} · Den {a.day} · Mise {a.number}/9
-          </small>
-          <h1>{a.title}</h1>
-          {a.ch !== 1 || !m ? <p className="shLine">{a.text}</p> : null}
-          <div className="odRow">
-            <button onClick={() => read(a.ch === 1 && m?.note ? m.note : a.text)}>Přečíst scénu</button>
-            {a.npc && m && (
-              <button onClick={() => setTalk(!talk)}>
-                {talk ? "Zavřít rozhovor" : "Oslovit · " + a.npc}
-              </button>
-            )}
-          </div>
-          {talk && a.npc && (
-            <p className="odBox">
-              {a.npc}　„{a.line}“
-            </p>
-          )}
-          {a.voices?.map(([name, value, symbol, line, question, answer]) => (
-            <details key={name}>
-              <summary>
-                {symbol} · {name} · {value}
-              </summary>
-              <p>{line}</p>
-              {m && (
+          {a.projection ? (
+            <Playback s={s} act={act} read={read} />
+          ) : (
+            <>
+              {a.ch === 1 && m ? <Workroom role={me.avatar} /> : <Scenery art={a.art} />}
+              <small>
+                {a.act} · Den {a.day} · Mise {a.number}/9
+              </small>
+              <h1>{a.title}</h1>
+              {a.ch !== 1 || !m ? <p className="shLine">{a.text}</p> : null}
+              <div className="odRow">
+                <button onClick={() => read(a.ch === 1 && m?.note ? m.note : a.text)}>Přečíst scénu</button>
+                {a.npc && m && (
+                  <button onClick={() => setTalk(!talk)}>
+                    {talk ? "Zavřít rozhovor" : "Oslovit · " + a.npc}
+                  </button>
+                )}
+              </div>
+              {talk && a.npc && (
+                <p className="odBox">
+                  {a.npc}　„{a.line}“
+                </p>
+              )}
+              {a.voices?.map(([name, value, symbol, line, question, answer]) => (
+                <details key={name}>
+                  <summary>
+                    {symbol} · {name} · {value}
+                  </summary>
+                  <p>{line}</p>
+                  {m && (
+                    <details>
+                      <summary>{question}</summary>
+                      <p>
+                        {name}　„{answer}“
+                      </p>
+                      <button onClick={() => read(answer)}>Přečíst odpověď</button>
+                    </details>
+                  )}
+                </details>
+              ))}
+              {a.reforms && (
                 <details>
-                  <summary>{question}</summary>
-                  <p>
-                    {name}　„{answer}“
-                  </p>
-                  <button onClick={() => read(answer)}>Přečíst odpověď</button>
+                  <summary>Všech sedm opatření</summary>
+                  {a.reforms.map((x) => (
+                    <p key={x}>{x}</p>
+                  ))}
                 </details>
               )}
-            </details>
-          ))}
-          {a.reforms && (
-            <details>
-              <summary>Všech sedm opatření</summary>
-              {a.reforms.map((x) => (
-                <p key={x}>{x}</p>
-              ))}
-            </details>
+            </>
           )}
-          {a.comparison && <p className="odBox">{a.comparison}</p>}
-          {m?.copy === "private" && !me.ready && (
-            <section className="odBox">
-              <small>Kopie z prvního dne</small>
-              <p>
-                {s.solo
-                  ? "Porovnej původní záznam s páskou."
-                  : "Dvě původní kopie můžete porovnat s páskou. Skupina uvidí tvé pracoviště, datum a kód pokynu."}
-              </p>
-              <button onClick={() => act("compare")}>
-                {s.solo ? "Porovnat s páskou" : "Sdílet údaje z kopie"}
-              </button>
-            </section>
-          )}
-          {m?.copy === "shared" && !a.comparison && (
-            <p>Kopie je uložená. Bez druhé můžete pokračovat i tak.</p>
-          )}
-          {a.photo && <Fragments key={a.photo.version} s={s} act={act} />}
-          {a.discovery && !m && <p className="odBox">{a.discovery}</p>}
-          {a.ch === 7 && a.vote?.result && (
-            <p className="odBox">Zhasíná další čtvrť. Z neznámé linky se ozve „Tohle se stát nemělo.“</p>
-          )}
-          {!a.escort || a.escort === "deciding" ? <Progress a={a} /> : null}
-          {a.guide && <p>{a.guide} doprovází Adu. Postup můžeš sledovat na mapě.</p>}
-          <Personal s={s} act={act} />
-          {a.vote && <Ballot key={a.vote.round} s={s} act={act} />}
-          {a.shared.length > 0 && (
-            <button onClick={() => show("Deník")}>Společné důkazy · {a.shared.length}</button>
+          {(!a.projection || a.projection.last) && (
+            <>
+              {a.comparison && <p className="odBox">{a.comparison}</p>}
+              {m?.copy === "private" && !me.ready && (
+                <section className="odBox">
+                  <small>Kopie z prvního dne</small>
+                  <p>
+                    {s.solo
+                      ? "Porovnej původní záznam s páskou."
+                      : "Dvě původní kopie můžete porovnat s páskou. Skupina uvidí tvé pracoviště, datum a kód pokynu."}
+                  </p>
+                  <button onClick={() => act("compare")}>
+                    {s.solo ? "Porovnat s páskou" : "Sdílet údaje z kopie"}
+                  </button>
+                </section>
+              )}
+              {m?.copy === "shared" && !a.comparison && (
+                <p>Kopie je uložená. Bez druhé můžete pokračovat i tak.</p>
+              )}
+              {a.photo && (
+                <details>
+                  <summary>Výloha · {a.reflection ? "Snímek obnoven" : "Dobrovolný důkaz"}</summary>
+                  <Fragments key={a.photo.version} s={s} act={act} />
+                </details>
+              )}
+              {a.discovery && !m && <p className="odBox">{a.discovery}</p>}
+              {a.ch === 7 && a.vote?.result && (
+                <p className="odBox">Zhasíná další čtvrť. Z neznámé linky se ozve „Tohle se stát nemělo.“</p>
+              )}
+              {!a.projection && (!a.escort || a.escort === "deciding") ? <Progress a={a} /> : null}
+              {a.guide && <p>{a.guide} doprovází Adu. Postup můžeš sledovat na mapě.</p>}
+              {a.signal && (
+                <div className="odCue" role="status">
+                  <small>Na řadě</small>
+                  <strong>
+                    {s.players[a.signal.from].name} → {s.players[a.signal.to].name}
+                  </strong>
+                  <span>
+                    {s.me === a.signal.from
+                      ? "Teď předávej."
+                      : s.me === a.signal.to
+                        ? "Teď přijímej."
+                        : "Počkejte, až dvojice dokončí přenos."}
+                  </span>
+                </div>
+              )}
+              <Personal s={s} act={act} />
+              <Live s={s} act={act} />
+              {a.vote && <Ballot key={a.vote.round} s={s} act={act} />}
+              {a.shared.length > 0 && (
+                <button onClick={() => show("Deník")}>Společné důkazy · {a.shared.length}</button>
+              )}
+            </>
           )}
         </>
       )}
@@ -851,7 +884,7 @@ function Scene({ s, act, show }) {
           ) : (
             !paths && (
               <>
-                {me && !m?.work && (
+                {me && !a.restoring && (!a.projection || a.projection.last) && !m?.work && (
                   <button className="shGo" disabled={!canReady} onClick={() => act("ready")}>
                     {me.ready
                       ? "✓ Potvrzeno"
@@ -869,6 +902,8 @@ function Scene({ s, act, show }) {
                 )}
                 {!a.casting &&
                   !a.film &&
+                  !a.projection &&
+                  !a.restoring &&
                   !a.vote &&
                   !a.ready &&
                   all.some((p) => !p.done) &&
@@ -937,7 +972,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
     window.scrollTo(0, 0);
     window.speechSynthesis?.cancel();
     show(null);
-  }, [s.shore.step, a.escort === "family" || a.escort === "patrol"]);
+  }, [s.shore.step, a.projection?.page, a.escort === "family" || a.escort === "patrol"]);
   useEffect(() => {
     if (s.paused) window.speechSynthesis?.cancel();
   }, [s.paused]);
@@ -952,11 +987,18 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           {a.mine?.name || (s.admin ? "Hostitel" : s.solo ? "Sólo" : me?.name || "Metropolis")} ·{" "}
           {a.ch ? "Mise " + a.number : "Odraz"}
         </small>
-        {m && a.ch > 0 && a.ch < 21 && !a.paths && !s.paused && (
-          <button className="odSkill" onClick={() => act("skill")} title={m.skill}>
-            Q · {m.skill}
-          </button>
-        )}
+        {m &&
+          a.ch > 0 &&
+          a.ch < 21 &&
+          !a.paths &&
+          !s.paused &&
+          (!a.projection || a.projection.last) &&
+          !m.reel?.reference &&
+          !m.reel?.solved && (
+            <button className="odSkill" onClick={() => act("skill")} title={m.skill}>
+              Q · {m.reel ? "Kopie" : m.skill}
+            </button>
+          )}
         {street && me && !s.paused && (
           <button className="odPing" onClick={() => act("ping")}>
             R · SOS
