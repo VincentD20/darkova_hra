@@ -45,7 +45,7 @@ export const colors = [
   "#48DE9C",
   "#FFD166",
   "#B58CFF",
-  "#FF985C",
+  "#FF985C", "#c5e87d",
 ];
 export function move(p, x, y, d) {
   const length = Math.hypot(x, y);
@@ -110,7 +110,7 @@ export function play(r, b, now = Date.now()) {
     );
     const name = r.family ? profile.name : b.name;
     check(
-      r.phase === "lobby" && list.length < 6,
+      r.phase === "lobby" && list.length < (r.offerShore ? 7 : 6),
       "Místnost je plná nebo hra už začala.",
     );
     check(
@@ -132,7 +132,7 @@ export function play(r, b, now = Date.now()) {
       last: now,
     };
     if (r.party)
-      p.portrait = [0, 1, 2, 3, 4, 5].find(
+      p.portrait = [0, 1, 2, 3, 4, 5, 6].find(
         (i) => !list.some((a) => a.portrait === i),
       );
     list.push(p);
@@ -168,6 +168,7 @@ export function play(r, b, now = Date.now()) {
     check(admin && r.phase === "play");
     r.paused = !r.paused;
   }
+  if (["presentGift","cinema","start"].includes(action)) check(list.length<=6,"Pro sedm hráčů spusť Odraz.");
   if (action === "presentGift") {
     check(
       admin &&

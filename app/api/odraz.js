@@ -1,0 +1,635 @@
+import { mapKey, passage, witnesses } from "../odraz-world.js";
+import { randomInt } from "node:crypto";
+import { isOnline } from "../connection.js";
+import { point, inReach, walker } from "../plan.js";
+import { consume } from "../motion.js";
+import {
+  testimonyAt,
+  cast,
+  paths,
+  destination,
+  chapter,
+  record,
+  introduction,
+  offer,
+  decisions,
+  future,
+  aftermath,
+  endings,
+} from "./odraz-story.js";
+import { taskFor, manual, solve, hint } from "./odraz-tasks.js";
+
+function check(ok, message = "Tato akce už není dostupná.") {
+  if (!ok) throw Error(message);
+}
+const indices = (q) => q.roles.map((_, i) => i).filter((i) => !q.away.includes(i));
+const role = (q) => q.roles.map((k) => cast[k]);
+const options = (q) => (q.ch === 22 ? future(q) : decisions[q.ch]);
+const result = (q) =>
+  options(q)
+    ?.slice(1)
+    .find((x) => x[0] === q.votes[q.ch]);
+const reached = (q, i) => q.visited[i] || !destination(q, i);
+const finished = (q, i) => reached(q, i) && (!q.task || q.solved[i]) && (!offer(q, i) || q.personal[i][q.ch]);
+const complete = (q) => indices(q).every((i) => finished(q, i));
+const locked = (q) => indices(q).every((i) => q.ready[i]);
+const delegate = (q) => indices(q).find((i) => q.roles[i] === 0 && q.ch === 14) ?? indices(q)[0];
+
+function enter(q, ch) {
+  const n = q.roles.length;
+  Object.assign(q, {
+    ch,
+    step: "odraz-" + ch,
+    revision: q.revision + 1,
+    ready: {},
+    legs: {},
+    route: {},
+    visited: {},
+    disbanded: false,
+    ballots: {},
+    round: 1,
+    tied: null,
+    solved: {},
+    task: taskFor(ch, n),
+    ping: null,
+    skill: {},
+    away: [],
+  });
+  if (paths(q).length === 1) q.route[0] = 0;
+  if (ch === 6) q.photo = { tiles: [4, 0, 3, 2, 5, 1], version: 0 };
+  if (ch === 1) q.walkers = role(q).map((a) => point(a.start));
+  if (ch === 23 && q.contest) {
+    const seats = indices(q).filter((i) => q.eligible[i]);
+    const top = Math.max(...seats.map((i) => q.score[i]));
+    const pool = seats.filter((i) => q.score[i] === top);
+    if (pool.length) q.winner = pool[randomInt(pool.length)];
+  }
+}
+function begin(r, contest) {
+  const pack = r.family ?? r.party ?? {},
+    list = r.players;
+  const q = {
+    odraz: true,
+    casting: true,
+    roles: list.map(() => null),
+    revision: 0,
+    walkers: list.map(() => point([34, 17])),
+    recent: [],
+    personal: list.map(() => ({})),
+    shared: [],
+    votes: {},
+    history: [],
+    score: list.map(() => 0),
+    contest: contest === true,
+    eligible: list.map((p) => p.winnerEligible !== false),
+    gifts: pack.gifts ?? [],
+    cards: pack.cards?.slice(0, 3) ?? [],
+    posters: pack.posters ?? [],
+    dedication: pack.dedication,
+    keepsakes: list.map((p) => pack.profiles?.find((x) => x.id === p.familyProfileId)?.slogan ?? ""),
+  };
+  enter(q, 0);
+  r.phase = "shore";
+  r.shore = q;
+}
+export function practice(token) {
+  const r = { solo: true, players: [{ token, name: "Ty", last: Date.now() }] };
+  begin(r, false);
+  return r;
+}
+function next(q) {
+  if (q.casting) {
+    q.casting = false;
+    enter(q, 0);
+    q.step = "odraz-film";
+  } else {
+    q.history.push([chapter(q).title, result(q)?.[1]]);
+    enter(q, q.ch + 1);
+  }
+}
+function settle(q) {
+  const active = indices(q);
+  if (!options(q) || result(q) || !complete(q)) return;
+  if (q.round === 3) {
+    const vote = q.ballots[delegate(q)];
+    if (vote) q.votes[q.ch] = vote;
+    return;
+  }
+  if (!active.every((i) => q.ballots[i])) return;
+  const counts = {};
+  for (const i of active) {
+    const k = q.ballots[i];
+    counts[k] = (counts[k] ?? 0) + 1;
+  }
+  const ties = Object.keys(counts).filter((k) => counts[k] === Math.max(...Object.values(counts)));
+  if (ties.length === 1) q.votes[q.ch] = ties[0];
+  else {
+    q.round++;
+    q.ballots = {};
+    q.tied = ties;
+    q.revision++;
+  }
+}
+function routesOpen(q) {
+  return paths(q).length > 1 && !q.disbanded;
+}
+function spot(q, i) {
+  const target = destination(q, i);
+  if (!target) return;
+  const [name, x, y] = target;
+  return { name, ...point([x, y]) };
+}
+function deck(q, i) {
+  return q.walkers[i]?.deck ?? "city";
+}
+function zone(q, i) {
+  return mapKey(deck(q, i), q.ch);
+}
+function field(q, i) {
+  if (routesOpen(q) || q.casting) return;
+  const active = indices(q).filter((j) => !reached(q, j));
+  if (!active.length) return;
+  const floor = deck(q, i < 0 ? active[0] : i);
+  const sites = (i < 0 ? active.filter((j) => deck(q, j) === floor) : [i])
+    .map((j) => spot(q, j))
+    .filter((s, k, a) => s && a.findIndex((b) => b?.name === s.name) === k);
+  if (!sites.length) return;
+  return {
+    sites,
+    deck: floor,
+    zone: mapKey(floor, q.ch),
+    arrived: q.roles.map((_, j) => !active.includes(j)),
+    active: i < 0 || active.includes(i),
+    title: chapter(q).mission,
+    verb:
+      i >= 0 && passage(floor, q.ch)
+        ? "Projít"
+        : q.ch === 20 && !q.legs[i]
+          ? "Vzít článek"
+          : q.ch === 2 && !q.legs[i]
+            ? "Na slavnost"
+            : "Prozkoumat",
+    hint:
+      i < 0
+        ? q.ping
+          ? q.ping.text
+          : "Sledujte skupinu na mapě. Cíle a pokyny máte na svých telefonech."
+        : destination(q, i)[3],
+  };
+}
+function visit(q, i) {
+  const door = passage(deck(q, i), q.ch);
+  if (door) {
+    q.walkers[i] = { ...point([door[5], door[6]]), deck: door[4] };
+    delete q.skill[i];
+    return;
+  }
+  if (!q.legs[i] && (q.ch === 2 || q.ch === 20 || (q.ch === 10 && q.votes[9] === "town"))) {
+    q.legs[i] = 1;
+    return;
+  }
+  q.visited[i] = true;
+  const note = record(q, i);
+  if (note) q.personal[i]["note" + q.ch] = note;
+}
+function advice(q, i) {
+  const who = role(q)[i];
+  if (q.ch === 1) return who.excuse + " Doporučuji přijmout vysvětlení.";
+  if (q.ch === 2) return "Doporučuji počkat na hlídku. " + reportsFor(q, i);
+  if (q.ch === 4)
+    return (
+      "Doporučuji " + (q.roles[i] % 2 ? "zveřejnit nabídku." : "přijmout ochranu. Usnadní přístup do depa.")
+    );
+  if (q.ch === 6) return trace(q, i);
+  if (q.ch === 13) return "Vaše bezpečí má přednost. Další možnosti skryji, dokud riziko nepomine.";
+}
+function reportsFor(q, i) {
+  return q.roles[i] % 2 ? "Cesta k náměstí je otevřená." : "Přívoz má přednost před chodci.";
+}
+function trace(q, i) {
+  const p = q.personal[i];
+  return [
+    [1, "Přijmout vysvětlení"],
+    [2, "Nechat pátrat službu"],
+    [4, q.roles[i] % 2 ? "Ukázat nabídku týmu" : "Přijmout nabídku"],
+  ]
+    .filter(([ch]) => p[ch])
+    .map(
+      ([ch, msg]) =>
+        msg +
+        " → " +
+        offer({ ...q, ch }, i)
+          .slice(1)
+          .find((a) => a[0] === p[ch])[1],
+    )
+    .join(" · ");
+}
+function bonus(q) {
+  return q.cards[[1, 3, 8].indexOf(q.ch)];
+}
+function canUse(q, i) {
+  return (
+    !passage(deck(q, i), q.ch) &&
+    [3, 5, 11].includes(q.ch) &&
+    !reached(q, i) &&
+    ([0, 2, 5, 6].includes(q.roles[i]) || q.personal[i][4] === "accept") &&
+    !q.legs[i] &&
+    !routesOpen(q)
+  );
+}
+function power(q, i) {
+  const k = q.roles[i];
+  if (!q.skill[i]) return;
+  if (!reached(q, i)) {
+    if (q.ch === 2 && q.legs[i]) return cast[k].skill + " · " + record(q, i);
+    if (q.ch === 1) return cast[k].job + " · " + cast[k].place + ". Ověř záznam přímo na místě.";
+    if (passage(deck(q, i), q.ch)) return "Přechod · " + passage(deck(q, i), q.ch)[3];
+    if (canUse(q, i)) return "Přístup ověřen. Záznam můžeš otevřít i na dálku.";
+    return (k === 6 ? "Průchozí spojení · " : "Cíl · ") + spot(q, i).name + ". " + destination(q, i)[3];
+  }
+  if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
+  if (q.ch === 1) return cast[k].insight;
+  return hint(q, i) ?? record(q, i) ?? cast[k].insight;
+}
+function change(r, b, i, admin, now) {
+  const q = r.shore,
+    { op, value: v } = b,
+    c = q.ch;
+  check(b.step === q.step && b.revision === q.revision, "Hra mezitím pokročila. Zkus to znovu.");
+  if (op === "pause") {
+    check((admin || r.solo) && typeof v === "boolean");
+    q.paused = v;
+    return;
+  }
+  check(!q.paused, "Hra je pozastavená.");
+  if (op === "frame") {
+    check(
+      admin &&
+        c === 0 &&
+        !q.casting &&
+        Number.isInteger(v) &&
+        v >= 0 &&
+        v <= introduction.length + q.roles.length,
+    );
+    q.frame = v;
+    return;
+  }
+  if (op === "away") {
+    check(
+      admin &&
+        !q.casting &&
+        c < 23 &&
+        indices(q).includes(v) &&
+        indices(q).length > 1 &&
+        !isOnline(now, r.players[v].last, "lobby"),
+      "Tento hráč je připojený.",
+    );
+    q.away.push(v);
+    if (routesOpen(q) && paths(q).length > indices(q).length) q.disbanded = true;
+    if (q.disbanded && paths(q).length)
+      for (const j of indices(q)) q.route[j] ??= indices(q).indexOf(j) % paths(q).length;
+    settle(q);
+    return;
+  }
+  if (op === "next") {
+    check(admin && c < 23 && locked(q), "Čekáme na potvrzení všech hráčů.");
+    return next(q);
+  }
+  if (op === "routes") {
+    check(
+      admin &&
+        routesOpen(q) &&
+        indices(q).every((j) => q.route[j] != null) &&
+        paths(q).every((_, k) => indices(q).some((j) => q.route[j] === k)),
+      "Každá cesta potřebuje alespoň jednoho hráče.",
+    );
+    q.disbanded = true;
+    return;
+  }
+  check(i >= 0 && !q.away.includes(i));
+  const p = q.personal[i];
+  if (q.casting && op === "role") {
+    check(
+      Number.isInteger(v) && cast[v] && !q.ready[i] && !q.roles.includes(v),
+      "Tuto postavu už někdo vybral.",
+    );
+    q.roles[i] = v;
+    return;
+  }
+  if (op === "ready") {
+    check(c < 23 && q.roles[i] != null && !routesOpen(q) && finished(q, i) && (!options(q) || result(q)));
+    q.ready[i] = true;
+    if (r.solo) next(q);
+    return;
+  }
+  check(!q.casting);
+  if (routesOpen(q)) {
+    check(op === "route" && Number.isInteger(v) && paths(q)[v]);
+    q.route[i] = v;
+    return;
+  }
+  if (op === "hide") {
+    delete q.skill[i];
+    return;
+  }
+  if (op === "skill") {
+    check(c >= 1 && c < 21);
+    q.skill[i] = true;
+    return;
+  }
+  if (op === "ping") {
+    check(!reached(q, i));
+    q.ping = {
+      deck: deck(q, i),
+      x: q.walkers[i].x,
+      y: q.walkers[i].y,
+      text: role(q)[i].name + " volá na pomoc · " + spot(q, i).name,
+    };
+    return;
+  }
+  if (op === "shortcut") {
+    check(q.skill[i] && canUse(q, i));
+    // A remote inspection never moves the avatar.
+    visit(q, i);
+    return;
+  }
+  if (op === "listen") {
+    const witness = witnesses(deck(q, i), c).find(([name]) => name === v);
+    check(
+      !reached(q, i) && witness && inReach(q.walkers[i], point(witness.slice(1)), zone(q, i)),
+      "Dojdi blíž k postavě.",
+    );
+    p["note" + c + "-" + v] = v + " · " + testimonyAt(v, c, q.roles[i]);
+    return;
+  }
+  if (op === "streetVisit") {
+    check(
+      !reached(q, i) && v === 0 && inReach(q.walkers[i], spot(q, i), zone(q, i)),
+      "Přijdi blíž ke značce.",
+    );
+    visit(q, i);
+    return;
+  }
+  check(reached(q, i));
+  if (op === "tiles") {
+    check(c === 6 && !q.reflection && Array.isArray(v) && v.length === 3 && v.every(Number.isInteger));
+    const [a, b, version] = v,
+      photo = q.photo;
+    check(version === photo.version, "Někdo právě přesunul dílek. Vyber dvojici znovu.");
+    check(a >= 0 && a < 6 && b >= 0 && b < 6 && a !== b);
+    const t = photo.tiles;
+    [t[a], t[b]] = [t[b], t[a]];
+    photo.version++;
+    q.reflection = t.every((x, j) => x === j);
+    return;
+  }
+  if (op === "share") {
+    const text = v === "secret" ? cast[q.roles[i]].secret : p["note" + c];
+    check(c > 0 && text && !q.shared.some((a) => a.i === i && a.text === text));
+    q.shared.push({ i, text });
+    return;
+  }
+  if (op === "quiz") {
+    const card = bonus(q);
+    check(card && card.options.includes(v) && !p["quiz" + c] && !q.ready[i]);
+    const won = card.correct === v;
+    p["quiz" + c] = won ? "Správně" : "Správně je " + card.correct;
+    if (won) q.score[i]++;
+    return;
+  }
+  if (op === "solve") {
+    check(!q.solved[i] && solve(q, i, v));
+    q.solved[i] = true;
+    q.score[i]++;
+    return;
+  }
+  if (op === "personal") {
+    check(
+      (!q.task || q.solved[i]) &&
+        !p[c] &&
+        offer(q, i)
+          ?.slice(1)
+          .some((a) => a[0] === v),
+    );
+    p[c] = v;
+    if (c === 4 && v === "tell") q.shared.push({ i, text: "Voss mi nabídl ochranu za mlčení." });
+    return;
+  }
+  if (op === "vote") {
+    check(
+      complete(q) &&
+        !result(q) &&
+        !q.ballots[i] &&
+        (q.round !== 3 || i === delegate(q)) &&
+        (!q.tied || q.tied.includes(v)) &&
+        options(q)
+          ?.slice(1)
+          .some((a) => a[0] === v && !a[3]),
+    );
+    q.ballots[i] = v;
+    settle(q);
+    return;
+  }
+  if (op === "claim") {
+    check(c === 23 && i === q.winner && Number.isInteger(v) && q.gifts[v] && q.claim == null);
+    q.claim = v;
+    return;
+  }
+  check(false);
+}
+function project(r, i, admin, now) {
+  const q = r.shore,
+    c = q.ch,
+    who = role(q)[i],
+    p = q.personal[i],
+    active = indices(q);
+  const people = r.players.map((a, j) => ({
+    name: a.name,
+    deck: deck(q, j),
+    avatar: q.roles[j],
+    role: role(q)[j]?.name,
+    ready: !!q.ready[j],
+    online: isOnline(now, a.last, "lobby"),
+    away: q.away.includes(j),
+    route: q.route[j],
+    x: q.walkers[j].x,
+    y: q.walkers[j].y,
+    done: !q.casting && !!finished(q, j) && (!options(q) || !!result(q)),
+  }));
+  const view = {
+    phase: "shore",
+    solo: r.solo,
+    me: i,
+    admin,
+    tvKey: admin ? r.tvKey : undefined,
+    players: people,
+    paused: q.paused,
+    shore: { step: q.step, revision: q.revision, solved: locked(q) },
+  };
+  const ballot = options(q);
+  const a = (view.arc = {
+    ...chapter(q),
+    deck: "city",
+    zone: "city",
+    casting: q.casting,
+    shared: q.shared,
+    history: q.history,
+    contest: q.contest,
+    dedication: c === 0 || c === 23 ? q.dedication : undefined,
+    ready: locked(q),
+  });
+  if (q.casting) {
+    a.roles = cast.map(({ name, job, skill, life }, k) => ({
+      name,
+      job,
+      skill,
+      life,
+      seat: q.roles.indexOf(k),
+    }));
+    return view;
+  }
+  if (c === 0) a.frame = q.frame ?? 0;
+  if (c === 6) {
+    a.photo = q.photo;
+    if (q.reflection)
+      a.reflection =
+        "Ve skle se vedle dvou cestujících odráží třetí osoba. Fotografii někdo upravil až po uložení originálu. Máte nezávislou kopii záznamu.";
+  }
+  if (c === 11 && complete(q)) a.discovery = manual(q, active[0]).result;
+  if (c === 0)
+    a.film = [
+      ...introduction,
+      ...role(q).map((who) => ["keys", who.name + " · " + who.place, who.life]),
+      ["fork", "Na cestě domů", "HARMONY doporučuje jít podél vody. Dítě odbočí do kopce. „Přepočítávám.“"],
+    ];
+  if (routesOpen(q)) a.paths = paths(q).map((a) => a[0]);
+  view.field = field(q, i);
+  a.deck = view.field?.deck ?? deck(q, i < 0 ? 0 : i);
+  a.zone = mapKey(a.deck, c);
+  if (q.ping?.deck === a.deck) a.ping = q.ping;
+  if (i >= 0 && !q.away.includes(i)) {
+    const here = !a.paths && reached(q, i);
+    const card = bonus(q);
+    const item =
+      c === 20 && q.legs[i] && !here
+        ? "Náhradní článek"
+        : c === 10 && q.legs[i] && !here
+          ? "Léky pro Miru"
+          : c === 6 && !here
+            ? "Páska předpovědí"
+            : c === 14 && !here
+              ? "Záložní článek"
+              : null;
+    const notes = Object.entries(p)
+      .filter(([k]) => k.startsWith("note"))
+      .map(([, v]) => v);
+    const choice = offer(q, i);
+    a.mine = {
+      name: who.name,
+      job: who.job,
+      skill: who.skill,
+      insight: power(q, i),
+      shortcut: canUse(q, i),
+      item,
+      notes,
+      secret: c >= 1 ? who.secret : null,
+      log: c >= 6 ? trace(q, i) : null,
+      decisions: [1, 2, 4, 10, 14]
+        .filter((k) => p[k])
+        .map(
+          (k) =>
+            offer({ ...q, ch: k }, i)
+              .slice(1)
+              .find((x) => x[0] === p[k])[1],
+        ),
+      epilogue: c === 23 ? (p[10] === "left" ? who.a : p[10] === "right" ? who.b : who.life) : null,
+    };
+    if (here)
+      Object.assign(a.mine, {
+        note: p["note" + c],
+        advice: advice(q, i),
+        choice,
+        chosen: p[c],
+        task: manual(q, i),
+        solved: q.solved[i],
+        extra: c === 1 ? q.keepsakes[i] : c === 3 ? q.posters[i % q.posters.length] : null,
+        quiz: card ? { prompt: card.prompt, options: card.options, feedback: p["quiz" + c] } : null,
+      });
+  }
+  if (ballot && complete(q)) {
+    a.vote = {
+      question: options(q)[0],
+      options: options(q)
+        .slice(1)
+        .filter((x) => !q.tied || q.tied.includes(x[0])),
+      round: q.round,
+      delegate: delegate(q),
+      sent: q.ballots[i],
+      total: active.filter((j) => q.ballots[j]).length,
+      result: result(q),
+    };
+  }
+  if (c === 23) {
+    a.ending = endings[q.votes[22]][0];
+    a.outcomes = aftermath(q);
+    a.last =
+      { A: "Nová rada doporučuje cestu podél vody.", C: "Na tabuli zůstaly obě cesty." }[q.votes[22]] ??
+      "Ukazatel mlčí.";
+    if (q.winner != null)
+      a.award = {
+        winner: q.winner,
+        score: q.score[q.winner],
+        gift: q.gifts[q.claim],
+        options: i === q.winner ? q.gifts : [],
+      };
+  }
+  return view;
+}
+export function odraz(r, b, now = Date.now()) {
+  const { action, token } = b;
+  const admin = r.host === token,
+    i = r.players.findIndex((p) => p.token === token);
+  check(
+    typeof token === "string" &&
+      /^[a-f0-9]{48}$/.test(token) &&
+      (admin || i >= 0 || (r.tvKey === token && action === "sync")),
+    "Připoj se znovu.",
+  );
+  if (action === "sail") {
+    check(admin && r.offerShore && r.phase === "lobby" && !r.presentingGift && r.cinemaAt == null);
+    check(
+      r.players.length >= 4 &&
+        r.players.length <= 7 &&
+        r.players.every((p) => isOnline(now, p.last, "lobby")),
+      "Připojte 4 až 7 hráčů.",
+    );
+    check(
+      !b.contest || r.players.filter((p) => p.winnerEligible !== false).length >= 2,
+      "Vyber alespoň dva soutěžící.",
+    );
+    begin(r, b.contest);
+  }
+  const q = r.shore;
+  check(q?.odraz);
+  if (i >= 0 && now - r.players[i].last >= 3000) r.players[i].last = now;
+  if (
+    i >= 0 &&
+    !q.paused &&
+    b.street === q.step &&
+    !q.away.includes(i) &&
+    !routesOpen(q) &&
+    !reached(q, i) &&
+    Array.isArray(b.inputs)
+  )
+    consume(q.walkers[i], b, now, true, walker(zone(q, i)));
+  if (action === "shore") {
+    check(typeof b.id === "string" && /^[a-f0-9]{24}$/.test(b.id));
+    const key = i + ":" + b.id;
+    if (!q.recent.includes(key)) {
+      change(r, b, i, admin, now);
+      q.recent.push(key);
+      if (q.recent.length > 96) q.recent.shift();
+    }
+  } else check(["sync", "sail", "move"].includes(action) || (r.solo && action === "create"));
+  return project(r, i, admin, now);
+}

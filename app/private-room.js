@@ -46,7 +46,7 @@ export default function PrivateRoom({ send, back, initial, recover, hosting }) {
   }
   return (
     <form className="privateRoom" onSubmit={submit}>
-      <small>HARMONY LIVE　 /　 4–6 HRÁČŮ</small>
+      <small>METROPOLIS　 /　 4–7 HRÁČŮ</small>
       <h2>
         {profiles
           ? "Vyber svůj profil"
@@ -59,7 +59,7 @@ export default function PrivateRoom({ send, back, initial, recover, hosting }) {
           <button type="submit" disabled={busy}>
             {busy ? "Čekej…" : "Obnovit obsazenost"}
           </button>
-          {profiles.filter((a) => a.taken).length >= 6 && (
+          {profiles.filter((a) => a.taken).length >= 7 && (
             <p role="status">
               Místnost je plná. Hostitel může uvolnit místa odpojených hráčů.
             </p>
@@ -70,7 +70,7 @@ export default function PrivateRoom({ send, back, initial, recover, hosting }) {
               className="outline"
               key={a.id}
               disabled={
-                busy || a.taken || profiles.filter((p) => p.taken).length >= 6
+                busy || a.taken || profiles.filter((p) => p.taken).length >= 7
               }
               onClick={async () => {
                 B(true);

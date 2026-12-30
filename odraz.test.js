@@ -1,0 +1,223 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { odraz, practice } from "./app/api/odraz.js";
+import { cast } from "./app/api/odraz-story.js";
+import { point, route, clear } from "./app/plan.js";
+import { room, play } from "./app/game.js";
+import { partyPack, decorateParty } from "./app/api/party.js";
+import { shuffle } from "./app/api/edition.js";
+
+const host = "a".repeat(48),
+  tv = "b".repeat(48);
+function session(n, offset = 0) {
+  const players = Array.from({ length: n }, (_, i) => String(i).repeat(48));
+  const r =
+    n === 1
+      ? practice(players[0])
+      : { ...room(host), offerShore: true, tvKey: tv, party: partyPack(shuffle) };
+  if (n > 1) {
+    players.forEach((token, i) => {
+      const view = play(r, { action: "join", token, name: "P" + i });
+      decorateParty(r, view);
+      assert.ok(view.players[i].profile.title);
+    });
+    r.party.gifts = ["a", "b"];
+    r.players[0].winnerEligible = false;
+    odraz(r, { action: "sail", token: host, contest: true });
+  }
+  let counter = 0;
+  const sync = (token) => odraz(r, { token, action: "sync" });
+  const act = (token, op, value) => {
+    const { step, revision } = r.shore;
+    return odraz(r, {
+      token,
+      action: "shore",
+      step,
+      revision,
+      op,
+      value,
+      id: (++counter).toString().padStart(24, "0"),
+    });
+  };
+  function advance() {
+    players.forEach((t) => act(t, "ready"));
+    if (n > 1) act(host, "next");
+  }
+  players.forEach((t, i) => act(t, "role", (i + offset) % 7));
+  advance();
+  advance();
+  function explore() {
+    const q = r.shore;
+    if (sync(players[0]).arc.paths) {
+      const count = sync(host).arc.paths.length;
+      assert.equal(count, n < 6 ? 2 : 3);
+      assert.throws(() => act(host, "routes"));
+      players.forEach((t, i) => act(t, "route", i % count));
+      act(host, "routes");
+    }
+    players.forEach((t, i) => {
+      for (let j = 0; sync(t).field?.active; j++) {
+        assert.ok(j < 4);
+        const target = sync(t).field.sites[0],
+          p = q.walkers[i];
+        assert.ok(clear(target.x, target.y, sync(t).field.zone), target.name);
+        assert.ok(
+          route(p, target, sync(t).field.zone).length || (p.x === target.x && p.y === target.y),
+          target.name,
+        );
+        Object.assign(p, { x: target.x, y: target.y });
+        act(t, "streetVisit", 0);
+      }
+      if (q.task) {
+        const value = q.task.lines?.[i] ?? q.task.order.map((_, j) => q.task.order.indexOf(j));
+        assert.throws(() => act(t, "solve", [...value].reverse()));
+        act(t, "solve", value);
+      }
+      const choice = sync(t).arc.mine.choice;
+      if (choice) act(t, "personal", choice[1][0]);
+    });
+  }
+  return { r, sync, act, players, advance, explore };
+}
+const standard = {
+  7: "public",
+  9: "town",
+  10: "listen",
+  11: "free",
+  14: "grid",
+  20: "relay",
+  21: "tools",
+  22: "C",
+};
+for (const [n, ending] of [
+  [1, "A"],
+  [4, "C"],
+  [5, "D"],
+  [6, "B"],
+  [7, "C"],
+]) {
+  test("Odraz · " + n + " · 22 kapitol a závěr " + ending, () => {
+    const { r, sync, act, players, advance, explore } = session(n, 7 - n);
+    for (let ch = 1; ch <= 22; ch++) {
+      assert.equal(r.shore.ch, ch);
+      if (n > 1 && ch < 16)
+        assert.doesNotMatch(JSON.stringify(sync(tv)), /kryogenn|Leda|experiment|stále žij/i);
+      explore();
+      if (standard[ch]) {
+        let answer = ch === 22 ? ending : standard[ch];
+        if (ending === "D")
+          answer = { 9: "voss", 11: "deny", 14: "records", 20: "evac", 21: "none" }[ch] ?? answer;
+        if (n === 4 && ch === 7) {
+          for (let round = 1; round <= 2; round++) {
+            assert.equal(sync(host).arc.vote.round, round);
+            players.forEach((t, i) => act(t, "vote", i % 2 ? "rin" : answer));
+          }
+          assert.throws(() => act(players[2], "vote", "rin"));
+          act(players[0], "vote", answer);
+        } else {
+          if (ch === 22 && n === 6) {
+            r.shore.votes[21] = "none";
+            assert.throws(() => act(players[0], "vote", "C"));
+          }
+          players.forEach((t) => act(t, "vote", answer));
+        }
+        assert.equal(sync(players[0]).arc.vote.result[0], answer);
+      }
+      r.shore = JSON.parse(JSON.stringify(r.shore));
+      advance();
+    }
+    assert.equal(sync(players[0]).arc.ch, 23);
+    if (n > 1) {
+      const award = sync(tv).arc.award;
+      assert.notEqual(award.winner, 0);
+      assert.deepEqual(award.options, []);
+      assert.throws(() => act(players[0], "claim", 0));
+      act(players[award.winner], "claim", 0);
+      assert.equal(sync(tv).arc.award.gift, "a");
+      assert.throws(() => act(players[award.winner], "claim", 1));
+    }
+  });
+}
+test("Odraz · soukromí, pozastavení, ověření vzdálenosti a opakovaný požadavek", () => {
+  const { r, sync, act, players } = session(4);
+  assert.throws(() => act(players[0], "streetVisit", 0));
+  assert.throws(() => act(tv, "pause", true));
+  act(host, "pause", true);
+  assert.throws(() => act(players[0], "ready"));
+  act(host, "pause", false);
+  for (const t of [tv, host, players[1]]) assert.ok(!JSON.stringify(sync(t)).includes(cast[0].secret));
+  const p = r.shore.walkers[0];
+  Object.assign(p, point(cast[0].end));
+  const b = {
+    token: players[0],
+    action: "shore",
+    op: "streetVisit",
+    id: "a".repeat(24),
+    value: 0,
+    step: r.shore.step,
+    revision: r.shore.revision,
+  };
+  odraz(r, b);
+  odraz(r, b);
+  assert.ok(!JSON.stringify(sync(tv)).includes(cast[0].anomaly));
+  act(players[0], "share", "note");
+  assert.ok(JSON.stringify(sync(tv)).includes(cast[0].anomaly));
+  assert.equal(sync(tv).arc.shared.length, 1);
+});
+test("Odraz · odpojení jednoho hráče nezablokuje společný krok", () => {
+  const { r, sync, act, players, explore } = session(4);
+  explore();
+  assert.throws(() => act(host, "away", 3));
+  r.players[3].last = 0;
+  act(host, "away", 3);
+  players.slice(0, 3).forEach((t) => act(t, "ready"));
+  act(host, "next");
+  assert.equal(sync(players[3]).arc.mine.name, "Nora");
+  assert.ok(sync(players[3]).field.active);
+});
+
+import { cityPlan, cityTile, passage, witnesses } from "./app/odraz-world.js";
+test("Všechny oblasti mají souvislou cestu i po uzavírkách a průchod se otevře až ve třetím dějství", () => {
+  for (const key of ["city", "citySplit", "cityFall", "tunnels", "chamber"]) {
+    const grid = cityPlan(key);
+    const cells = new Set();
+    grid.grid.forEach((row, y) =>
+      row.forEach((_, x) => {
+        if (cityTile(key, x, y) === "floor") cells.add(y * 81 + x);
+      }),
+    );
+    const queue = [cells.values().next().value];
+    cells.delete(queue[0]);
+    for (const a of queue) for (const d of [1, -1, 81, -81]) if (cells.delete(a + d)) queue.push(a + d);
+    assert.equal(cells.size, 0, key);
+    for (const [name, x, y] of witnesses(grid.base, 17)) assert.equal(cityTile(key, x, y), "floor", name);
+  }
+  for (let ch = 1; ch < 16; ch++) assert.notEqual(passage("tunnels", ch)?.[4], "chamber");
+  assert.equal(passage("tunnels", 16)[4], "chamber");
+});
+test("Snímek z výlohy má společnou verzi, starý přesun nezmění výsledek", () => {
+  const { r, explore, act, players, advance, sync } = session(4);
+  while (r.shore.ch < 6) {
+    explore();
+    advance();
+  }
+  explore();
+  const q = r.shore;
+  const first = [0, 1, 0];
+  act(players[0], "tiles", first);
+  assert.throws(() => act(players[1], "tiles", first));
+  for (let k = 0; k < 6; k++) {
+    const photo = sync(tv).arc.photo;
+    if (photo.tiles[k] !== k) act(players[k % 4], "tiles", [k, photo.tiles.indexOf(k), photo.version]);
+  }
+  assert.ok(sync(tv).arc.reflection);
+  assert.ok(q.reflection);
+});
+test("Oslovení obyvatele vyžaduje blízkost, zápis čte pouze tazatel", () => {
+  const { r, sync, act, players } = session(4);
+  assert.throws(() => act(players[0], "listen", "Pekařka"));
+  Object.assign(r.shore.walkers[0], point([19, 5]));
+  act(players[0], "listen", "Pekařka");
+  assert.match(sync(players[0]).arc.mine.notes[0], /Pekařka/);
+  for (const token of [tv, host, players[1]]) assert.doesNotMatch(JSON.stringify(sync(token)), /Pekařka/);
+});

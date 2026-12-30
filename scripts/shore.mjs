@@ -29,7 +29,7 @@ async function capture(p,name) {
 }
 try {
   const host = await open(1280,800,"/");
-  await host.locator(".menu button").getByText(/DRUHÝ BŘEH/i).click();
+  await host.locator(".menu button").getByText(/HRÁT BEZ PROFILŮ/i).click();
   const code = await host.locator(".invite h2").innerText();
   const tv = await open(1366,768,await host.getByText(/Otevřít TV/).getAttribute("href"));
   const players = await Promise.all(Array.from({length:n},async (_,i) => {
@@ -86,11 +86,12 @@ try {
     await see(t);
   }
   await host.locator(".present").nth(n-1).waitFor();
+  await host.getByText("Archiv · Druhý břeh").click();
   await host.locator(".shoreInvite select").selectOption(trip);
   if(campaign) {
     await host.getByLabel(/Světla na řece/).setChecked(lights);
     await host.getByLabel("Album · záhada fotografie").setChecked(album);
-    await host.getByLabel("Soutěž o dárek").setChecked(contest);
+    await host.locator(".shoreInvite details").getByLabel("Soutěž o dárek").setChecked(contest);
   }
   await button(host,"Vyplout na Druhý břeh").click();
   const click = async (p,label) => {

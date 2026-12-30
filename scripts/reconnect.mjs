@@ -24,7 +24,7 @@ async function recover(key, host = false) {
 }
 try {
   let host = await page("", true);
-  await host.getByRole("button", { name: /Harmony Live/ }).click();
+  await host.getByRole("button", { name: /Odraz/ }).click();
   const code = await host.locator(".invite h2").textContent();
   const hostKey = await host.locator(".returnKey code").textContent();
   const tv = await page(

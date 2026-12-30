@@ -38,13 +38,13 @@ function predict(view, inputs) {
       me,
       input,
       !!(view.story || view.field),
-      view.field ? walker(9) : view.story ? walker(view.story.scene) : move,
+      view.field ? walker(view.field.zone??9) : view.story ? walker(view.story.scene) : move,
     );
   return { ...view, players };
 }
 
 export function useControls({ storage, tv, demo, prologue, actor }) {
-  const solo=storage==="shoreSolo";
+  const solo=storage==="odrazSolo" || storage==="shoreSolo";
   const [s, set] = useState(null),
     [error, fail] = useState("");
   const state = useRef({ inputs: [], busy: false, queue: [], pendingMs: 0 });
@@ -66,7 +66,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     const path = walkingRoute(
       view.players[view.me],
       view.field ? g.destination : view.story.destination,
-      view.field ? true : access(view.story.scene),
+      view.field ? view.field.zone??true : access(view.story.scene),
     );
     if (path.length) {
       g.path = path;
@@ -295,7 +295,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (
         !movable(data) ||
         data.story?.scene !== g.session?.scene ||
-        (data.field && data.shore.step !== g.view?.shore?.step) ||
+        (data.field && data.shore.step !== g.view?.shore?.step || data.field?.zone !== g.view?.field?.zone || data.field?.sites[0]?.name !== g.view?.field?.sites[0]?.name) ||
         data.me !== g.view?.me
       ) {
         g.inputs = [];
@@ -457,7 +457,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       if (g.path) {
         const me = g.view.players[g.view.me],
           d = g.view.field ? g.destination : g.view.story?.destination;
-        if (x || y || !me || !d || inReach(me, d, g.view.field ? 9 : g.view.story.scene)) cancel();
+        if (x || y || !me || !d || inReach(me, d, g.view.field ? g.view.field.zone??9 : g.view.story.scene)) cancel();
         else {
           // Hit tile centers at bends rather than cutting through walls.
           while (

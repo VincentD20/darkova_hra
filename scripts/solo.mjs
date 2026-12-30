@@ -15,6 +15,7 @@ try {
   await page.goto(url);
   await snap("menu");
   await page.locator('a[href="/solo"]').click();
+  await page.locator('a[href="/solo/archiv"]').click();
   await button("Spustit zkoušku").tap();
   await button("Vstoupit do přístavu").waitFor();
   await snap("intro");

@@ -1,3 +1,4 @@
+import CityMap from "./odraz-map";
 import { HomeCorner, DistrictDisplays } from "./celebration";
 import { Patrol } from "./patrol-view";
 import { rooms } from "./negative";
@@ -35,11 +36,14 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
     [zone, tx, ty, d?.x, d?.y],
   );
   // Fit the shared camera around the party and their destinations.
-  const group = s.field && !me ? [...s.players,...s.field.sites] : null;
+  const visible=s.players.filter(p=>!s.arc||p.deck===s.field.deck);
+  const group = s.field && !me ? [...visible,...s.field.sites] : null;
   const xs=group?.map(p=>p.x), ys=group?.map(p=>p.y);
   const mid = a => (Math.max(...a)+Math.min(...a))/2;
   const span = a => Math.max(...a)-Math.min(...a);
   const h = group ? Math.max(630,(span(ys)+240)*1.37,(span(xs)+310)/ratio)
+    : me && s.arc
+    ? Math.max(640,Math.min(990,980/Math.sqrt(ratio*1.6)))
     : me
     ? Math.max(410, Math.min(840, 740 / Math.sqrt(ratio * 1.6)))
     : origin
@@ -72,7 +76,7 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
               "px)",
           }}
         >
-          {origin ? (
+          {s.arc ? <CityMap zone={zone} ch={s.arc.ch}/> : origin ? (
             <Origin />
           ) : archive ? (
             <>
@@ -157,7 +161,7 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
               )}
             </g>
           )}
-          {!archive && !origin && (
+          {!s.arc && !archive && !origin && (
             <>
               {s.story.scene <= 3 && <Fool />}
               <Pedestrians paused={s.paused} crisis={s.story.scene >= 10} />
@@ -310,12 +314,12 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
             )
           )}
           {children}
-          {s.players.map((a, i) => (
+          {s.players.map((a, i) => (!s.arc||a.deck===s.field.deck) && (
             <Walker
               key={i}
               {...a}
-              name={a.profile ? a.profile.badge + " " + a.name : a.name}
-              i={i}
+              name={a.role || (a.profile ? a.profile.badge + " " + a.name : a.name)}
+              i={a.avatar??i}
               concealed={i === s.me && !!s.story.vault?.hidden}
               mine={i === s.me}
               scene={s.story.scene}

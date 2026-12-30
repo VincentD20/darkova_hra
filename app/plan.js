@@ -1,3 +1,4 @@
+import {cityTile} from "./odraz-world.js";
 import { shelves } from "./vault.js";
 import { shoreline, piers, scenery } from "./harbor.js";
 export const columns = 81;
@@ -222,6 +223,7 @@ export function target(scene, i) {
 }
 // The renderer and the server use the same tile types.
 export function tile(x, y, opened = false) {
+  if (["city","citySplit","cityFall","tunnels","chamber"].includes(opened)) return cityTile(opened,x,y);
   if (opened === "origin")
     return x >= 1 && x <= 30 && y >= 1 && y <= 18 ? "floor" : "wall";
   if (opened === "archive")
@@ -341,6 +343,7 @@ export const stations = {
   ],
 };
 export function access(scene) {
+  if(typeof scene==="string")return scene;
   if (scene >= 16) return "origin";
   return scene === 8 || scene === 15
     ? "archive"

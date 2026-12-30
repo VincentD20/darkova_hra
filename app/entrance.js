@@ -355,7 +355,7 @@ export function Entrance({ demo, send, prologue }) {
             className="outline"
             onClick={() => send("create", { story: true })}
           >
-            ▷ Harmony Live <small>+ DRUHÝ BŘEH</small>
+            ▷ Odraz <small>HRÁT BEZ PROFILŮ</small>
           </button>
           <button className="outline" onClick={() => show("join")}>
             <span>→</span> Připojit se <small>I NÁVRAT</small>
@@ -366,7 +366,7 @@ export function Entrance({ demo, send, prologue }) {
           <button className="outline" onClick={() => show("settings")}>
             <span>⚙</span> Nastavení
           </button>
-          <a href="/solo">Druhý břeh · Zkouška pro jednoho →</a>
+          <a href="/solo">Odraz · Zkouška pro jednoho →</a>
           <a href="/pribeh">Původní hra · Harmony Live →</a>
         </div>
       )}
@@ -459,6 +459,13 @@ export function Lobby({ s, send, error }) {
       {s.recovery && <RecoveryKey s={s} />}
       {s.offerShore && (
         <div className="shoreInvite">
+          <small>ODRAZ　/　METROPOLIS</small>
+          <p>4–7 hráčů · Každý ovládá vlastní postavu. Bez časového limitu. Než začnete, uložte si osobní kódy pro návrat.</p>
+          <label><input type="checkbox" checked={contest} onChange={e=>setContest(e.target.checked)}/> Soutěž o dárek</label>
+          {contest && <p>Hrají {s.players.filter(p=>p.profile?.eligible!==false).map(p=>p.name).join(", ") || "zatím nikdo"}. Rozhodnou úkoly a kulturní terminály, při shodě los.</p>}
+          <button disabled={online<4 || offline>0} onClick={()=>send("sail",{trip:"odraz",contest})}>Začít příběh · Odraz</button>
+          {(online<4 || offline>0) && <p>Připojte alespoň čtyři hráče. Všichni přihlášení musí být online.</p>}
+          {s.players.length<=6 && <details className="returnKey"><summary>Archiv · Druhý břeh</summary>
           <small>DRUHÝ BŘEH　/　RODINNÁ VÝPRAVA</small>
           <p>4–6 hráčů • 2,5D mapa bez časového limitu. Každý ovládá vlastní postavu na telefonu nebo klávesnicí. Na TV vidíte celou skupinu.</p>
           <label>Rozsah výpravy
@@ -488,6 +495,7 @@ export function Lobby({ s, send, error }) {
             Vyplout na Druhý břeh
           </button>
           {(online < 4 || offline > 0) && <p>Potřebujete aspoň čtyři hráče. Všichni přihlášení musí být online.</p>}
+          </details>}
         </div>
       )}
       {s.admin && (s.family || s.party) && (
@@ -522,9 +530,9 @@ export function Lobby({ s, send, error }) {
         />
       )}
       {(s.family || s.party) && <Spotlight players={s.players} me={s.me} />}
-      <small>HRÁČI　{online} / 6　 ·　 MINIMUM 4</small>
+      <small>HRÁČI　{online} / 7　 ·　 MINIMUM 4</small>
       <div className="slots">
-        {Array.from({ length: 6 }, (_, i) => {
+        {Array.from({ length: 7 }, (_, i) => {
           const a = s.players[i];
           return (
             <div
@@ -593,8 +601,8 @@ export function Lobby({ s, send, error }) {
           )}
           {s.offerShore?<details className="returnKey legacyStart">
             <summary>Harmony Live · starší hra s časovači</summary>
-            <p>Tady spustíš původní hru. Pro rodinnou výpravu bez časového limitu zvol nahoře Vyplout na Druhý břeh.</p>
-            {originalStart}
+            <p>Tady spustíš původní hru. Příběh Odraz spustíš nahoře.</p>
+            {s.players.length<=6 ? originalStart : "Tato verze podporuje nejvýše šest hráčů."}
           </details>:originalStart}
           <a target="_blank" rel="noopener noreferrer" href={url}>
             Hrát v nové kartě ↗

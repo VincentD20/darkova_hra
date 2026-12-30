@@ -1,3 +1,4 @@
+import { odraz, practice } from "./odraz";
 import { roomResponse } from "./room-response";
 import { soloRoom, soloView } from "./solo";
 import { shore } from "./shore";
@@ -21,7 +22,7 @@ export async function POST(req) {
     if (create || b.action === "join")
       b.token = randomBytes(24).toString("hex");
     const initial = create
-      ? b.action==="create" && b.solo===true ? soloRoom(b.token) : b.action === "demo"
+      ? b.action==="create" && b.solo===true ? b.trip==="odraz" ? practice(b.token) : soloRoom(b.token) : b.action === "demo"
         ? rehearsal(b.token, b.story === true)
         : room(b.token)
       : null;
@@ -37,7 +38,7 @@ export async function POST(req) {
       initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {
       if (!r) throw Error("Místnost nenalezena.");
-      if (r.solo) return roomResponse(b,soloView(r,b),code);
+      if (r.solo) return roomResponse(b,r.shore?.odraz ? odraz(r,b) : soloView(r,b),code);
       if (b.action === "profiles") {
         if (!r.family || r.phase !== "lobby" || r.family.invite !== b.invite)
           throw Error("Zkontroluj pozvánku a stav místnosti.");
@@ -92,7 +93,7 @@ export async function POST(req) {
           delete player.joinUntil;
         } else r.host = b.token;
       }
-      const engine = r.shore || b.action === "sail" ? shore : play;
+      const engine = r.shore?.odraz || (!r.shore && b.action==="sail" && b.trip==="odraz") ? odraz : r.shore || b.action === "sail" ? shore : play;
       const view = r.rehearsal
         ? preview(r, b)
         : engine(

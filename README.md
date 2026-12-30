@@ -1,6 +1,14 @@
 # The World Beyond the Lie
 
-Rodinná hra pro 4 až 6 hráčů se společnou obrazovkou. Hostitel ovládá místnost ze své karty. Pro televizi je určen samostatný pohled.
+**Odraz** je rodinná hra pro 4 až 7 hráčů se společnou obrazovkou. Hostitel ovládá místnost ze své karty. Pro televizi je určen samostatný pohled.
+
+Na úvodní stránce vyber **Odraz** nebo **Rodinná hra** se souborem D10. V čekárně ulož osobní kódy pro návrat. Hostitel zvolí **Začít příběh · Odraz**. Každý hráč si vybere jednu ze sedmi profesí. Prolog na TV listuje hostitel, hráči postupují vlastním tempem.
+
+Na mapě použij šipky, WASD, páčku nebo **Dojít ke značce**. Klávesou E provedeš akci, Q použije schopnost a R přivolá pomoc. V deníku jsou soukromé zápisky a dobrovolně sdílené důkazy. Devět misí nemá časový limit. Zkouška pro jednoho je na `/solo`. Test souběžné hry spustíš příkazem `node scripts/odraz.mjs` proti místnímu serveru.
+
+## Archiv předchozích her
+
+Harmony Live je na `/pribeh`. Druhý břeh pro jednoho včetně dřívější uložené pozice je na `/solo/archiv`.
 
 **Druhý břeh 2.6** je samostatná rodinná kampaň u stolu. [Sešit D49](docs/kampan/D49-Druhy-breh.md) a [průvodce pro jednu obrazovku](docs/kampan/TWBTL_Pruvodce_26.html) spojují Poslední spoj, Poštu beze jmen a Poslední políčko. [Přechod na web D50](docs/kampan/D50-Prechod-na-web.md) a [starší dokumenty D01–D48](docs/kampan/README.md) slouží autorům.
 
@@ -12,7 +20,7 @@ Rodinná hra pro 4 až 6 hráčů se společnou obrazovkou. Hostitel ovládá m�
 
 V nabídce **Zvuk a obraz** zapni ruchy na TV. Každé zařízení začíná potichu. Ukládá se hlasitost a volba omezení pohybu. Po návratu ze skryté karty zapni zvuk znovu. Hra respektuje i omezení pohybu v systému. Na zařízení s místním českým hlasem lze na vybraných stránkách spustit čtení veřejné části scény. Změna scény nebo pauza čtení ukončí.
 
-V hlavním menu zvol **Harmony Live + Druhý břeh** nebo **Rodinná hra** s importem D10 v1. V nové místnosti se připojí 4–6 hráčů, každý na vlastním zařízení. Hostitel a TV mají oddělené pohledy. Uložte si osobní kódy pro návrat. V čekárně hostitel vybere rozsah výpravy. Výchozí výprava začíná v přístavu a pokračuje přes Poštu, zahrady, doly a Sněmovnu až k rodinnému stolu. Poštu lze při zakládání vynechat. Pro samostatné vyzkoušení závěru zvolte **Zkouška Sněmovny · studna** nebo **Zkouška Sněmovny · dovoz**. V obou případech je Iva doma, doklady ověřené a zvon zachovaný. Až budou všichni online, hostitel zvolí **Vyplout na Druhý břeh**.
+V čekárně otevři **Archiv · Druhý břeh**. V nové místnosti se připojí 4–6 hráčů, každý na vlastním zařízení. Hostitel a TV mají oddělené pohledy. Uložte si osobní kódy pro návrat. V čekárně hostitel vybere rozsah výpravy. Výchozí výprava začíná v přístavu a pokračuje přes Poštu, zahrady, doly a Sněmovnu až k rodinnému stolu. Poštu lze při zakládání vynechat. Pro samostatné vyzkoušení závěru zvolte **Zkouška Sněmovny · studna** nebo **Zkouška Sněmovny · dovoz**. V obou případech je Iva doma, doklady ověřené a zvon zachovaný. Až budou všichni online, hostitel zvolí **Vyplout na Druhý břeh**.
 
 - Úvod a přístav podle stran 4–6 D49 se hrají celé v prohlížeči. Tisk není potřeba. Každý čte svým tempem a potvrzuje na telefonu. Po dočtení všech pokračuje hostitel.
 - U zvonku hráči prohazují dvě destičky. U přepážky skládají pořadí zpráv a označí rozpor. Telefon ukazuje pouze vlastní stopy. Při úpravě společného řešení je nutné nové potvrzení.

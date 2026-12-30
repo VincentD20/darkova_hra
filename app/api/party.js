@@ -30,6 +30,7 @@ const cast = [
     "Má plán i pro případ, že někdo najde původní plán.",
     "Náhody hlaste tři dny předem.",
   ],
+  ["Průvodce", "V hlavě nosí mapu města.", "Ztratit se lze i podle plánu."],
 ];
 export function partyPack(shuffle) {
   const cards = [
@@ -122,8 +123,8 @@ export function decorateParty(r, v) {
       portrait,
       title,
       eligible: true,
-      badge: ["◎", "★", "⬡", "♫", "⚿", "◉"][portrait],
-      color: ["#6deaff", "#ffd36a", "#cfa5ff", "#ffa563", "#8bebb1", "#8ebdff"][
+      badge: ["◎", "★", "⬡", "♫", "⚿", "◉", "✦"][portrait],
+      color: ["#6deaff", "#ffd36a", "#cfa5ff", "#ffa563", "#8bebb1", "#8ebdff","#c5e87d"][
         portrait
       ],
     };

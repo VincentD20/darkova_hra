@@ -33,7 +33,7 @@ export function Spotlight({ players, me }) {
 }
 
 export function TicketPrinter({ tickets, code, url, privateRoom }) {
-  const [selected, set] = useState(() => tickets.map((_, i) => i < 6));
+  const [selected, set] = useState(() => tickets.map((_, i) => i < 7));
   const [printing, show] = useState(false);
   const pending = useRef(false);
   useEffect(() => {
@@ -67,13 +67,13 @@ export function TicketPrinter({ tickets, code, url, privateRoom }) {
         ))}
       </div>
       <button
-        disabled={!passes.length || passes.length > 6}
+        disabled={!passes.length || passes.length > 7}
         onClick={() => {
           pending.current = true;
           show(true);
         }}
       >
-        Tisk / uložit PDF · {passes.length} z 6
+        Tisk / uložit PDF · {passes.length} z 7
       </button>
       {printing &&
         createPortal(

@@ -6,18 +6,19 @@ import { colors } from "./game";
 import { ViewTools, Radar, locationName } from "./hud";
 import FestivalView from "./festival-view";
 import City from "./city";
+import Odraz from "./odraz-view";
 import ShoreView from "./shore-view";
 
 import MapView from "./studio";
 import { Tasks, Final, Missing } from "./tasks";
 export default function GameScreen({
-  solo = false,
+  solo = false, archive = false,
   tv = false,
   demo = false,
   prologue = false,
 }) {
   const [drawer, openDrawer] = useState(false);
-  const storage = solo ? "shoreSolo" : prologue
+  const storage = solo ? archive ? "shoreSolo" : "odrazSolo" : prologue
     ? "festivalDemo"
     : tv
       ? "tv"
@@ -33,13 +34,15 @@ export default function GameScreen({
     prologue,
     actor,
   });
+  if (s?.arc) return <Odraz movement={{stick,dir,navigate,following}} posting={posting} s={s} send={send} leave={leave} error={error} />;
   if (s?.shore) return <ShoreView movement={{stick,dir,navigate,following}} posting={posting} s={s} send={send} leave={leave} error={error} />;
   if (solo) return <main className="opening"><City/><div className="menu soloMenu">
-    <small>DRUHÝ BŘEH　/　2,5D</small>
+    <small>{archive?"DRUHÝ BŘEH":"ODRAZ"}　/　2,5D</small>
     <h2>Zkouška pro jednoho</h2>
-    <p>Projdi přístav za vlastní postavu. Na společné úkoly můžeš přepínat mezi čtyřmi hráči. Postup se ukládá zvlášť.</p>
-    <button onClick={()=>send("create",{solo:true,actor:0})}>Spustit zkoušku</button>
+    <p>{archive?"Zkouška původní výpravy se čtyřmi přepínatelnými hráči.":"Vyber si jednu ze sedmi postav. Společné úkoly mají i řešení pro jednoho. Postup se ukládá zvlášť."}</p>
+    <button onClick={()=>send("create",{solo:true,trip:archive?"campaign":"odraz",actor:0})}>Spustit zkoušku</button>
     {error && <p role="alert">{error}</p>}
+    {!archive&&<a href="/solo/archiv">Archiv · Druhý břeh</a>}
     <a href="/">← Hlavní menu</a>
   </div></main>;
   function stick(e) {
@@ -332,7 +335,7 @@ export default function GameScreen({
       )}
       {error && <aside role="alert">{error}</aside>}
       <footer>
-        METROPOLIS　 /　 STUDIO 01 <span>4–6 HRÁČŮ</span>
+        METROPOLIS　 /　 STUDIO 01 <span>4–7 HRÁČŮ</span>
       </footer>
     </main>
   );
