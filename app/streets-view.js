@@ -56,6 +56,9 @@ export default function Streets({s,act,movement,posting,error}) {
   return <div className="streets">
     <FestivalMap s={{...s,story:{scene:s.field.zone??9,destination:d}}} near={near}
       onTarget={me?()=>go(picked):undefined}>
+      {s.arc?.ch===20&&s.players.map((p,i)=>p.passenger&&p.deck===s.field.deck&&<g key={i} style={{transform:"translate("+(p.x+28)+"px,"+(p.y+10)+"px)"}} className={s.me===i?"":"odCompanion"}>
+        <Citizen i={p.avatar+2}/><text y="-52" fill="#a2ffe3" stroke="#132432" strokeWidth="4" paintOrder="stroke">✚</text>
+      </g>)}
       {guide&&<g style={{transform:"translate("+(guide.x+26)+"px,"+(guide.y+6)+"px)"}} className={s.field.guide===s.me?"":"odCompanion"}>
         <Citizen i={11} child/>
         <text y="-41" fill="#ffefae" fontSize="12" stroke="#101c2c" strokeWidth="4" paintOrder="stroke">ADA</text>

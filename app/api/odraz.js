@@ -1,3 +1,14 @@
+import {
+  helpSite,
+  onDetour,
+  repairPending,
+  newBoard,
+  adjust,
+  readyBoard,
+  guidance,
+  savePassenger,
+  jobs20,
+} from "./odraz-rescue.js";
 import { closing, lastPage, lastTalk, canAsk } from "./odraz-finale.js";
 import { livePack, liveRound, withdraw, playLive, liveView } from "./odraz-live.js";
 import { reels, finishReels, reelView, projection, replies, letters } from "./odraz-projection.js";
@@ -117,6 +128,7 @@ function begin(r, contest) {
     cinema: true,
     hall: true,
     finale: true,
+    dispatch: true,
     livePack: r.solo ? null : livePack(pack),
     casting: true,
     roles: list.map(() => null),
@@ -237,11 +249,15 @@ function field(q, i) {
         ? "Dovést k Miře"
         : i >= 0 && passage(floor, q.ch, q)
           ? "Projít"
-          : q.ch === 20 && !q.legs[i]
-            ? "Vzít článek"
-            : q.ch === 2 && !q.legs[i]
-              ? "Na slavnost"
-              : "Prozkoumat",
+          : i >= 0 && onDetour(q, i)
+            ? "Doprovodit"
+            : q.ch === 20 && q.dispatch && q.legs[i]
+              ? "Zapojit článek"
+              : q.ch === 20 && !q.legs[i]
+                ? "Vzít článek"
+                : q.ch === 2 && !q.legs[i]
+                  ? "Na slavnost"
+                  : "Prozkoumat",
     hint:
       i < 0
         ? q.ping
@@ -270,7 +286,19 @@ function visit(q, i) {
   }
   if (!q.legs[i] && (q.ch === 2 || q.ch === 20 || (q.ch === 10 && q.votes[9] === "town"))) {
     q.legs[i] = 1;
+    delete q.skill[i];
     return;
+  }
+  if (onDetour(q, i)) {
+    savePassenger(q, i);
+    delete q.skill[i];
+    return;
+  }
+  if (q.ch === 20 && q.dispatch) {
+    const p = q.personal[i];
+    p.board = newBoard(q.route[i]);
+    if (p.passenger) adjust(p.board, guidance(p.board));
+    delete q.skill[i];
   }
   q.visited[i] = true;
   if (q.reels || q.task?.sheets) {
@@ -341,10 +369,15 @@ function power(q, i) {
     if (q.ch === 2 && q.legs[i]) return cast[k].skill + " · " + record(q, i);
     if (q.ch === 1) return cast[k].job + " · " + cast[k].place + ". Ověř záznam přímo na místě.";
     if (passage(deck(q, i), q.ch, q)) return "Přechod · " + passage(deck(q, i), q.ch, q)[3];
+    if (q.ch === 20 && q.dispatch && q.legs[i] && !q.personal[i].passenger)
+      return onDetour(q, i)
+        ? "Pomoc můžeš přenechat místní hlídce."
+        : helpSite(q, i)[3] + " Pomůže ti s prvním krokem opravy.";
     if (canUse(q, i)) return "Přístup ověřen. Záznam můžeš otevřít i na dálku.";
     return (k === 6 ? "Průchozí spojení · " : "Cíl · ") + spot(q, i).name + ". " + destination(q, i)[3];
   }
 
+  if (repairPending(q, i)) return;
   if (q.task?.sheets) return;
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
   if (working(q, i)) return jobs[k].hint;
@@ -466,6 +499,22 @@ function change(r, b, i, admin, now) {
   if (routesOpen(q)) {
     check(op === "route" && Number.isInteger(v) && paths(q)[v]);
     q.route[i] = v;
+    if (r.solo && q.dispatch && c === 20) q.disbanded = true;
+    return;
+  }
+  if (op === "divert") {
+    check(
+      c === 20 &&
+        q.dispatch &&
+        q.skill[i] &&
+        q.legs[i] &&
+        !reached(q, i) &&
+        !p.passenger &&
+        typeof v === "boolean" &&
+        v !== !!p.divert,
+    );
+    p.divert = v;
+    delete q.skill[i];
     return;
   }
   if (op === "hide") {
@@ -517,6 +566,19 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(reached(q, i));
+  if (repairPending(q, i)) {
+    const b = p.board;
+    check(
+      op === "repair" && Array.isArray(v) && v.length === 2 && v[0] === b.version,
+      "Ovládání se mezitím změnilo.",
+    );
+    if (v[1] === "connect") {
+      check(readyBoard(b), "Zkontroluj zapojení stanice.");
+      p.fixed = true;
+      delete q.skill[i];
+    } else check(adjust(b, v[1]), "Tento krok nelze provést.");
+    return;
+  }
   const sharingSecret = op === "share" && v === "secret";
   if (working(q, i) && !sharingSecret) {
     check(op === "inspect" && inspected(q.roles[i], v), "Nejdřív dokonči práci na stanovišti.");
@@ -716,6 +778,7 @@ function project(r, i, admin, now) {
     online: isOnline(now, a.last, "lobby"),
     away: q.away.includes(j),
     route: q.route[j],
+    passenger: c === 20 && !!q.personal[j].passenger && !reached(q, j),
     x: q.walkers[j].x,
     y: q.walkers[j].y,
     solved: !!q.solved[j],
@@ -755,6 +818,15 @@ function project(r, i, admin, now) {
   }
   if (q.live && active.length > 1 && (i < 0 || (active.includes(i) && finished(q, i))))
     a.live = liveView(q, i);
+  if (c === 20 && q.dispatch) {
+    a.jobs20 = jobs20;
+    if (i >= 0 && q.route[i] != null && !q.solved[i] && q.personal[i].fixed)
+      a.text = "Místní ovládání funguje. Spojte stanice nouzovým kódem. O napájení pak rozhodnete společně.";
+    a.stations = paths(q).map(([name], k) => {
+      const team = active.filter((j) => q.route[j] === k);
+      return { name, total: team.length, done: team.filter((j) => q.personal[j].fixed).length };
+    });
+  }
   const restoring = q.reels && !q.reels.open;
   if (q.task || q.reels || (q.workplaces && c === 1))
     a.teamTask = { done: active.filter((j) => q.solved[j]).length, total: active.length };
@@ -768,7 +840,9 @@ function project(r, i, admin, now) {
   if (q.task?.lines && active.length > 1) {
     const from = active.findIndex((j, k) => {
       const to = active[(k + 1) % active.length];
-      return reached(q, j) && reached(q, to) && !q.solved[to];
+      return (
+        reached(q, j) && reached(q, to) && !repairPending(q, j) && !repairPending(q, to) && !q.solved[to]
+      );
     });
     if (from >= 0) a.signal = { from: active[from], to: active[(from + 1) % active.length] };
   }
@@ -838,6 +912,11 @@ function project(r, i, admin, now) {
       skill: who.skill,
       insight: power(q, i),
       shortcut: canUse(q, i),
+      divert:
+        c === 20 && q.dispatch && q.legs[i] && !here && !p.passenger
+          ? { active: !!p.divert, label: p.divert ? "Přenechat hlídce" : "Jít na pomoc" }
+          : undefined,
+      rescued: c === 20 && here ? p.rescued : undefined,
       item,
       messages,
       notes,
@@ -863,7 +942,13 @@ function project(r, i, admin, now) {
       epilogue:
         c === 23 && !q.finale ? (p[10] === "left" ? who.a : p[10] === "right" ? who.b : who.life) : null,
     };
-    if (here && restoring) {
+    if (here && repairPending(q, i)) {
+      a.mine.board = {
+        ...p.board,
+        ready: readyBoard(p.board),
+        tip: q.skill[i] && !readyBoard(p.board) ? guidance(p.board) : undefined,
+      };
+    } else if (here && restoring) {
       a.mine.reel = reelView(q, i, active);
     } else if (here && working(q, i)) {
       a.mine.work = who.place;

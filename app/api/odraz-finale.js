@@ -130,7 +130,11 @@ export function closing(q, i) {
             "Autobus už nejezdí. Děda mi ukazuje, kde býval průchod.",
           ][k]
         : choice;
-    scenes[3] = [who.name + " · Doma", "quiet", [detail ?? home[k], city["ABCD".indexOf(code)], mira]];
+    scenes[3] = [
+      who.name + " · Doma",
+      "quiet",
+      [detail ?? home[k], city["ABCD".indexOf(code)], ...(p.rescued && p.fixed ? [p.rescued] : []), mira],
+    ];
   }
   const [title, art, lines] = scenes[page];
   return { page, title, art, lines, code, last: page === lastPage, total: lastPage + 1 };

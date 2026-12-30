@@ -636,6 +636,33 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
             )}
           </g>
         ))}
+      {fall && !small && (
+        <g pointerEvents="none">
+          <path d={walls} fill="#10132e" opacity=".27" />
+          {closures.map(([x, y, r, b]) => (
+            <g key={x} transform={stamp((x + r) / 2, (y + b) / 2)}>
+              {[-1, 1].map((side) => (
+                <g key={side} transform={"translate(" + side * 78 + " 0)"}>
+                  <path d="M-12 17H12L5 -12H-5Z" fill="#fd8955" stroke="#351f31" strokeWidth="3" />
+                  <path d="M-7 1H7" stroke="#ffdfa1" strokeWidth="5" />
+                  <circle className="odAlarm" cy="-19" r="32" fill="#ff7535" opacity=".22" />
+                  <circle cy="-19" r="6" fill="#ffe1a0" />
+                </g>
+              ))}
+            </g>
+          ))}
+          {[
+            [12, 17],
+            [65, 6],
+            [60, 29],
+          ].map(([x, y]) => (
+            <g key={x} transform={stamp(x, y)}>
+              <circle r="50" fill="#832e271f" stroke="#ff9564" strokeDasharray="9 10" strokeWidth="4" />
+              <path d="M-39 38H39L27 47H-27Z" fill="#ffbd72" stroke="#361932" strokeWidth="3" />
+            </g>
+          ))}
+        </g>
+      )}
       {!small &&
         witnesses(base, ch).map(
           ([name, x, y], k) =>

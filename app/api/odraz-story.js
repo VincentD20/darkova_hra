@@ -1,3 +1,4 @@
+import { onDetour, helpSite } from "./odraz-rescue.js";
 import { booths, passage } from "../odraz-world.js";
 // Server-only narrative. A phone receives its own record and the current chapter.
 // Positions use the festival district grid, including the two harbour bridges.
@@ -548,6 +549,7 @@ const stops = {
 export function paths(q) {
   const options = split[q.ch];
   if (!options) return [];
+  if (q.ch === 20 && q.dispatch) return options;
   const n = q.roles.length;
   return options.slice(0, n === 1 ? 1 : n <= 5 ? 2 : 3);
 }
@@ -578,6 +580,7 @@ export function destination(q, i) {
     ];
   if (ch === 10 && !q.legs[i] && q.votes[9] === "town")
     return ["Sousedská výdejna", 22, 7, "Rada čtvrti pro vás má léky. Vyzvedněte je pro Miru."];
+  if (onDetour(q, i)) return helpSite(q, i);
   if (ch === 20 && !q.legs[i])
     return q.votes[9] === "voss"
       ? ["Sklad AUREON", 51, 18, "Voss nechal připravit rezervní články. Vyzvedněte je."]
@@ -589,7 +592,11 @@ export function destination(q, i) {
     ? [
         ...path.slice(0, 3),
         ch === 20
-          ? "Doruč článek a obnov místní ovládání."
+          ? q.dispatch && !q.personal[i].passenger
+            ? "Doruč článek. Přes Q můžeš cestou ještě někomu pomoct."
+            : q.personal[i].passenger
+              ? "Doprovoď člověka do bezpečí a zapoj článek."
+              : "Doruč článek a obnov místní ovládání."
           : "Najdi původní záznam. Porovnejte nálezy mezi skupinami.",
       ]
     : stops[ch];

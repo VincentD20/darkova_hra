@@ -1,3 +1,4 @@
+import Station from "./odraz-rescue";
 import { Register, Editions } from "./odraz-hall";
 import Live, { Signal } from "./odraz-live";
 import { Restore, Playback, Letters, Replies } from "./odraz-projection";
@@ -64,6 +65,7 @@ function objective(s) {
       : "Podle předlohy nastav loď a světla na své pásce.";
   if (a.projection && !a.projection.last) return "Prohlédni si všechny tři záběry.";
   if (m?.work) return jobs[p.avatar].goal;
+  if (m?.board) return a.jobs20[m.board.kind];
   if (m?.task && !m.solved) return m.task.title;
   if (m?.choice && !m.chosen) return m.choice[0];
   if (a.guide) return a.guide + " doprovází Adu na náměstí.";
@@ -797,6 +799,8 @@ function Scene({ s, act, show }) {
           <Restore s={s} act={act} />
           <Progress a={a} />
         </>
+      ) : m?.board ? (
+        <Station s={s} act={act} />
       ) : m?.work ? (
         <Desk s={s} act={act} />
       ) : a.ch === 23 ? (
@@ -807,18 +811,26 @@ function Scene({ s, act, show }) {
           <h1>{a.title}</h1>
           <p>
             {a.ch === 20 ? "Záchranné týmy potřebují náhradní články." : "Porovnejte nálezy z různých míst."}{" "}
-            Na každou cestu musí jít alespoň jeden z vás.
+            {s.solo
+              ? "Vyber stanici, kde pomůžeš. Zbytek převezmou místní."
+              : "Na každou cestu musí jít alespoň jeden z vás."}
           </p>
           <div className="odRow">
             {paths.map((name, k) => (
               <button key={k} aria-pressed={me?.route === k} disabled={!m} onClick={() => act("route", k)}>
                 {name}
+                {a.jobs20 && (
+                  <>
+                    <br />
+                    {a.jobs20[k]}
+                  </>
+                )}
                 <br />
                 <small>
                   {all
                     .filter((p) => p.route === k)
                     .map((p) => p.name)
-                    .join(" · ") || "Volná cesta"}
+                    .join(" · ") || (s.solo ? "Vyrazit" : "Volná cesta")}
                 </small>
               </button>
             ))}
@@ -912,6 +924,15 @@ function Scene({ s, act, show }) {
               )}
               {!a.projection && (!a.escort || a.escort === "deciding") ? <Progress a={a} /> : null}
               {a.guide && <p>{a.guide} doprovází Adu. Postup můžeš sledovat na mapě.</p>}
+              {a.stations && !a.vote && (
+                <div className="odPeople">
+                  {a.stations.map((x) => (
+                    <span key={x.name} data-ready={x.total > 0 && x.done === x.total}>
+                      {x.name} · {x.total ? x.done + "/" + x.total : "místní tým"}
+                    </span>
+                  ))}
+                </div>
+              )}
               {a.signal && (
                 <div className="odCue" role="status">
                   <small>Na řadě</small>
@@ -946,7 +967,7 @@ function Scene({ s, act, show }) {
           ) : (
             !paths && (
               <>
-                {me && !a.restoring && (!a.projection || a.projection.last) && !m?.work && (
+                {me && !a.restoring && (!a.projection || a.projection.last) && !m?.work && !m?.board && (
                   <button className="shGo" disabled={!canReady} onClick={() => act("ready")}>
                     {me.ready
                       ? "✓ Potvrzeno"
@@ -1057,9 +1078,10 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           (!a.projection || a.projection.last) &&
           !m.reel?.reference &&
           !m.reel?.solved &&
+          !m.board?.ready &&
           !(m.task?.profiles && (m.task.copy || m.solved)) && (
             <button className="odSkill" onClick={() => act("skill")} title={m.skill}>
-              Q · {m.reel || m.task?.profiles ? "Kopie" : m.skill}
+              Q · {m.board ? "Vodítko" : m.reel || m.task?.profiles ? "Kopie" : m.skill}
             </button>
           )}
         {street && me && !s.paused && (
@@ -1091,6 +1113,11 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           {m?.insight && (
             <div className="odHint">
               <span>{m.insight}</span>
+              {m.divert && (
+                <button className="odDivert" onClick={() => act("divert", !m.divert.active)}>
+                  {m.divert.label}
+                </button>
+              )}
               {m.shortcut && <button onClick={() => act("shortcut")}>Prověřit na dálku</button>}
               <button onClick={() => act("hide")}>×</button>
             </div>

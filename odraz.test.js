@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { odraz, practice } from "./app/api/odraz.js";
+import { guidance, readyBoard, adjust } from "./app/api/odraz-rescue.js";
 import { cast, rescue, rescueChoices, stakes } from "./app/api/odraz-story.js";
 import { point, route, clear } from "./app/plan.js";
 import { room, play } from "./app/game.js";
@@ -59,11 +60,11 @@ function session(n, offset = 0) {
   function explore(first = "file") {
     const q = r.shore;
     if (sync(players[0]).arc.paths) {
-      const count = sync(host).arc.paths.length;
-      assert.equal(count, n < 6 ? 2 : 3);
+      const count = sync(players[0]).arc.paths.length;
+      assert.equal(count, q.dispatch && q.ch === 20 ? 3 : n < 6 ? 2 : 3);
       assert.throws(() => act(host, "routes"));
       players.forEach((t, i) => act(t, "route", i % count));
-      act(host, "routes");
+      if (n > 1) act(host, "routes");
     }
     players.forEach((t, i) => {
       for (let j = 0; sync(t).field?.active; j++) {
@@ -81,6 +82,7 @@ function session(n, offset = 0) {
       }
       if (sync(t).arc.mine.work) act(t, "inspect", solutions[q.roles[i]]);
       if (q.reels) act(t, "align", q.reels.slates[i]);
+      if (sync(t).arc.mine.board) repair(sync, act, t);
       if (q.task?.sheets) {
         const mine = q.task.sheets[i % 2],
           other = q.task.sheets[1 - (i % 2)];
@@ -805,4 +807,109 @@ test("Rozehraná místnost bez interiéru radnice hlasuje přímo u budovy", () 
   assert.equal(sync(players[0]).arc.deck, "city");
   assert.ok(sync(tv).arc.vote);
   assert.equal(sync(players[0]).arc.mine.task, undefined);
+});
+
+function repair(sync, act, t) {
+  let b = sync(t).arc.mine.board;
+  for (let k = 0; !b.ready; k++) {
+    assert.ok(k < 16);
+    act(t, "skill");
+    b = sync(t).arc.mine.board;
+    act(t, "repair", [b.version, b.tip]);
+    assert.throws(() => act(t, "repair", [b.version, b.tip]));
+    b = sync(t).arc.mine.board;
+  }
+  act(t, "repair", [b.version, "connect"]);
+  assert.equal(sync(t).arc.mine.board, undefined);
+}
+function emergency(n, legacy = false) {
+  const game = session(n),
+    { r, players, act, explore, advance } = game;
+  if (legacy) delete r.shore.dispatch;
+  while (r.shore.ch < 20) {
+    explore();
+    if (standard[r.shore.ch]) players.forEach((t) => act(t, "vote", standard[r.shore.ch]));
+    advance();
+  }
+  return game;
+}
+test("Druhý pád · sedm odboček, doprovod a výpadek při opravě", () => {
+  const { r, players, sync, act, advance } = emergency(7);
+  players.forEach((t, i) => act(t, "route", i % 3));
+  act(host, "routes");
+  for (const [i, t] of players.entries()) {
+    const visit = () => {
+      const f = sync(t).field,
+        w = r.shore.walkers[i],
+        goal = f.sites[0];
+      assert.ok(route(w, goal, f.zone).length || (w.x === goal.x && w.y === goal.y), goal.name);
+      Object.assign(w, goal);
+      act(t, "streetVisit", 0);
+    };
+    assert.throws(() => act(t, "divert", true));
+    visit();
+    visit();
+    const original = sync(t).field.sites[0].name;
+    act(t, "skill");
+    act(t, "divert", true);
+    const detour = sync(t).field.sites[0].name;
+    assert.notEqual(detour, original);
+    act(t, "skill");
+    act(t, "divert", false);
+    assert.equal(sync(t).field.sites[0].name, original);
+    act(t, "skill");
+    act(t, "divert", true);
+    visit();
+    assert.ok(sync(tv).players[i].passenger);
+    visit();
+    assert.equal(sync(t).arc.mine.board.version, 1);
+    assert.throws(() => act(t, "solve", r.shore.task.lines[i]));
+    assert.throws(() => act(t, "repair", [1, 6]));
+    const board = sync(t).arc.mine.board;
+    r.shore = JSON.parse(JSON.stringify(r.shore));
+    assert.deepEqual(sync(t).arc.mine.board, board);
+    assert.equal(sync(tv).arc.mine, undefined);
+    repair(sync, act, t);
+    act(t, "solve", r.shore.task.lines[i]);
+  }
+  assert.deepEqual(
+    sync(tv).arc.stations.map((x) => x.done),
+    [3, 2, 2],
+  );
+  players.forEach((t) => act(t, "vote", "hospital"));
+  advance();
+  assert.ok(r.shore.personal.every((p) => p.fixed && p.rescued));
+});
+test("Sólo má výběr všech stanic a staré místnosti původní trasu", () => {
+  const { players, sync, act } = emergency(1);
+  assert.equal(sync(players[0]).arc.paths.length, 3);
+  act(players[0], "route", 2);
+  assert.ok(sync(players[0]).field.active);
+  const old = emergency(4, true);
+  assert.equal(old.sync(host).arc.paths.length, 2);
+  old.explore();
+  assert.ok(old.sync(tv).arc.vote);
+});
+
+test("Nápověda vyřeší všech 93 stavů tří oprav i po obnovení hry", () => {
+  const boards = [];
+  for (let a = 0; a <= 6; a++) {
+    for (let b = 0; b <= 6; b++) {
+      const c = 9 - a - b;
+      if (c >= 0 && c <= 6) boards.push({ kind: 0, value: [a, b, c] });
+    }
+  }
+  for (let a = 1; a <= 5; a++) {
+    for (let b = 0; b < 8; b++) boards.push({ kind: 1, value: [a, b] });
+  }
+  for (let i = 0; i < 16; i++) boards.push({ kind: 2, value: i });
+  assert.equal(boards.length, 93);
+  for (let board of boards) {
+    board.version = 0;
+    while (!readyBoard(board)) {
+      assert.ok(board.version < 16);
+      assert.ok(adjust(board, guidance(board)));
+      board = JSON.parse(JSON.stringify(board));
+    }
+  }
 });

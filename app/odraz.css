@@ -908,3 +908,61 @@ html[data-motion="off"] .odChild {
     color: #ffdc9b;
   }
 }
+.odStation {
+  max-width: 530px;
+  margin: auto;
+  padding: 16px;
+  border: 1px solid #678fa0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #19374b, #0d1828);
+}
+.odStation svg {
+  display: block;
+  width: 100%;
+  margin: 16px auto;
+  background: #071420;
+  border: 1px solid #396477;
+  border-radius: 12px;
+}
+.odStation .odSwitches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.od .odStation p {
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.45;
+  margin: 12px auto;
+}
+.od .odStation button[data-tip] {
+  outline: 2px solid #ffd391;
+  background: #70411f;
+}
+.od .odStation .shGo {
+  width: 100%;
+}
+.od .odStation .odSwitches button {
+  padding: 10px 3px;
+}
+.od .odHint:has(.odDivert) {
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.od .odHint .odDivert {
+  background: #ffdf91;
+  color: #302217;
+  padding: 8px 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odAlarm {
+    animation: odPulseAlarm 2.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes odPulseAlarm {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.46;
+  }
+}
