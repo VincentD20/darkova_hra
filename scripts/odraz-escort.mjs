@@ -59,9 +59,17 @@ try {
   await p.getByText(/Mira vám svěřila/).waitFor();
   await click("Zavřít ×");
   const walk = async (verb = "Prozkoumat") => {
-    await p.locator(".streetGoal").waitFor();
+    const action = p.locator(".streetPad .interact");
+    await action.waitFor();
+    const previous = await p.locator(".streetGoal h1").innerText();
     if (await p.getByRole("button", { name: "Dojít ke značce" }).isVisible()) await click("Dojít ke značce");
     await click(verb);
+    if (verb === "Projít") {
+      await p.waitForFunction((before) => {
+        const heading = document.querySelector(".streetGoal h1");
+        return heading && heading.innerText !== before;
+      }, previous);
+    }
   };
   await walk();
   for (const name of [
