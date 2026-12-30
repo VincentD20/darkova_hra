@@ -928,7 +928,97 @@ const testimony = {
   Jon: ["Když jsem vám otevřel dveře, schoval jsem tím všechny ostatní?"],
   Leda: ["Když vám popíšu, co čekám, měním tím váš další krok. Tohle se mi nikdy nepodařilo vyřešit."],
 };
-export function testimonyAt(name, ch, role) {
+const streetNews = {
+  public: {
+    Knihovnice:
+      "U kopírky je fronta až na schody. Jeden pán tu našel spis své ženy. Ona ještě neví, že ho četl.",
+    Radní: "Na náměstí čtou moje hodnocení nahlas. Víte, co mě děsí? S půlkou z toho souhlasím.",
+    Kurátor: "Sundali jsme obrazy. Lidi si na zeď připínají svoje spisy a škrtají, co v nich nesedí.",
+    Asistentka: "Voss si nechal vytisknout vlastní spis. Od rána je zamčený v kanceláři.",
+  },
+  rin: {
+    Knihovnice: "Rin nám poslal šest stránek. Všechny končí uprostřed věty. Kdo má ten zbytek?",
+    Radní: "Z amplionů zní můj hlas. Jen vystřihli tu část, kde jsem se ptal, kdo ty lidi ochrání.",
+    Kurátor: "Z našeho balkonu teď vysílá odpor. Včera mě nepustili k mikrofonu.",
+    Asistentka: "Záznamy o Vossovi běží pořád dokola. Když se ptám na vlastní, nikdo mi neodpoví.",
+  },
+  inside: {
+    Knihovnice: "Prý probíhá údržba. Proč tedy musím podepisovat, že jsem nic nečetla?",
+    Radní: "Lidé se mě ptají, proč nejezdí tramvaje. Už potřetí jim čtu stejnou omluvu.",
+    Kurátor: "Dnes promítáme náhradní program. Co bylo v tom původním? To mi neřekli.",
+    Asistentka: "V noci se někdo přihlásil přes servisní účet. Nechám vám ho ještě chvíli otevřený.",
+  },
+};
+
+const errands = [
+  [
+    "Pekařka",
+    "Domluvit dovoz mouky",
+    "Pekárně chybí mouka. Zeptej se u pece, jak pomoct.",
+    "U přívozu čekají dva pytle. Řekni převozníkovi, že vezmeme oba. I ten naprasklý.",
+  ],
+  [
+    "Převozník",
+    "Poslat mouku do pekárny",
+    "U přívozu domluv převoz dvou pytlů mouky.",
+    "Jeden pytel cestou praskl. Schoval jsem ho do plachty. Řekni v pekárně, ať si pro ně přijdou k molu.",
+  ],
+  [
+    "Pekařka",
+    "Vyřídit vzkaz od mola",
+    "Řekni v pekárně, že oba pytle čekají na molu.",
+    "Tak to stihneme! Ti dva se dnes berou. Chtěli jen dva rohlíky. Uděláme jim celý svatební stůl.",
+  ],
+];
+export function bakery(q) {
+  if (q.ch < 8 || q.ch > 15) return;
+  const step = q.bread ?? 0;
+  if (step === 3) return { step, text: "Pekárna zase peče. U svatebního stolu je místo pro celou ulici." };
+  const [name, action, text] = errands[step];
+  return { step, name, action, text };
+}
+export function bakeryReply(step) {
+  return errands[step][3];
+}
+export function testimonyAt(name, ch, role, q = {}) {
+  const v = q.votes ?? {};
+  if (ch >= 8 && name === "Pekařka") {
+    if (q.bread === 3)
+      return ch >= 19
+        ? "Pamatuješ na tu svatbu? Dnes ti dva roznášejí chleba lidem, co nemůžou ze schodů."
+        : "Nevěsta má na šatech mouku. Ženich taky. Sami zadělali na další várku pro sousedy.";
+    if (ch <= 15)
+      return q.bread === 2
+        ? "Slyšela jsem lodní zvon. Máš zprávu od mola?"
+        : "Trouba ještě hřeje. Ale bez objednávky mi sklad nedá ani hrst mouky. Znám jednoho převozníka…";
+  }
+  if (name === "Převozník" && ch <= 15 && q.bread === 1)
+    return "Kvůli mouce? Měl jsem jet naprázdno. Papírům je to asi jedno, ale mně ne.";
+  if (ch === 20) {
+    if (name === "Mira")
+      return v[10] === "listen"
+        ? "Hlášení pořád chodí. Ada mi je čte a já je píšu křídou na dveře."
+        : "Minule jste museli jít. Dneska už na vás nečekáme. Roznášíme svíčky.";
+    if (name === "Ada") return "Nakreslila jsem cestu k nemocnici. Vidíš ty šipky? Ty malý jsou pro děti.";
+    if (name === "Technik")
+      return v[14] === "grid"
+        ? "Ten záložní článek pořád drží. Až se rozsvítí kontrolka, přepni to ručně."
+        : "Článek je v archivu. Tady musíme nahodit každou stanici zvlášť.";
+    if (name === "Průvodčí")
+      return "V posledním voze sedí můj syn. Jestli proud nepřijde, půjdeme podél kolejí.";
+    if (name === "Sestra")
+      return rescue(q, "evac").hospital
+        ? "Na sále máme zálohu. Řekni ostatním, že linku můžete dát tramvajím."
+        : "Záložní zdroj se nechytl. Bez linky nedokončíme operaci.";
+  }
+  if (ch >= 10 && name === "Sestra" && v[9] === "union")
+    return "Kliniky si teď volají přímo. Poprvé vím, jak se jmenuje sestra na druhém břehu.";
+  if (ch >= 10 && name === "Radní" && v[9] === "town")
+    return "Klíče od skladů má každá čtvrť. Teď se musíme dohodnout, kdo dostane poslední bednu.";
+  if (ch >= 10 && name === "Asistentka" && v[9] === "voss")
+    return "Servisní klíče už máte. Voss chce za to zprovoznit jeho uzly jako první.";
+  if (ch >= 8 && streetNews[v[7]]?.[name]) return streetNews[v[7]][name];
+
   const lines = testimony[name];
   if (name === "Rin" && ch === 6)
     return "Nechal jsem tu i kopii z kamery u přívozu. Když obě pásky srovnáme, uvidíme, co bylo v plánu už před slavností.";

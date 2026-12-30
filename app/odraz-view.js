@@ -91,7 +91,7 @@ function Progress({ a }) {
     </div>
   );
 }
-function Terminal({ s, act, panel, show, leave, sound, toggle }) {
+function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
   const ref = useRef(null);
   const player = s.players[s.me];
   const target = s.field?.active && player ? s.field.sites[0] : null;
@@ -129,6 +129,7 @@ function Terminal({ s, act, panel, show, leave, sound, toggle }) {
             <p>{objective(s)}</p>
             <Progress a={a} />
           </div>
+          {a.bakery && <button onClick={() => show("Mapa")}>Pekárna · {a.bakery.text}</button>}
           {m?.item && <p>V batohu · {m.item}</p>}
           {target && <button onClick={() => show("Mapa")}>Cíl · {target.name}</button>}
           <Party s={s} act={act} />
@@ -270,10 +271,38 @@ function Terminal({ s, act, panel, show, leave, sound, toggle }) {
             {s.field?.sites.map(({ x, y }, k) => (
               <circle key={k} cx={x} cy={y} r="92" stroke="#ffe36b" strokeWidth="28" fill="none" />
             ))}
+            {a.bakery?.target && (
+              <circle
+                cx={a.bakery.target.x}
+                cy={a.bakery.target.y}
+                r="96"
+                fill="none"
+                stroke="#90ffda"
+                strokeWidth="26"
+                strokeDasharray="64 24"
+              />
+            )}
             {a.ping && (
               <circle cx={a.ping.x} cy={a.ping.y} r="85" fill="none" stroke="#fe8766" strokeWidth="20" />
             )}
           </svg>
+          {a.bakery && (
+            <section className="odBox">
+              <small>Dobrovolně · Pekárna u přívozu</small>
+              <p>{a.bakery.text}</p>
+              {a.bakery.target && (
+                <button
+                  onClick={() => {
+                    show(null);
+                    navigate(null);
+                    navigate(a.bakery.target);
+                  }}
+                >
+                  Dojít · {a.bakery.name}
+                </button>
+              )}
+            </section>
+          )}
           <p>{s.players.map((p, i) => i + 1 + " · " + p.name + " (" + cityNames[p.deck] + ")").join("　")}</p>
           {target ? (
             <p>Žlutá čára ukazuje doporučenou cestu. Můžeš si vybrat jinou.</p>
@@ -1129,7 +1158,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           )}
         </>
       )}
-      <Terminal {...{ s, act, panel, show, leave, sound, toggle }} />
+      <Terminal navigate={movement?.navigate} {...{ s, act, panel, show, leave, sound, toggle }} />
     </main>
   );
 }

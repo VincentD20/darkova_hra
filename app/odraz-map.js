@@ -307,7 +307,7 @@ function Emblem({ x, y, r }) {
     </g>
   );
 }
-function Streetscape({ ch }) {
+function Streetscape({ ch, news }) {
   return (
     <>
       {[
@@ -413,7 +413,17 @@ function Streetscape({ ch }) {
             <path d="M11 -5V-54" stroke="#2e3045" strokeWidth="3" />
             <rect x="-7" y="-58" width="36" height="20" rx="3" fill={i % 2 ? "#7c3b4e" : "#25404e"} />
             <text x="11" y="-44" fontSize="11" fill="#ffefb8">
-              {ch >= 19 ? "SOS" : i % 2 ? "VOLBA" : "KLID"}
+              {ch >= 19
+                ? "SOS"
+                : news === "inside"
+                  ? "KDY?"
+                  : news === "rin"
+                    ? i % 2
+                      ? "RIN"
+                      : "KDO?"
+                    : i % 2
+                      ? "VOLBA"
+                      : "KLID"}
             </text>
           </g>
         ))}
@@ -513,7 +523,95 @@ function Below({ base }) {
   );
 }
 
-const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false }) {
+function Neighbors({ ch, bread, news, ally }) {
+  const fall = ch >= 19;
+  const pushed = news === "rin";
+  const tint = pushed ? "#ffae85" : news === "public" ? "#8ce1bc" : "#c2cfdb";
+  return (
+    <>
+      {!fall && (
+        <g transform={stamp(22, 14)}>
+          <rect x="-47" y="-56" width="94" height="58" rx="4" fill="#192c40" stroke={tint} strokeWidth="3" />
+          {news === "public" ? (
+            [-1, 0, 1].map((i) => (
+              <g key={i} transform={"translate(" + i * 25 + " -35) rotate(" + i * 8 + ")"}>
+                <rect x="-10" y="-13" width="20" height="25" fill="#f3deb5" />
+                <path d="M-7 -7H7M-7 -2H4M-7 3H6" stroke="#573d40" strokeWidth="2" />
+              </g>
+            ))
+          ) : pushed ? (
+            <path
+              d="M-32 -31H-10L17 -45V-18L-10 -25H-32ZM24 -40Q35 -32 24 -24M32 -46Q48 -32 32 -17"
+              fill={tint}
+              stroke={tint}
+              strokeWidth="3"
+            />
+          ) : (
+            <path d="M-29 -31H29" stroke={tint} strokeWidth="6" strokeDasharray="9 3" />
+          )}
+          <text y="-4" fontSize="11" fill={tint}>
+            {pushed ? "RIN · ŽIVĚ" : news === "public" ? "SPISY" : "ÚDRŽBA"}
+          </text>
+        </g>
+      )}
+      {ally && (
+        <g transform={stamp(26, 19)}>
+          <path d="M-32 6V-26H31V6Z" fill="#8f5840" stroke="#442e32" strokeWidth="3" />
+          <path d="M-31 -26L30 6M-31 6L30 -26" stroke="#dda66e" strokeWidth="5" />
+          <rect x="-29" y="-19" width="58" height="19" fill="#233344" />
+          <text y="-5" fontSize="12" fill="#fff1bc">
+            {{ town: "SKLAD", union: "✚ VITRA", voss: "AUREON" }[ally]}
+          </text>
+        </g>
+      )}
+      {bread === 2 && (
+        <g transform={stamp(7, 7)}>
+          {[-1, 1].map((i) => (
+            <path
+              key={i}
+              transform={"translate(" + i * 14 + " 0)"}
+              d="M-7 -31L7 -31L4 -25Q25 5 0 4Q-22 5 -4 -25Z"
+              fill="#ead091"
+              stroke="#593d32"
+              strokeWidth="3"
+            />
+          ))}
+        </g>
+      )}
+      {bread === 3 && (
+        <g transform={stamp(21, 6)}>
+          {[-1, 1].map((x, i) => (
+            <g key={x} transform={"translate(" + x * 23 + " -10)"}>
+              <Citizen i={i + 2} />
+            </g>
+          ))}
+          <path
+            d="M-40 -11H40V16H-40Z"
+            fill={fall ? "#996541" : "#f2d2b7"}
+            stroke="#522f36"
+            strokeWidth="3"
+          />
+          {[-1, 0, 1].map((i) => (
+            <g key={i} transform={"translate(" + i * 24 + " -10)"}>
+              <ellipse rx="11" ry="7" stroke="#733f23" fill="#f5a64d" strokeWidth="2" />
+              <path d="M-5 -3L-2 2M0 -3L3 2" stroke="#ffe0a2" strokeWidth="2" />
+            </g>
+          ))}
+          {!fall && (
+            <path
+              d="M-48 5V-62Q0 -102 48 -62V5"
+              stroke="#ffe1a4"
+              strokeDasharray="8 4"
+              strokeWidth="5"
+              fill="none"
+            />
+          )}
+        </g>
+      )}
+    </>
+  );
+}
+const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = false, escort = false }) {
   const { base, shapes, edges, walls, items, closures } = cityPlan(zone);
   const sea = base === "city",
     id = small ? "pocket" : "main",
@@ -606,7 +704,7 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
       )}
       {!small &&
         (sea ? (
-          <Streetscape ch={ch} />
+          <Streetscape ch={ch} news={news} />
         ) : theater ? (
           <Auditorium />
         ) : hall ? (
@@ -663,6 +761,7 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
           ))}
         </g>
       )}
+      {sea && ch >= 8 && !small && <Neighbors {...{ ch, news, ally, bread }} />}
       {!small &&
         witnesses(base, ch).map(
           ([name, x, y], k) =>

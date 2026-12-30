@@ -20,6 +20,8 @@ import { clear, point, inReach, walker } from "../plan.js";
 import { consume } from "../motion.js";
 import {
   testimonyAt,
+  bakery,
+  bakeryReply,
   memories,
   cast,
   paths,
@@ -546,15 +548,27 @@ function change(r, b, i, admin, now) {
     visit(q, i);
     return;
   }
-  if (op === "listen") {
+  if (op === "listen" || op === "bread") {
+    const job = bakery(q);
+    if (op === "bread") {
+      check(job?.name && v === job.step && p.breadTalk === job.step, "Nejdřív se zeptej, co je potřeba.");
+    }
+    const person = op === "bread" ? job.name : v;
     const witness = witnesses(deck(q, i), c).find(
-      ([name]) => name === v && !(v === "Ada" && q.guide != null),
+      ([name]) => name === person && !(person === "Ada" && c === 2 && (q.guide != null || q.reunion)),
     );
     check(
       !reached(q, i) && witness && inReach(q.walkers[i], point(witness.slice(1)), zone(q, i)),
       "Dojdi blíž k postavě.",
     );
-    p["note" + c + "-" + v] = v + " · " + testimonyAt(v, c, q.roles[i]);
+    const key = "note" + c + "-" + person;
+    if (op === "bread") {
+      p[key] = person + " · " + bakeryReply(job.step);
+      q.bread = job.step + 1;
+    } else {
+      if (job?.name === person) p.breadTalk = job.step;
+      p[key] = person + " · " + testimonyAt(person, c, q.roles[i], q);
+    }
     return;
   }
   if (op === "streetVisit") {
@@ -881,6 +895,20 @@ function project(r, i, admin, now) {
   view.field = field(q, i);
   a.deck = view.field?.deck ?? deck(q, i < 0 ? 0 : i);
   a.zone = mapKey(a.deck, c);
+  if (a.deck === "city") {
+    a.news = q.votes[7];
+    a.ally = q.votes[9];
+    a.bread = q.bread;
+    const job = bakery(q);
+    if (job && i >= 0 && view.field?.active) {
+      const site = job.name && witnesses("city", c).find(([name]) => name === job.name);
+      a.bakery = {
+        ...job,
+        target: site && point(site.slice(1)),
+        canHelp: job.step === q.personal[i].breadTalk,
+      };
+    }
+  }
   if (q.ping?.deck === a.deck) a.ping = q.ping;
   if (i >= 0 && !q.away.includes(i)) {
     const here = !a.paths && reached(q, i);

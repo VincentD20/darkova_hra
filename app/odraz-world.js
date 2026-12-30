@@ -626,7 +626,7 @@ export function witnesses(deck, ch) {
           ["Mira", 18, 16],
           ["Ada", 5, 11],
         ]
-      : ch === 10
+      : ch === 10 || ch === 20
         ? [
             ["Mira", 15, 6],
             ["Ada", 16, 7],

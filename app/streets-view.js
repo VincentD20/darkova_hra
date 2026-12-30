@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import FestivalMap from "./festival-map";
 import {Citizen} from "./odraz-map";
 import {districtAt,witnesses} from "./odraz-world";
@@ -35,8 +35,13 @@ export default function Streets({s,act,movement,posting,error}) {
   const me=s.players[s.me];
   const [picked,pick]=useState(0);
   const [speaker,ask]=useState(null);
-  const witness=s.arc&&me&&witnesses(s.field.deck,s.arc.ch).find(([name,x,y])=>!(name==="Ada"&&s.field.guide!=null)&&inReach(me,point([x,y]),s.field.zone));
-  const reply=speaker&&s.arc?.mine?.conversations?.[speaker];
+  const nearby=s.arc&&me?witnesses(s.field.deck,s.arc.ch).filter(([name,x,y])=>
+    !(name==="Ada"&&s.arc.ch===2&&["walking","family","patrol"].includes(s.arc.escort))&&
+    inReach(me,point([x,y]),s.field.zone)):[];
+  const talking=speaker&&nearby.some(([name])=>name===speaker);
+  const reply=talking&&s.arc?.mine?.conversations?.[speaker];
+  const job=s.arc?.bakery;
+  useEffect(()=>{if(!talking&&speaker)ask(null)},[talking,speaker]);
   const d=me && sites[picked];
   const guide=s.players[s.field.guide];
   const local=me&&s.arc?districtAt(s.field.zone,me):null;
@@ -80,10 +85,14 @@ export default function Streets({s,act,movement,posting,error}) {
       </div>}
       {error && <div role="alert">{error}</div>}
     </div>
-    {witness&&<div className="odTalk">{reply&&speaker===witness[0]?<button onClick={()=>ask(null)}>{reply}　×</button>:<button disabled={posting} onClick={()=>{
+    {nearby.length>0&&<div className="odTalk">{reply?<div className="odReply">
+      <p aria-live="polite">{reply}</p>
+      {job?.name===speaker&&job.canHelp&&<button disabled={posting} onClick={()=>act("bread",job.step)}>{job.action}</button>}
+      <button onClick={()=>ask(null)}>Zavřít</button>
+    </div>:nearby.map(([name])=><button key={name} disabled={posting} onClick={()=>{
       if(following)navigate(null);
-      ask(witness[0]);act("listen",witness[0]);
-    }}>Oslovit · {witness[0]}</button>}</div>}
+      ask(name);act("listen",name);
+    }}>Oslovit · {name}</button>)}</div>}
     {me ? <div className="streetPad">
       <div className="stick" aria-label="Pohyb postavy" onPointerDown={e=>{
         e.currentTarget.setPointerCapture(e.pointerId); stick(e);

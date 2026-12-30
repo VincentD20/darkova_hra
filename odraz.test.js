@@ -913,3 +913,60 @@ test("Nápověda vyřeší všech 93 stavů tří oprav i po obnovení hry", () 
     }
   }
 });
+
+function cityReturn(vote = "public") {
+  const game = session(4);
+  const { r, players, explore, act, advance, sync } = game;
+  while (r.shore.ch < 8) {
+    explore();
+    if (r.shore.ch === 7) players.forEach((t) => act(t, "vote", vote));
+    advance();
+  }
+  players.forEach((t, i) => {
+    Object.assign(r.shore.walkers[i], sync(t).field.sites[0]);
+    act(t, "streetVisit", 0);
+    assert.equal(sync(t).field.deck, "city");
+  });
+  return game;
+}
+test("Pekárna · tým předá práci mezi hráči, vzkazy jsou soukromé", () => {
+  const { r, players, act, sync, explore, advance } = cityReturn();
+  for (const [step, name] of ["Pekařka", "Převozník", "Pekařka"].entries()) {
+    const t = players[step];
+    const job = sync(t).arc.bakery;
+    assert.equal(job.name, name);
+    const w = r.shore.walkers[step];
+    assert.ok(route(w, job.target, "citySplit").length);
+    Object.assign(w, job.target);
+    assert.throws(() => act(t, "bread", step));
+    act(t, "listen", name);
+    assert.ok(sync(t).arc.bakery.canHelp);
+    const at = { ...w };
+    Object.assign(w, point([24, 17]));
+    assert.throws(() => act(t, "bread", step));
+    Object.assign(w, at);
+    act(t, "bread", step);
+    assert.throws(() => act(t, "bread", step));
+    r.shore = JSON.parse(JSON.stringify(r.shore));
+    assert.equal(sync(tv).arc.bread, step + 1);
+    assert.equal(sync(players[3]).arc.bakery.step, step + 1);
+    assert.deepEqual(sync(players[3]).arc.mine.conversations, {});
+  }
+  assert.match(sync(players[2]).arc.mine.conversations.Pekařka, /svatební/);
+  assert.equal(sync(players[0]).arc.bakery.target, undefined);
+  explore();
+  advance();
+  assert.equal(r.shore.bread, 3);
+});
+
+test("Způsob předání spisů změní výpověď knihovnice i náměstí", () => {
+  const replies = new Set();
+  for (const vote of ["inside", "public", "rin"]) {
+    const { r, players, act, sync } = cityReturn(vote);
+    assert.equal(sync(tv).arc.news, vote);
+    Object.assign(r.shore.walkers[0], point([41, 8]));
+    act(players[0], "listen", "Knihovnice");
+    replies.add(sync(players[0]).arc.mine.conversations.Knihovnice);
+  }
+  assert.equal(replies.size, 3);
+});
