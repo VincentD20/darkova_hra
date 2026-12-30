@@ -628,6 +628,35 @@ export function record(q, i) {
       "Na rubu listiny prosvítá znak HARMONY.",
     ][i % 3];
   if (ch === 13) return reforms[q.roles[i]];
+  if (ch === 15) {
+    const p = q.personal[i];
+    const clue =
+      p[1] === "copy"
+        ? "Kopie z prvního dne měla zůstat jen u tebe. Vím o ní."
+        : p[1] === "file"
+          ? "První vysvětlení ti stačilo. Čekal jsem, že tím to pro tebe skončí."
+          : "U první zprávy mi chybí tvá odpověď.";
+    const choice = {
+      tell: "Voss chtěl ticho. O jeho nabídce teď ví celý tým.",
+      accept: "Našel jsem tě na seznamu lidí, kterým Voss slíbil ochranu.",
+      refuse: "Voss mi tvrdil, že jeho nabídku nikdo neodmítne. U tvého jména se spletl.",
+    }[p[4]];
+    return (
+      "Obálka · " +
+      role.name +
+      " · " +
+      role.place +
+      "　„" +
+      clue +
+      " " +
+      (choice ?? "U dalších dveří už budu čekat osobně.") +
+      "“"
+    );
+  }
+  if (ch === 17)
+    return q.reunion === "family"
+      ? "Ledin záznam · U branky měl každý pokračovat na slavnost. Záznam končí ve chvíli, kdy Ada někoho chytne za ruku. Na okraji stojí tužkou „Tohle jsem neplánovala.“"
+      : "Ledin záznam · Hlídka se vrátila s Adou až po odjezdu přívozu. Na okraji stojí tužkou „Čekali na hlídku. Proč je tedy ten lístek nepřestal zajímat?“";
 }
 export function offer(q, i) {
   const role = cast[q.roles[i]];
@@ -760,7 +789,7 @@ export function chapter(q) {
       "keys",
       "Jon navrhl zkoušku lidské svobody. Leda vybrala sedm možných účastníků. Vás svedla dohromady na slavnosti pomocí chyb, které už v síti byly.",
       "Leda",
-      "Věděla jsem, kam vás pozvat. Netušila jsem, jestli kvůli jedné ztracené holčičce opustíte slavnost.",
+      "Hledala jsem lidi, kteří si všimnou, když něco nesedí. Chtěla jsem vědět, jestli dokážeme žít bez ní. A přitom jsem i tuhle příležitost musela zařídit já.",
     ],
     [
       "table",
@@ -800,7 +829,7 @@ export function chapter(q) {
     return {
       ...heading(c),
       art: "table",
-      text: "Radní pokládá na stůl obě vydání volebního přehledu. „Kdo rozhodl, které lidi smíme vidět?“ V sále se poprvé ozve hlas HARMONY. „Vybrala jsem ty, kterým byste naslouchali. Teď vám nabízím sedm záruk.“",
+      text: "Radní zvedne obě vydání volebního přehledu. „Kdo rozhodl, které lidi smíme vidět?“ Z reproduktorů odpoví HARMONY. „Vybrala jsem ty, kterým byste naslouchali. Teď vám nabízím sedm záruk.“",
       reforms,
     };
   const [art, text, npc, line] = data;

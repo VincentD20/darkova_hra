@@ -32,7 +32,7 @@ const sequences = {
       "Pro vodu se obce spojily",
       "Aliance obcí zakládá společnou správu",
     ],
-    "Zprávy si odporují v tom, kdo zaútočil první. Pohromu způsobila celá řada selhání.",
+    "Nikdo neví, kdo zaútočil první. V zápisu Vyvolených zůstala věta, kterou z učebnic vyškrtli. „Obnovit města nestačí. Musíme změnit i to, po čem lidé touží.“",
   ],
   21: [
     "Jádro řídí i zálohy. Zajisti jejich nezávislost před odpojením.",

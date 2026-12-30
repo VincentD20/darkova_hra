@@ -1,3 +1,4 @@
+import { Citizen } from "./odraz-map";
 import { useState } from "react";
 import { Avatar } from "./crew";
 
@@ -37,18 +38,22 @@ export function Crossroads({ last }) {
         strokeWidth="4"
       />
       <path d="M277 50L320 16H343L277 78M338 158L483 32V62L368 158" fill="#abe1e726" />
-      {!last && (
+      {last === "C" && (
+        <path d="M325 173L125 134L137 146M125 134L143 128" fill="none" stroke="#ffe590" strokeWidth="5" />
+      )}
+      {(!last || last === "A" || last === "C") && (
         <path d="M435 173L635 134L623 146M635 134L617 128" fill="none" stroke="#ffe590" strokeWidth="5" />
       )}
       {[false, true].map((mirror) => (
         <g
           key={String(mirror)}
-          transform={mirror ? "translate(380 126) scale(-1 1)" : "translate(380 181) scale(1.37)"}
+          transform={mirror ? "translate(380 126)" : "translate(380 181) scale(1.37)"}
           opacity={mirror ? 0.45 : 1}
         >
-          <g className="odChild">
-            <Avatar i={3} />
-            <path d="M-11 -7L12 -7L15 -13H10L8 -8" stroke="#ffca48" strokeWidth="3" fill="none" />
+          <g className={last ? "odChild odLastStep" : "odChild"}>
+            <g transform="translate(0 13) scale(1.45)">
+              <Citizen i={11} child />
+            </g>
           </g>
         </g>
       ))}

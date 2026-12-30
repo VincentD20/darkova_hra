@@ -1,3 +1,4 @@
+import { closing, lastPage, lastTalk, canAsk } from "./odraz-finale.js";
 import { livePack, liveRound, withdraw, playLive, liveView } from "./odraz-live.js";
 import { reels, finishReels, reelView, projection, replies, letters } from "./odraz-projection.js";
 import { jobs, inspected } from "../odraz-work.js";
@@ -92,6 +93,10 @@ function enter(q, ch) {
     away: [],
   });
   if (paths(q).length === 1) q.route[0] = 0;
+  if (ch === 15)
+    q.personal.forEach((p, i) => {
+      p.note15 = record(q, i);
+    });
   if (ch === 6) q.photo = { tiles: [4, 0, 3, 2, 5, 1], version: 0 };
   if (ch === 1) q.walkers = role(q).map((a) => point(a.start));
   ensureFooting(q);
@@ -111,6 +116,7 @@ function begin(r, contest) {
     workplaces: true,
     cinema: true,
     hall: true,
+    finale: true,
     livePack: r.solo ? null : livePack(pack),
     casting: true,
     roles: list.map(() => null),
@@ -365,6 +371,14 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(!q.paused, "Hra je pozastavená.");
+  if (op === "endingPage") {
+    check(c === 23 && q.finale && (admin || i >= 0) && Number.isInteger(v) && v >= 0 && v <= lastPage);
+    const prev = (admin ? q.tvPage : q.personal[i].page) ?? 0;
+    check(Math.abs(prev - v) === 1);
+    if (admin) q.tvPage = v;
+    else q.personal[i].page = v;
+    return;
+  }
   if (op === "screen") {
     check(q.reels?.open && Number.isInteger(v) && v >= 0 && v <= 2);
     if (admin) {
@@ -635,7 +649,14 @@ function change(r, b, i, admin, now) {
     settle(q);
     return;
   }
+  if (op === "askCore") {
+    check(c === 21 && q.solved[i] && !result(q) && canAsk(v) && !p.asked?.includes(v));
+    p.asked ??= [];
+    p.asked.push(v);
+    return;
+  }
   if (op === "claim") {
+    check(!q.finale || p.page === lastPage);
     check(c === 23 && i === q.winner && Number.isInteger(v) && q.gifts[v] && q.claim == null);
     q.claim = v;
     return;
@@ -775,7 +796,7 @@ function project(r, i, admin, now) {
         "Ve skle se vedle dvou cestujících odráží třetí osoba. Fotografii někdo upravil až po uložení originálu. Máte nezávislou kopii záznamu.";
   }
   a.contacts = contacts(q);
-  if (c === 11 && complete(q)) a.discovery = manual(q, active[0]).result;
+  if ([11, 12].includes(c) && complete(q)) a.discovery = manual(q, active[0]).result;
   if (c === 0)
     a.film = [
       ...introduction,
@@ -838,7 +859,9 @@ function project(r, i, admin, now) {
               .slice(1)
               .find((x) => x[0] === p[k])[1],
         ),
-      epilogue: c === 23 ? (p[10] === "left" ? who.a : p[10] === "right" ? who.b : who.life) : null,
+      core: c === 21 && q.solved[i] ? lastTalk(q, i).filter((x) => !result(q) || x.answer) : undefined,
+      epilogue:
+        c === 23 && !q.finale ? (p[10] === "left" ? who.a : p[10] === "right" ? who.b : who.life) : null,
     };
     if (here && restoring) {
       a.mine.reel = reelView(q, i, active);
@@ -878,12 +901,17 @@ function project(r, i, admin, now) {
     };
   }
   if (c === 23) {
-    a.ending = endings[q.votes[22]][0];
-    a.outcomes = aftermath(q);
-    a.last =
-      { A: "Nová rada doporučuje cestu podél vody.", C: "Na tabuli zůstaly obě cesty." }[q.votes[22]] ??
-      "Ukazatel mlčí.";
-    if (q.winner != null)
+    if (q.finale) {
+      a.closing = closing(q, i);
+      if (!a.closing.last) delete a.dedication;
+    } else {
+      a.ending = endings[q.votes[22]][0];
+      a.outcomes = aftermath(q);
+      a.last =
+        { A: "Nová rada doporučuje cestu podél vody.", C: "Na tabuli zůstaly obě cesty." }[q.votes[22]] ??
+        "Ukazatel mlčí.";
+    }
+    if (q.winner != null && (!q.finale || a.closing.last))
       a.award = {
         winner: q.winner,
         score: q.score[q.winner],

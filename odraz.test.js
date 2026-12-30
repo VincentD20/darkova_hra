@@ -70,7 +70,7 @@ function session(n, offset = 0) {
         assert.ok(j < 4);
         const target = sync(t).field.sites[0],
           p = q.walkers[i];
-        assert.ok(clear(p.x, p.y, sync(t).field.zone), "volný vstup · "+target.name);
+        assert.ok(clear(p.x, p.y, sync(t).field.zone), "volný vstup · " + target.name);
         assert.ok(clear(target.x, target.y, sync(t).field.zone), target.name);
         assert.ok(
           route(p, target, sync(t).field.zone).length || (p.x === target.x && p.y === target.y),
@@ -128,6 +128,25 @@ for (const [n, ending] of [
       if (n > 1 && ch < 16)
         assert.doesNotMatch(JSON.stringify(sync(tv)), /kryogenn|Leda|experiment|stále žij/i);
       explore();
+      if (ch === 12 && n > 1) assert.match(sync(tv).arc.discovery, /Vyvolených/);
+      if (ch === 15) {
+        const note = sync(players[0]).arc.mine.note;
+        assert.match(note, /Obálka/);
+        if (n > 1)
+          for (const token of [tv, host, players[1]]) assert.ok(!JSON.stringify(sync(token)).includes(note));
+      }
+      if (ch === 17) assert.match(sync(players[0]).arc.mine.note, /Ledin záznam/);
+      if (ch === 21) {
+        const first = players[0];
+        assert.throws(() => act(first, "askCore", 12));
+        act(first, "askCore", 1);
+        const line = sync(first).arc.mine.core[1].answer;
+        assert.ok(line);
+        assert.throws(() => act(first, "askCore", 1));
+        r.shore = JSON.parse(JSON.stringify(r.shore));
+        assert.equal(sync(first).arc.mine.core[1].answer, line);
+        if (n > 1) for (const t of [host, tv, players[1]]) assert.ok(!JSON.stringify(sync(t)).includes(line));
+      }
       if (standard[ch]) {
         let answer = ch === 22 ? ending : standard[ch];
         if (ending === "D")
@@ -152,6 +171,33 @@ for (const [n, ending] of [
       advance();
     }
     assert.equal(sync(players[0]).arc.ch, 23);
+    assert.equal(sync(players[0]).arc.closing.code, ending);
+    assert.throws(() => act(players[0], "endingPage", 2));
+    assert.throws(() => act(players[0], "askCore", 0));
+    if (n > 1) {
+      assert.throws(() => act(tv, "endingPage", 1));
+      assert.throws(() => act(players[r.shore.winner], "claim", 0));
+      assert.equal(sync(tv).arc.award, undefined);
+    }
+    for (let page = 1; page <= 5; page++) {
+      players.forEach((t) => act(t, "endingPage", page));
+      if (n > 1) {
+        assert.equal(sync(tv).arc.closing.page, page - 1);
+        act(host, "endingPage", page);
+        assert.equal(sync(tv).arc.closing.page, page);
+      }
+      r.shore = JSON.parse(JSON.stringify(r.shore));
+      for (const [k, t] of players.entries()) {
+        const f = sync(t).arc.closing;
+        assert.equal(f.page, page);
+        assert.ok(f.lines.every(Boolean));
+        if (page === 3) {
+          assert.ok(f.title.includes(cast[r.shore.roles[k]].name));
+          if (n > 1) assert.ok(!JSON.stringify(sync(tv)).includes(f.lines[0]));
+        }
+      }
+    }
+    assert.throws(() => act(players[0], "endingPage", 6));
     if (n > 1) {
       const award = sync(tv).arc.award;
       assert.notEqual(award.winner, 0);

@@ -874,3 +874,37 @@ html[data-motion="off"] .odChild {
   width: 100%;
   margin-top: 8px;
 }
+.odEpilogue {
+  max-width: 720px;
+  margin: auto;
+}
+.od .odCredits {
+  padding: clamp(32px, 10vh, 110px) 10px;
+  letter-spacing: 0.12em;
+  background: #020406;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odLastStep {
+    animation: odStep 3s ease-in-out both;
+  }
+  html:not([data-motion="off"]) .odCredits {
+    animation: odCredit 1.6s ease-out both;
+  }
+}
+@keyframes odStep {
+  0%,
+  55% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(-23px, -5px);
+  }
+}
+@keyframes odCredit {
+  from {
+    color: transparent;
+  }
+  to {
+    color: #ffdc9b;
+  }
+}

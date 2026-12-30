@@ -575,6 +575,30 @@ function Personal({ s, act }) {
           <button onClick={() => read(m.advice)}>Přečíst zprávu</button>
         </div>
       )}
+      {m.core?.length > 0 && (
+        <section className="odBox">
+          <small>Poslední rozhovor · jen na tvém telefonu</small>
+          {m.log && (
+            <details>
+              <summary>Doporučení a moje volby</summary>
+              <p>{m.log}</p>
+            </details>
+          )}
+          {m.core.map(({ prompt, answer }, id) =>
+            answer ? (
+              <div key={id} className="odBox odAdvice">
+                <strong>{prompt}</strong>
+                <p>{answer}</p>
+                <button onClick={() => read(answer)}>Přečíst odpověď</button>
+              </div>
+            ) : (
+              <button className="odOption" key={id} onClick={() => act("askCore", id)}>
+                {prompt}
+              </button>
+            ),
+          )}
+        </section>
+      )}
       {m.task && a.escort !== "walking" && <Puzzle s={s} act={act} />}
       {a.escort === "deciding" && m.solved && (
         <p>Stačí jeden průvodce. Jakmile všichni odpoví, jeden z dobrovolníků dovede Adu na náměstí.</p>
@@ -669,23 +693,58 @@ function Ballot({ s, act }) {
   );
 }
 function End({ s, act }) {
-  const { ending, outcomes, mine, last, dedication, award } = s.arc;
+  const { ending, outcomes, mine, last, dedication, award, closing: f } = s.arc;
+  const control = s.me >= 0 || s.admin;
+  if (f && !f.last)
+    return (
+      <section className="odEpilogue" key={f.page} aria-live="polite">
+        <Scenery
+          art={f.art}
+          actor={f.page === 3 && mine ? s.players[s.me].avatar : undefined}
+          last={f.code}
+        />
+        <small>
+          Den 42 · {f.page + 1} / {f.total}
+          {s.admin ? " · ovládáš TV" : ""}
+        </small>
+        <h1>{f.title}</h1>
+        {f.lines.map((line, k) => (
+          <p key={k} className={k === 0 ? "shLine" : ""}>
+            {line}
+          </p>
+        ))}
+        <div className="odRow">
+          {control && f.page > 0 && <button onClick={() => act("endingPage", f.page - 1)}>Zpět</button>}
+          <button onClick={() => read(f.lines.join(" "))}>Přečíst scénu</button>
+          {control && (
+            <button className="shGo" onClick={() => act("endingPage", f.page + 1)}>
+              {f.page === 4 ? "Střih do tmy" : "Další scéna"}
+            </button>
+          )}
+        </div>
+      </section>
+    );
   return (
     <>
-      <small>Den 42　/　{ending}</small>
-      <h1>Odraz</h1>
-      <p className="shLine">{s.arc.text}</p>
-      {mine && (
-        <p className="odBox">
-          {mine.name} · {mine.epilogue}
-        </p>
+      {!f && (
+        <>
+          <small>Den 42　/　{ending}</small>
+          <h1>Odraz</h1>
+          <p className="shLine">{s.arc.text}</p>
+          {mine && (
+            <p className="odBox">
+              {mine.name} · {mine.epilogue}
+            </p>
+          )}
+          {outcomes.map((x) => (
+            <p key={x}>{x}</p>
+          ))}
+          <Scenery art="fork" last />
+          <p>{last} Ada se zahlédne ve výloze. Na chvíli se zastaví a pak vykročí.</p>
+        </>
       )}
-      {outcomes.map((x) => (
-        <p key={x}>{x}</p>
-      ))}
-      <Scenery art="fork" last />
-      <p>{last} Ada se zahlédne ve výloze. Na chvíli se zastaví a pak vykročí.</p>
-      <h2>THE WORLD BEYOND THE LIE</h2>
+      <h2 className={f ? "odCredits" : ""}>THE WORLD BEYOND THE LIE</h2>
+      {f && control && <button onClick={() => act("endingPage", f.page - 1)}>Zpět k výloze</button>}
       {dedication && <p className="shLine">{dedication}</p>}
       {award && (
         <div className="odBox">
@@ -975,7 +1034,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
     window.scrollTo(0, 0);
     window.speechSynthesis?.cancel();
     show(null);
-  }, [s.shore.step, a.projection?.page, a.escort === "family" || a.escort === "patrol"]);
+  }, [s.shore.step, a.closing?.page, a.projection?.page, a.escort === "family" || a.escort === "patrol"]);
   useEffect(() => {
     if (s.paused) window.speechSynthesis?.cancel();
   }, [s.paused]);
