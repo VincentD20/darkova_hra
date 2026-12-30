@@ -29,10 +29,11 @@ function Landmark({site,index,select}) {
   </g>;
 }
 
-export default function Streets({s,act,movement,posting,error}) {
+export default function Streets({s,act,movement,posting,error,waypoint}) {
   const {dir,stick,navigate,following}=movement;
   const {sites,hint,title,arrived,verb}=s.field;
   const me=s.players[s.me];
+  const [compact,fold]=useState(false);
   const [picked,pick]=useState(0);
   const [speaker,ask]=useState(null);
   const nearby=s.arc&&me?witnesses(s.field.deck,s.arc.ch).filter(([name,x,y])=>
@@ -49,6 +50,7 @@ export default function Streets({s,act,movement,posting,error}) {
   const inspect=()=>act("streetVisit",picked);
   const go=k=>{
     if(!me || posting) return;
+    if(waypoint)return navigate(null);
     if(k===picked && near) return inspect();
     if(following && k===picked) return navigate(null);
     pick(k);
@@ -59,7 +61,7 @@ export default function Streets({s,act,movement,posting,error}) {
     e.currentTarget.style.removeProperty("--pos");
   }
   return <div className="streets">
-    <FestivalMap s={{...s,story:{scene:s.field.zone??9,destination:d}}} near={near}
+    <FestivalMap s={{...s,story:{scene:s.field.zone??9,destination:waypoint||d}}} near={near}
       onTarget={me?()=>go(picked):undefined}>
       {s.arc?.ch===20&&s.players.map((p,i)=>p.passenger&&p.deck===s.field.deck&&<g key={i} style={{transform:"translate("+(p.x+28)+"px,"+(p.y+10)+"px)"}} className={s.me===i?"":"odCompanion"}>
         <Citizen i={p.avatar+2}/><text y="-52" fill="#a2ffe3" stroke="#132432" strokeWidth="4" paintOrder="stroke">✚</text>
@@ -69,12 +71,14 @@ export default function Streets({s,act,movement,posting,error}) {
         <text y="-41" fill="#ffefae" fontSize="12" stroke="#101c2c" strokeWidth="4" paintOrder="stroke">ADA</text>
       </g>}
       {s.arc?.ping && <circle cx={s.arc.ping.x} cy={s.arc.ping.y} r="61" fill="none" stroke="#ff9477" strokeWidth="6"/>}
+      {waypoint&&waypoint.type!=="goal"&&<Landmark site={waypoint}/>}
       {sites.map((site,k)=><Landmark key={k} site={site} index={k} select={me?go:null}/>)}
     </FestivalMap>
-    <div className="streetGoal">
+    <div className="streetGoal" data-compact={compact||undefined}>
+      {s.arc&&<button type="button" className="odFold" aria-label={compact?"Rozbalit úkol":"Sbalit úkol"} aria-expanded={!compact} onClick={()=>fold(!compact)}>{compact?"＋":"−"}</button>}
       {local&&<div className="odLocation">{me.role} · {local}</div>}
-      <h1>{title}{s.arc&&d&&<span>　→ {d.name}</span>}</h1>
-      <p>{hint}</p>
+      <h1>{waypoint?"Na cestě":title}{s.arc&&d&&<span> → {waypoint?.name||d.name}</span>}</h1>
+      {!compact&&<p>{waypoint&&waypoint.type!=="goal"?"Zastav nebo použij vlastní směr pro návrat k hlavní trase.":hint}</p>}
       {s.arc?.mine?.item&&<span className="odCargo">▣ {s.arc.mine.item}</span>}
       {me && s.arc?.ping && <p>{s.arc.ping.text}</p>}
       {me && sites.length>1 && <div className="streetPins">
@@ -98,9 +102,9 @@ export default function Streets({s,act,movement,posting,error}) {
         e.currentTarget.setPointerCapture(e.pointerId); stick(e);
       }} onPointerMove={stick} onLostPointerCapture={release} onPointerCancel={release} onPointerUp={release}/>
       <div>
-        <span>{near?"Jsi na místě":following?"Na cestě…":"Páčka nebo WASD"}</span>
+        <span>{waypoint?"Na cestě…":near?"Jsi na místě":following?"Na cestě…":"Páčka nebo WASD"}</span>
         <button className="interact" disabled={posting} onClick={()=>go(picked)}>
-          {near?verb:following?"Zastavit":"Dojít ke značce"}</button>
+          {waypoint?"Zastavit":near?verb:following?"Zastavit":"Dojít ke značce"}</button>
       </div>
     </div> : <div className="streetParty">
       {s.players.map((p,i)=><span key={i} data-here={arrived[i]}>{arrived[i]?"✓ ":""}{p.name}{!p.online?" · offline":""}</span>)}

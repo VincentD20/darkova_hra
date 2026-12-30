@@ -232,6 +232,50 @@ function Prop({ type, index }) {
     </g>
   );
 }
+function Harbor({ ch }) {
+  const dark = ch >= 19;
+  return (
+    <g stroke="#142d40" strokeWidth="3" strokeLinejoin="round">
+      <g transform={stamp(1, 4)}>
+        <path d="M-59 6L-34 -11L17 -13L53 -5L68 6L34 16L-13 22Z" fill="#435764" />
+        <path d="M-43 11L-8 7L5 19M17 -1L36 8L52 4" fill="none" stroke="#859997" />
+        <path d="M-25 1L-14 -86H13L24 1Q0 14 -25 1" fill="#edd4ae" />
+        <path
+          d="M-22 -15L-19 -34Q0 -25 19 -34L21 -15Q0 -6 -22 -15M-17 -54L-15 -70Q0 -62 15 -70L17 -54Q0 -44 -17 -54"
+          stroke="none"
+          fill="#b35b43"
+        />
+        <rect x="-18" y="-109" width="36" height="27" fill={dark ? "#75443d" : "#ffdf95"} />
+        <path d="M-26 -108L0 -127L26 -108ZM-24 -83H24V-77H-24Z" fill="#b55340" />
+        <path d="M-8 -107V-84M8 -107V-84M-5 5V-10H5V5" fill="#182939" />
+        {!dark && <path d="M13 -101L228 -147V-65L13 -92Z" stroke="none" fill="#ffe6aa" opacity=".17" />}
+        <path d="M-55 27H30M-36 37H8M-26 48H17" stroke="#9cdcd4" opacity=".6" />
+      </g>
+      <g transform={stamp(59, 1)}>
+        <path d="M-92 10V-18H-62V-46H-44Q0 -134 44 -46H62V-18H92V10Z" fill="#305570" />
+        <path d="M-45 -43Q0 -127 45 -43ZM-24 -43Q0 -127 24 -43Z" fill="#70abb1" />
+        <path d="M0 -88V-101M-51 -41H51M-93 -15H93" stroke="#f7bf79" strokeWidth="5" />
+        {[-2, -1, 0, 1, 2].map((n) => (
+          <path
+            key={n}
+            transform={"translate(" + n * 21 + " 0)"}
+            d="M-7 6V-26Q0 -37 7 -26V6Z"
+            fill={dark ? "#374455" : "#ffd991"}
+          />
+        ))}
+      </g>
+      {[37, 44].map((x, i) => (
+        <g key={x} transform={stamp(x, 23 - i)}>
+          <path d="M-47 6H49L31 16H-35Z" fill="#a96040" />
+          <path d="M-18 6L-8 -81H6L20 6H9L0 -57L-7 6ZM-39 -68L62 -89L74 -79L-38 -56Z" fill="#d89c50" />
+          <path d="M56 -79V-40L51 -33H63L56 -40M-32 -71L-5 -100L58 -91" fill="none" />
+          <rect x="-31" y="-58" width="34" height="24" fill="#bf7640" />
+          <rect x="-26" y="-54" width="18" height="12" fill={dark ? "#213549" : "#96dbcd"} />
+        </g>
+      ))}
+    </g>
+  );
+}
 function Sea({ ch }) {
   return (
     <>
@@ -242,6 +286,25 @@ function Sea({ ch }) {
         strokeWidth="78"
         fill="none"
       />
+      {[
+        [7, 11],
+        [29, 7],
+        [49, 23],
+        [66, 11],
+        [18, 23],
+        [56, 22],
+      ].map(([x, y], i) => (
+        <g key={i} transform={stamp(x, y)}>
+          <path
+            d="M-65 -12H-24M-45 0H19M39 0H67M-23 13H40M-9 24H16"
+            stroke={ch >= 19 ? "#93485c" : "#ffd28c"}
+            opacity=".35"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+          <path d="M-78 3H-56M18 7H60M-48 18H-11" stroke="#88dcd3" strokeWidth="3" opacity=".5" />
+        </g>
+      ))}
       {Array.from({ length: 48 }, (_, i) => (
         <g key={i} transform={stamp((i * 37) % 83, -1 - (i % 3) * 1.1)}>
           <Building type={i % 3 ? "tower" : "home"} />
@@ -622,6 +685,15 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
   return (
     <g pointerEvents="none" textAnchor="middle">
       <defs>
+        <linearGradient id={id + "depth"} x1="0" y1="0" x2=".28" y2="1">
+          <stop stopColor={fall ? "#a44543" : "#ffdc9c"} stopOpacity=".22" />
+          <stop offset=".45" stopColor="#92c6b8" stopOpacity=".025" />
+          <stop offset="1" stopColor="#08152f" stopOpacity=".37" />
+        </linearGradient>
+        <radialGradient id={id + "light"}>
+          <stop stopColor="#ffde8a" stopOpacity=".4" />
+          <stop offset="1" stopColor="#ffe599" stopOpacity="0" />
+        </radialGradient>
         <pattern id={id + "waves"} width="129" height="63" patternUnits="userSpaceOnUse">
           <rect width="129" height="63" fill={sea ? (fall ? "#222c49" : "#1c5e74") : "#0b1829"} />
           <path
@@ -649,6 +721,13 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
       <rect x="-3600" y="-2400" width="9800" height="6200" fill={"url(#" + id + "waves)"} />
       {!small &&
         (sea ? <Sea ch={ch} /> : theater || hall ? null : <Mechanical chamber={base === "chamber"} />)}
+      {sea && (
+        <>
+          <path d={walls} stroke="#79e6d3" opacity=".13" strokeWidth="45" fill="none" />
+          <path d={walls} stroke="#baf5e3" opacity=".23" strokeWidth="26" fill="none" />
+        </>
+      )}
+      {sea && <Harbor ch={ch} />}
       <path d={walls} transform="translate(6 10)" fill="#07162488" />
       <path d={walls} fill="#192a42" stroke="#142331" strokeWidth="2" />
       {Object.entries(shapes).map(([type, d]) => (
@@ -662,6 +741,7 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
           )}
         </g>
       ))}
+      <path d={walls} fill={"url(#" + id + "depth)"} />
       <path d={edges} stroke="#283342" strokeWidth="9" fill="none" />
       <path d={edges} stroke={sea ? "#ffd197" : tint} strokeWidth="3" fill="none" />
       {sea && (
@@ -690,6 +770,7 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
             [47, 26],
           ].map(([x, y], k) => (
             <g key={k} transform={stamp(x, y)}>
+              {!fall && <ellipse rx="65" ry="48" cy="-12" fill={"url(#" + id + "light)"} />}
               <path d="M0 6V-22" stroke="#343247" strokeWidth="6" />
               <circle cy="-19" r="8" fill={fall ? "#845267" : "#ffe6a5"} stroke="#392f42" strokeWidth="3" />
             </g>
@@ -715,7 +796,7 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
         ) : (
           <Below base={base} />
         ))}
-      {!small &&
+      {(sea || !small) &&
         items.map(([type, x, y, role], k) => (
           <g key={k} transform={stamp(x, y)}>
             {type === "notice" ? (

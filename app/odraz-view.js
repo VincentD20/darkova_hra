@@ -6,9 +6,7 @@ import Desk from "./odraz-desk";
 import { Workroom } from "./odraz-room";
 import { jobs } from "./odraz-work";
 import { initialTurns, localCircuit, ports } from "./odraz-circuit";
-import CityMap from "./odraz-map";
-import { walkingRoute } from "./plan";
-import { cityNames, districtAt } from "./odraz-world";
+import Atlas from "./odraz-atlas";
 import { useEffect, useRef, useState } from "react";
 import Streets from "./streets-view";
 import { Avatar } from "./crew";
@@ -105,9 +103,14 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
     } else d.close();
   }, [panel]);
   return (
-    <dialog ref={ref} className="odTerminal" onCancel={() => show(null)}>
+    <dialog
+      ref={ref}
+      className="odTerminal"
+      data-atlas={panel === "Mapa" ? "" : undefined}
+      onCancel={() => show(null)}
+    >
       <div className="odRow">
-        <small>Metropolis　/　{s.code}</small>
+        <small>{panel === "Mapa" ? "Mapa · " + a.mission : "Metropolis　/　" + s.code}</small>
         <button onClick={() => show(null)}>Zavřít ×</button>
       </div>
       <div className="odRow">
@@ -230,87 +233,14 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
         </>
       )}
       {panel === "Mapa" && (
-        <>
-          <h2>
-            {cityNames[a.deck]} · {a.mission}
-          </h2>
-          {target && (
-            <p>
-              {districtAt(a.zone, player)}　→　<strong>{target.name}</strong>
-            </p>
-          )}
-          <svg
-            viewBox={["lumen", "hall"].includes(a.deck) ? "544 45 1320 1024" : "-80 -96 2720 1280"}
-            width="100%"
-            aria-label="Mapa města"
-          >
-            <CityMap zone={a.zone} ch={a.ch} small />
-            {target && (
-              <polyline
-                points={[player, ...walkingRoute(player, target, a.zone)]
-                  .map((p) => p.x + "," + p.y)
-                  .join(" ")}
-                stroke="#ffde78"
-                strokeWidth="19"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
-              />
-            )}
-            {s.players.map(
-              ({ x, y, deck }, i) =>
-                deck === a.deck && (
-                  <g key={i} transform={"translate(" + x + " " + y + ")"}>
-                    <circle r="68" fill={s.me === i ? "#baffcd" : "#fae1a3"} />
-                    <text fontSize="104" y="36" textAnchor="middle" fill="#111">
-                      {i + 1}
-                    </text>
-                  </g>
-                ),
-            )}
-            {s.field?.sites.map(({ x, y }, k) => (
-              <circle key={k} cx={x} cy={y} r="92" stroke="#ffe36b" strokeWidth="28" fill="none" />
-            ))}
-            {a.bakery?.target && (
-              <circle
-                cx={a.bakery.target.x}
-                cy={a.bakery.target.y}
-                r="96"
-                fill="none"
-                stroke="#90ffda"
-                strokeWidth="26"
-                strokeDasharray="64 24"
-              />
-            )}
-            {a.ping && (
-              <circle cx={a.ping.x} cy={a.ping.y} r="85" fill="none" stroke="#fe8766" strokeWidth="20" />
-            )}
-          </svg>
-          {a.bakery && (
-            <section className="odBox">
-              <small>Dobrovolně · Pekárna u přívozu</small>
-              <p>{a.bakery.text}</p>
-              {a.bakery.target && (
-                <button
-                  onClick={() => {
-                    show(null);
-                    navigate(null);
-                    navigate(a.bakery.target);
-                  }}
-                >
-                  Dojít · {a.bakery.name}
-                </button>
-              )}
-            </section>
-          )}
-          <p>{s.players.map((p, i) => i + 1 + " · " + p.name + " (" + cityNames[p.deck] + ")").join("　")}</p>
-          {target ? (
-            <p>Žlutá čára ukazuje doporučenou cestu. Můžeš si vybrat jinou.</p>
-          ) : (
-            <p>{s.field?.sites.map((p) => p.name).join(" · ")}</p>
-          )}
-          <p>{a.ping?.text}</p>
-        </>
+        <Atlas
+          key={a.deck}
+          s={s}
+          go={(dest) => {
+            show(null);
+            navigate(dest);
+          }}
+        />
       )}
       {panel === "Nastavení" && (
         <>
@@ -1034,6 +964,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
     m = a.mine,
     street = s.field?.active,
     me = s.players[s.me];
+  const [waypoint, mark] = useState(null);
   const [panel, show] = useState(null),
     [sound, on] = useState(false);
   const audio = useRef(null),
@@ -1081,6 +1012,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
     return () => window.removeEventListener("keydown", key);
   }, []);
   useEffect(() => {
+    mark(null);
     window.scrollTo(0, 0);
     window.speechSynthesis?.cancel();
     show(null);
@@ -1118,7 +1050,11 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
             R · SOS
           </button>
         )}
-        {street && <button onClick={() => show("Mapa")}>Mapa</button>}
+        {street && (
+          <button onClick={() => show("Mapa")} className="odMapKey">
+            Mapa
+          </button>
+        )}
         <button onClick={() => show("Deník")}>Deník</button>
         <button onClick={() => show("Nastavení")} aria-label="Menu">
           ☰
@@ -1135,7 +1071,21 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
       ) : (
         <>
           {street ? (
-            <Streets key={s.shore.step} s={s} act={act} posting={posting} movement={movement} error={error} />
+            <Streets
+              waypoint={movement.following ? waypoint : null}
+              key={s.shore.step}
+              s={s}
+              act={act}
+              posting={posting}
+              movement={{
+                ...movement,
+                navigate: (dest) => {
+                  mark(null);
+                  movement.navigate(dest);
+                },
+              }}
+              error={error}
+            />
           ) : (
             <Scene key={s.shore.step} s={s} act={act} show={show} />
           )}
@@ -1158,7 +1108,14 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           )}
         </>
       )}
-      <Terminal navigate={movement?.navigate} {...{ s, act, panel, show, leave, sound, toggle }} />
+      <Terminal
+        navigate={(dest) => {
+          mark(dest);
+          movement.navigate(null);
+          movement.navigate(dest);
+        }}
+        {...{ s, act, panel, show, leave, sound, toggle }}
+      />
     </main>
   );
 }

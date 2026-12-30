@@ -970,3 +970,37 @@ test("Způsob předání spisů změní výpověď knihovnice i náměstí", () 
   }
   assert.equal(replies.size, 3);
 });
+
+test("Mapa · sedm osobních setkání reaguje na obě volby a zůstává soukromých", () => {
+  const { r, players, explore, act, sync, advance } = session(7);
+  while (r.shore.ch < 11) {
+    explore();
+    if (standard[r.shore.ch]) players.forEach((t) => act(t, "vote", standard[r.shore.ch]));
+    advance();
+  }
+  const checkpoint = JSON.stringify(r.shore);
+  const responses = new Set();
+  for (const decision of ["left", "right"]) {
+    r.shore = JSON.parse(checkpoint);
+    for (const [i, t] of players.entries()) {
+      assert.equal(r.shore.personal[i][10], "left");
+      r.shore.personal[i][10] = decision;
+      const name = sync(t).arc.mine.neighbor;
+      assert.ok(name);
+      const npc = witnesses("city", 11).find(([n]) => n === name);
+      const w = r.shore.walkers[i];
+      const goal = point(npc.slice(1));
+      assert.ok(route(w, goal, sync(t).field.zone).length || (w.x === goal.x && w.y === goal.y));
+      Object.assign(w, goal);
+      act(t, "listen", name);
+      const line = sync(t).arc.mine.conversations[name];
+      assert.ok(line);
+      responses.add(line);
+      assert.equal(sync(t).arc.mine.neighbor, undefined);
+      assert.ok(sync(t).arc.mine.notes.includes(line));
+      for (const other of [tv, host, players[(i + 1) % 7]])
+        assert.ok(!JSON.stringify(sync(other)).includes(line));
+    }
+  }
+  assert.equal(responses.size, 14);
+});

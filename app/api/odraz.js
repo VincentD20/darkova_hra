@@ -229,6 +229,48 @@ function deck(q, i) {
 function zone(q, i) {
   return mapKey(deck(q, i), q.ch);
 }
+const neighbors = [
+  [
+    "Technik",
+    "Tvůj táta mi zabral ponk. Říkal, že jestli chceš pomoct, máš přinést dvě pružiny. Prý víš jaké.",
+    "Dneska si tvůj táta nechal ujet výtah. Chtěl si sám vybrat, kdy nastoupí.",
+  ],
+  [
+    "Knihovnice",
+    "Dneska se mě jedna holka zeptala, jak se pozná chyba v učebnici. Ukázala jsem jí tvůj podpis pod opravou.",
+    "Tvoje babička tu včera učila děti číst vodoznaky. Ani jednou nemusela říct něčí jméno.",
+  ],
+  [
+    "Asistentka",
+    "Vrátil jsi kartu a za minutu zhaslo tvoje jméno na dveřích. Fotku s bráchou jsem ti schovala.",
+    "Viděla jsem tě při hlasování. Dvakrát jsi zvedl ruku a zase ji dal dolů. V zápisu máme jednomyslně.",
+  ],
+  [
+    "Sestra",
+    "Ten pán z poradny vzkazuje, že na tebe má pořád vztek. A jestli mu můžeš poslat recept na ten čaj.",
+    "Dneska se mě ptal, jestli si tu zahradu pamatuju taky. Noro, co přesně jste mu pouštěli?",
+  ],
+  [
+    "Kurátor",
+    "Prší. Tvoje máma shání plachtu na obrazy. Dvě sousedky jí už drží žebřík.",
+    "Přišel kluk s kopií tvého obrazu. V rohu dokreslil uličku. Prý mu tam chyběla cesta k vám.",
+  ],
+  [
+    "Radní",
+    "Na služebně po tobě zůstala dětská kresba. Strážník ji chtěl sundat. Nakonec jí sehnal rám.",
+    "Přišel za mnou kluk s aktovkou. Chtěl vědět, co má zítra udělat jinak, aby ho hlídka pustila.",
+  ],
+  [
+    "Převozník",
+    "Děda mi dneska mával od vody. Už jsem ho chtěl svézt zpátky. Prý si tu cestu ještě jednou projde.",
+    "Děda si do autobusu vzal metr. Chce mi ukázat, kolik kroků by ušetřil, kdyby se znovu otevřel průchod.",
+  ],
+];
+function neighbor(q, i) {
+  if (q.ch < 11 || q.ch > 15 || !q.personal[i][10]) return;
+  const [name, left, right] = neighbors[q.roles[i]];
+  return { name, line: q.personal[i][10] === "left" ? left : right };
+}
 function field(q, i) {
   if (routesOpen(q) || q.casting) return;
   const active = indices(q).filter((j) => !reached(q, j));
@@ -567,7 +609,11 @@ function change(r, b, i, admin, now) {
       q.bread = job.step + 1;
     } else {
       if (job?.name === person) p.breadTalk = job.step;
-      p[key] = person + " · " + testimonyAt(person, c, q.roles[i], q);
+      const local = neighbor(q, i);
+      if (local?.name === person && deck(q, i) === "city") {
+        p[key] = person + " · " + local.line;
+        p.metNeighbor = true;
+      } else p[key] = person + " · " + testimonyAt(person, c, q.roles[i], q);
     }
     return;
   }
@@ -948,6 +994,7 @@ function project(r, i, admin, now) {
       item,
       messages,
       notes,
+      neighbor: !here && !p.metNeighbor && a.deck === "city" ? neighbor(q, i)?.name : undefined,
       conversations: !here
         ? Object.fromEntries(
             witnesses(deck(q, i), c)
