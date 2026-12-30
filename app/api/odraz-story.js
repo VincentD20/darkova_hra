@@ -166,6 +166,17 @@ export const cast = [
   }),
 );
 
+// A personal recollection belongs to its narrator, even with an incomplete cast.
+export const memories = [
+  "Našel jsem číslo svojí aktualizace. V archivu po ní začaly některé dopisy rovnou padat do koše. Lea je celé měsíce hledala v regálech. A já jí včera radil, ať zkusí nový vyhledávač.",
+  "Ten dům na Kaiově obraze znám. Babička u něj čekala na evakuační vůz. Když jsem vyřadila její dopis, galerie změnila popisek obrazu na „Smyšlená ulice“.",
+  "V rozpočtu jsem škrtl prázdnou čekárnu. Patřila k Nořině poradně. Teprve tady vidím, že sezení ve dvou se do návštěvnosti nikdy nepočítala.",
+  "Vzpomínám na pána, který se chtěl vrátit do práce. Do zprávy jsem napsala, že ještě potřebuje pomoc. Na pásce slyším, jak Alex tátovi vysvětluje, proč nesmí sám do výtahu.",
+  "Našel jsem svůj plakát se školáky. Hlídce ho ukazovali před každým zásahem. Eliasova dcera na něm běží přes most. Její táta měl věřit, že jí hrozí nebezpečí.",
+  "Na snímku z mé první uzávěry stojí starý pán s mapou. Poznávám v rohu stejnou loďku, jakou kreslí Noel. Do hlášení jsem napsal, že průchod nikdo nepoužívá.",
+  "Kvůli svému návrhu jsem počítal lidi, kteří chodí do věže pěšky. Zrušili jsme ranní spoj. Na pásce si Adrianův bratr nastavuje budík o hodinu dřív.",
+];
+
 const founders = [
   [
     "Jon",
@@ -391,7 +402,12 @@ export function stakes(q) {
   const { trust, voss, hospital, routes } = rescue(q);
   const rin = v[11] === "free";
   const power = v[14] === "grid" || voss || (v[9] === "town" && trust);
-  const records = q.reflection === true || v[14] === "records" || v[7] === "public" || v[21] === "witness";
+  const records =
+    q.correlated === true ||
+    q.reflection === true ||
+    v[14] === "records" ||
+    v[7] === "public" ||
+    v[21] === "witness";
   const working = power || hospital || (routes && v[21] === "tools");
   const available = {
     A: working && power && v[21] !== "none",

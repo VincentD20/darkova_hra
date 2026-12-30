@@ -1,10 +1,12 @@
-import { mapKey, passage, witnesses } from "../odraz-world.js";
+import { jobs, inspected } from "../odraz-work.js";
+import { cityPlan, mapKey, passage, witnesses } from "../odraz-world.js";
 import { randomInt } from "node:crypto";
 import { isOnline } from "../connection.js";
-import { point, inReach, walker } from "../plan.js";
+import { clear, point, inReach, walker } from "../plan.js";
 import { consume } from "../motion.js";
 import {
   testimonyAt,
+  memories,
   cast,
   paths,
   destination,
@@ -31,7 +33,9 @@ const result = (q) =>
     ?.slice(1)
     .find((x) => x[0] === q.votes[q.ch]);
 const reached = (q, i) => q.visited[i] || !destination(q, i);
+const working = (q, i) => q.workplaces && q.ch === 1 && !q.solved[i];
 const finished = (q, i) =>
+  !working(q, i) &&
   (q.ch !== 2 || !q.escortEnabled || !!q.reunion) &&
   reached(q, i) &&
   (!q.task || q.solved[i]) &&
@@ -40,6 +44,28 @@ const complete = (q) => indices(q).every((i) => finished(q, i));
 const locked = (q) => indices(q).every((i) => q.ready[i]);
 const delegate = (q) => indices(q).find((i) => q.roles[i] === 0 && q.ch === 14) ?? indices(q)[0];
 
+// A closure or a changed prop can cover the last saved position.
+function ensureFooting(q) {
+  if (!q.ch) return;
+  q.walkers.forEach((p, i) => {
+    const key = zone(q, i);
+    if (clear(p.x, p.y, key)) return;
+    let nearest,
+      distance = Infinity;
+    cityPlan(key).grid.forEach((row, y) =>
+      row.forEach((type, x) => {
+        if (!type || type === "closed") return;
+        const candidate = point([x, y]);
+        const d = (candidate.x - p.x) ** 2 + (candidate.y - p.y) ** 2;
+        if (d < distance) {
+          nearest = candidate;
+          distance = d;
+        }
+      }),
+    );
+    if (nearest) Object.assign(p, nearest);
+  });
+}
 function enter(q, ch) {
   const n = q.roles.length;
   Object.assign(q, {
@@ -63,6 +89,7 @@ function enter(q, ch) {
   if (paths(q).length === 1) q.route[0] = 0;
   if (ch === 6) q.photo = { tiles: [4, 0, 3, 2, 5, 1], version: 0 };
   if (ch === 1) q.walkers = role(q).map((a) => point(a.start));
+  ensureFooting(q);
   if (ch === 23 && q.contest) {
     const seats = indices(q).filter((i) => q.eligible[i]);
     const top = Math.max(...seats.map((i) => q.score[i]));
@@ -76,6 +103,7 @@ function begin(r, contest) {
   const q = {
     odraz: true,
     escortEnabled: true,
+    workplaces: true,
     casting: true,
     roles: list.map(() => null),
     revision: 0,
@@ -224,6 +252,10 @@ function visit(q, i) {
     arrangeEscort(q);
     return;
   }
+  if (working(q, i)) {
+    delete q.skill[i];
+    return;
+  }
   const note = record(q, i);
   if (note) q.personal[i]["note" + q.ch] = note;
 }
@@ -284,6 +316,7 @@ function power(q, i) {
     return (k === 6 ? "Průchozí spojení · " : "Cíl · ") + spot(q, i).name + ". " + destination(q, i)[3];
   }
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
+  if (working(q, i)) return jobs[k].hint;
   if (q.ch === 1) return cast[k].insight;
   if (k === 1 && q.task?.order)
     return (
@@ -419,6 +452,28 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(reached(q, i));
+  if (working(q, i) && !(op === "share" && v === "secret")) {
+    check(op === "inspect" && inspected(q.roles[i], v), "Nejdřív dokonči práci na stanovišti.");
+    q.solved[i] = true;
+    p.note1 = record(q, i);
+    delete q.skill[i];
+    return;
+  }
+  if (op === "remember") {
+    check(c === 6 && !p.noteMemory);
+    p.noteMemory = memories[q.roles[i]];
+    return;
+  }
+  if (op === "compare") {
+    check(c === 6 && p[1] === "copy" && !p.compared && !q.ready[i]);
+    p.compared = true;
+    q.shared.push({
+      i,
+      text: "Kopie z prvního dne · " + cast[q.roles[i]].place + " · pokyn L–17 z 8. dubna",
+    });
+    if (q.personal.filter((x) => x.compared).length >= Math.min(2, q.roles.length)) q.correlated = true;
+    return;
+  }
   if (op === "tiles") {
     check(c === 6 && !q.reflection && Array.isArray(v) && v.length === 3 && v.every(Number.isInteger));
     const [a, b, version] = v,
@@ -432,7 +487,14 @@ function change(r, b, i, admin, now) {
     return;
   }
   if (op === "share") {
-    const text = v === "secret" ? cast[q.roles[i]].secret : p["note" + c];
+    const text =
+      v === "secret"
+        ? cast[q.roles[i]].secret
+        : v === "memory" && c === 6
+          ? p.noteMemory
+          : v === "note"
+            ? p["note" + c]
+            : undefined;
     check(c > 0 && text && !q.shared.some((a) => a.i === i && a.text === text));
     q.shared.push({ i, text });
     return;
@@ -576,12 +638,16 @@ function project(r, i, admin, now) {
     }));
     return view;
   }
-  if (q.task) a.teamTask = { done: active.filter((j) => q.solved[j]).length, total: active.length };
+  if (q.task || (q.workplaces && c === 1))
+    a.teamTask = { done: active.filter((j) => q.solved[j]).length, total: active.length };
   if (c === 2 && q.escortEnabled) a.escort = q.reunion ?? (q.guide != null ? "walking" : "deciding");
   if (c === 2 && q.guide != null) a.guide = r.players[q.guide].name;
   if (c === 0) a.frame = q.frame ?? 0;
   if (c === 6) {
     a.photo = q.photo;
+    if (q.correlated)
+      a.comparison =
+        "Na pásce je stejný pokyn L–17 jako na kopii z prvního dne. Změny nabídek začaly 8. dubna. Máte nezávislý záznam i pro případ, že přijdete o archiv.";
     if (q.reflection)
       a.reflection =
         "Ve skle se vedle dvou cestujících odráží třetí osoba. Fotografii někdo upravil až po uložení originálu. Máte nezávislou kopii záznamu.";
@@ -651,8 +717,12 @@ function project(r, i, admin, now) {
         ),
       epilogue: c === 23 ? (p[10] === "left" ? who.a : p[10] === "right" ? who.b : who.life) : null,
     };
-    if (here)
+    if (here && working(q, i)) {
+      a.mine.work = who.place;
+    } else if (here)
       Object.assign(a.mine, {
+        memory: c === 6 ? p.noteMemory : null,
+        copy: c === 6 && p[1] === "copy" ? (p.compared ? "shared" : "private") : undefined,
         note: p["note" + c],
         advice: advice(q, i),
         choice,
@@ -718,6 +788,10 @@ export function odraz(r, b, now = Date.now()) {
   }
   const q = r.shore;
   check(q?.odraz);
+  if (!q.workplaces && !q.updatedMap) {
+    ensureFooting(q);
+    q.updatedMap = true;
+  }
   if (i >= 0 && now - r.players[i].last >= 3000) r.players[i].last = now;
   if (
     i >= 0 &&

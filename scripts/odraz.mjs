@@ -50,6 +50,25 @@ try {
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await click(p, "Dojít ke značce");
     await click(p, "Prozkoumat");
+    await p.locator(".odDesk").waitFor();
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(await p.getByRole("button", { name: "Otevřít záznam" }).isDisabled());
+    if (i === 0) {
+      const time = p.getByRole("slider");
+      for (const name of ["Motor ·", "Tlačítko ·"]) {
+        for (let j = 0; j < 3; j++) await time.press("ArrowRight");
+        await click(p, name);
+      }
+    }
+    if (i === 1) for (const dir of ["Doprava", "Doprava", "Nahoru"]) await click(p, dir);
+    if (i === 2) for (const code of ["17 → B", "B → 4", "4 → 08.00"]) await click(p, code);
+    if (i === 3)
+      for (const line of await p.getByRole("button", { name: "Zahrada voní po dešti." }).all())
+        await line.click();
+    if (i === 4) for (const tile of [1, 1, 1, 2, 3, 3, 4, 4, 4]) await click(p, "Otočit obraz " + tile + ",");
+    if (i === 5) for (const minute of [13, 16, 18]) await click(p, "08." + minute);
+    if (i === 6) for (const tile of [2, 6, 10, 11, 15, 16]) await click(p, "Pole " + tile + " ");
+    await click(p, "Otevřít záznam");
     await p.getByText(/Jen pro tebe/).waitFor();
     if (i === 2) {
       await p.reload();
@@ -64,7 +83,7 @@ try {
   await all((p) => p.locator(".streetGoal h1").getByText("Den obnovy").waitFor());
   assert.deepEqual(errors, []);
   console.log(
-    "PASS host, TV and seven phones, roles, prologue, concurrent movement, reload, private choices and advancement",
+    "PASS host, TV and seven phones, seven workplaces, prologue, concurrent movement, reload, private choices and advancement",
   );
 } finally {
   await browser.close();

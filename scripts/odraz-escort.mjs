@@ -25,6 +25,14 @@ try {
   await click("Zavřít ×");
   await click("Dojít ke značce");
   await click("Prozkoumat");
+  await p.getByRole("button", { name: "Zahrada voní po dešti." }).first().click();
+  await p.reload();
+  const lines = p.getByRole("button", { name: "Zahrada voní po dešti." });
+  await lines.first().waitFor();
+  assert.equal(await lines.first().getAttribute("aria-pressed"), "true");
+  await lines.nth(1).click();
+  await lines.nth(2).click();
+  await click("Otevřít záznam");
   await click("Pořídit vlastní");
   await click("Pokračovat");
   await click("Deník");

@@ -1,3 +1,6 @@
+import Desk from "./odraz-desk";
+import { Workroom } from "./odraz-room";
+import { jobs } from "./odraz-work";
 import { initialTurns, localCircuit, ports } from "./odraz-circuit";
 import CityMap from "./odraz-map";
 import { walkingRoute } from "./plan";
@@ -52,6 +55,7 @@ function objective(s) {
   if (a.paths) return "Rozdělte se. Každou cestu musí někdo prozkoumat.";
   if (s.field?.active) return s.field.hint;
   if (p?.ready) return "Potvrzeno. Ostatní mají čas dočíst.";
+  if (m?.work) return jobs[p.avatar].goal;
   if (m?.task && !m.solved) return m.task.title;
   if (m?.choice && !m.chosen) return m.choice[0];
   if (a.guide) return a.guide + " doprovází Adu na náměstí.";
@@ -353,7 +357,7 @@ function Film({ s, setDone, act }) {
   const actor = page >= 4 && !last ? s.players.find((p) => title.startsWith(p.role))?.avatar : null;
   return (
     <>
-      <Scenery art={art} actor={actor} />
+      {actor != null ? <Workroom role={actor} /> : <Scenery art={art} />}
       <small>
         Prolog　/　{page + 1} z {film.length}
       </small>
@@ -541,6 +545,30 @@ function Personal({ s, act }) {
           </button>
         </section>
       )}
+      {a.ch === 6 && (
+        <div className="odBox">
+          {m.memory ? (
+            <>
+              <small>Soukromá vzpomínka · {m.name}</small>
+              <p>{m.memory}</p>
+              <div className="odRow">
+                <button onClick={() => read(m.memory)}>Přečíst nahlas</button>
+                {!a.shared.some((x) => x.i === s.me && x.text === m.memory) && (
+                  <button
+                    onClick={() =>
+                      confirm("Ukázat vzpomínku všem na TV i mobilech?") && act("share", "memory")
+                    }
+                  >
+                    Svěřit se ostatním
+                  </button>
+                )}
+              </div>
+            </>
+          ) : (
+            <button onClick={() => act("remember")}>Přetočit pásku · koho se to dotklo?</button>
+          )}
+        </div>
+      )}
       {m.advice && a.escort !== "walking" && (
         <div className="odBox odAdvice">
           <small>{a.ch === 6 ? "Doporučení → tvá skutečná volba" : "HARMONY"}</small>
@@ -706,6 +734,8 @@ function Scene({ s, act, show }) {
         <Cast s={s} act={act} />
       ) : a.film ? (
         <Film act={act} s={s} setDone={setDone} />
+      ) : m?.work ? (
+        <Desk s={s} act={act} />
       ) : a.ch === 23 ? (
         <End s={s} act={act} />
       ) : paths ? (
@@ -738,14 +768,14 @@ function Scene({ s, act, show }) {
         </>
       ) : (
         <>
-          <Scenery art={a.art} />
+          {a.ch === 1 && m ? <Workroom role={me.avatar} /> : <Scenery art={a.art} />}
           <small>
             {a.act} · Den {a.day} · Mise {a.number}/9
           </small>
           <h1>{a.title}</h1>
-          <p className="shLine">{a.text}</p>
+          {a.ch !== 1 || !m ? <p className="shLine">{a.text}</p> : null}
           <div className="odRow">
-            <button onClick={() => read(a.text)}>Přečíst scénu</button>
+            <button onClick={() => read(a.ch === 1 && m?.note ? m.note : a.text)}>Přečíst scénu</button>
             {a.npc && m && (
               <button onClick={() => setTalk(!talk)}>
                 {talk ? "Zavřít rozhovor" : "Oslovit · " + a.npc}
@@ -782,6 +812,23 @@ function Scene({ s, act, show }) {
               ))}
             </details>
           )}
+          {a.comparison && <p className="odBox">{a.comparison}</p>}
+          {m?.copy === "private" && !me.ready && (
+            <section className="odBox">
+              <small>Kopie z prvního dne</small>
+              <p>
+                {s.solo
+                  ? "Porovnej původní záznam s páskou."
+                  : "Dvě původní kopie můžete porovnat s páskou. Skupina uvidí tvé pracoviště, datum a kód pokynu."}
+              </p>
+              <button onClick={() => act("compare")}>
+                {s.solo ? "Porovnat s páskou" : "Sdílet údaje z kopie"}
+              </button>
+            </section>
+          )}
+          {m?.copy === "shared" && !a.comparison && (
+            <p>Kopie je uložená. Bez druhé můžete pokračovat i tak.</p>
+          )}
           {a.photo && <Fragments key={a.photo.version} s={s} act={act} />}
           {a.discovery && !m && <p className="odBox">{a.discovery}</p>}
           {a.ch === 7 && a.vote?.result && (
@@ -804,7 +851,7 @@ function Scene({ s, act, show }) {
           ) : (
             !paths && (
               <>
-                {me && (
+                {me && !m?.work && (
                   <button className="shGo" disabled={!canReady} onClick={() => act("ready")}>
                     {me.ready
                       ? "✓ Potvrzeno"

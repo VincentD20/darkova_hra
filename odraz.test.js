@@ -7,6 +7,16 @@ import { room, play } from "./app/game.js";
 import { partyPack, decorateParty } from "./app/api/party.js";
 import { shuffle } from "./app/api/edition.js";
 
+import { jobs, inspected } from "./app/odraz-work.js";
+const solutions = [
+  [3, 6],
+  [0, 0],
+  [1, 0, 2],
+  [1, 0, 2],
+  [0, 0, 0, 0],
+  [1, 0, 1, 0, 0],
+  [0, 1, 5, 9, 10, 14, 15],
+];
 const host = "a".repeat(48),
   tv = "b".repeat(48);
 function session(n, offset = 0) {
@@ -46,7 +56,7 @@ function session(n, offset = 0) {
   players.forEach((t, i) => act(t, "role", (i + offset) % 7));
   advance();
   advance();
-  function explore() {
+  function explore(first = "file") {
     const q = r.shore;
     if (sync(players[0]).arc.paths) {
       const count = sync(host).arc.paths.length;
@@ -68,13 +78,14 @@ function session(n, offset = 0) {
         Object.assign(p, { x: target.x, y: target.y });
         act(t, "streetVisit", 0);
       }
+      if (sync(t).arc.mine.work) act(t, "inspect", solutions[q.roles[i]]);
       if (q.task) {
         const value = q.task.lines?.[i] ?? q.task.order.map((_, j) => q.task.order.indexOf(j));
         assert.throws(() => act(t, "solve", [...value].reverse()));
         act(t, "solve", value);
       }
       const choice = sync(t).arc.mine.choice;
-      if (choice) act(t, "personal", choice[1][0]);
+      if (choice) act(t, "personal", q.ch === 1 ? first : choice[1][0]);
     });
   }
   return { r, sync, act, players, advance, explore };
@@ -160,6 +171,7 @@ test("Odraz · soukromí, pozastavení, ověření vzdálenosti a opakovaný po�
   odraz(r, b);
   odraz(r, b);
   assert.ok(!JSON.stringify(sync(tv)).includes(cast[0].anomaly));
+  act(players[0], "inspect", solutions[0]);
   act(players[0], "share", "note");
   assert.ok(JSON.stringify(sync(tv)).includes(cast[0].anomaly));
   assert.equal(sync(tv).arc.shared.length, 1);
@@ -315,4 +327,115 @@ test("Odraz · ruční obejití jádra oběma cestami náleží jen do poslední
   for (const bypass of [initialTurns, [], [...top, 1], top.map(() => 0), top.map((x) => String(x))]) {
     assert.equal(solve(q, 0, { bypass }), false);
   }
+});
+test("Profese · server ověřuje práci na místě a soukromé nálezy před rozhodnutím", () => {
+  const { r, players, act, sync } = session(7);
+  for (const [role, t] of players.entries()) {
+    const answer = solutions[role];
+    assert.throws(() => act(t, "inspect", answer));
+    Object.assign(r.shore.walkers[role], sync(t).field.sites[0]);
+    act(t, "streetVisit", 0);
+    assert.equal(sync(t).arc.mine.work, cast[role].place);
+    assert.equal(sync(t).arc.mine.note, undefined);
+    assert.equal(sync(t).arc.mine.messages.length, 0);
+    assert.equal(sync(t).arc.mine.choice, undefined);
+    assert.throws(() => act(t, "personal", "file"));
+    assert.throws(() => act(t, "share", "note"));
+    assert.throws(() => act(t, "ready"));
+    for (const bad of [null, {}, [], jobs[role].start, [...answer, 1], answer.map(String)]) {
+      assert.throws(() => act(t, "inspect", bad));
+    }
+    act(t, "skill");
+    assert.equal(sync(t).arc.mine.insight, jobs[role].hint);
+    if (role === 0) {
+      act(t, "share", "secret");
+      assert.equal(sync(tv).arc.shared.at(-1).text, cast[role].secret);
+      assert.throws(() => act(t, "ready"));
+    }
+    act(t, "inspect", answer);
+    assert.throws(() => act(t, "inspect", answer));
+    assert.equal(sync(t).arc.mine.note, cast[role].anomaly);
+    assert.equal(sync(t).arc.mine.insight, undefined);
+    for (const peer of [tv, host, players[(role + 1) % 7]])
+      assert.ok(!JSON.stringify(sync(peer)).includes(cast[role].anomaly));
+    act(t, "personal", "copy");
+    assert.throws(() => act(t, "compare"));
+  }
+  assert.equal(sync(tv).arc.teamTask.done, 7);
+  assert.equal(inspected(6, [0, 1, 5, 9, 10, 11, 15]), false);
+  assert.equal(inspected(6, [0, 15]), false);
+  assert.equal(inspected(6, [0, 1, 5, 9, 10, 6, 7, 11, 15]), false);
+});
+test("Profese · rozehraná starší místnost nevyžaduje nové úkoly", () => {
+  const { r, explore, advance } = session(4);
+  delete r.shore.workplaces;
+  explore();
+  advance();
+  assert.equal(r.shore.ch, 2);
+});
+for (const n of [1, 4])
+  test("Kopie a páska · porovnání je dobrovolné, počet hráčů " + n, () => {
+    const { r, explore, advance, sync, act, players } = session(n);
+    for (let c = 1; c < 6; c++) {
+      explore("copy");
+      advance();
+    }
+    explore();
+    const q = r.shore;
+    assert.equal(stakes(q).records, false);
+    assert.equal(sync(players[0]).arc.mine.copy, "private");
+    if (n > 1) assert.doesNotMatch(JSON.stringify(sync(tv)), /L–17/);
+    act(players[0], "compare");
+    assert.throws(() => act(players[0], "compare"));
+    if (n > 1) {
+      assert.equal(stakes(q).records, false);
+      assert.equal(sync(players[1]).arc.mine.copy, "private");
+      act(players[1], "compare");
+      assert.match(sync(tv).arc.comparison, /L–17/);
+    }
+    assert.equal(stakes(q).records, true);
+    assert.equal(sync(players[0]).arc.mine.copy, "shared");
+    advance();
+    assert.throws(() => act(players[0], "compare"));
+    assert.equal(stakes(r.shore).records, true);
+  });
+test("Páska · osobní vzpomínka vznikne až na vyžádání, sdílení je samostatné", () => {
+  const { r, explore, advance, sync, act, players } = session(4);
+  assert.throws(() => act(players[0], "remember"));
+  while (r.shore.ch < 6) {
+    explore();
+    advance();
+  }
+  assert.throws(() => act(players[0], "remember"));
+  explore();
+  assert.throws(() => act(players[0], "share", "memory"));
+  act(players[0], "remember");
+  const memory = sync(players[0]).arc.mine.memory;
+  assert.match(memory, /Lea/);
+  for (const other of [tv, host, players[1]]) assert.ok(!JSON.stringify(sync(other)).includes(memory));
+  act(players[0], "share", "memory");
+  assert.equal(sync(tv).arc.shared.at(-1).text, memory);
+  assert.throws(() => act(players[0], "share", "memory"));
+  advance();
+  assert.ok(sync(players[0]).arc.mine.notes.includes(memory));
+});
+test("Překážka na místě uložené postavy ani uzavírka při postupu ji neuvězní", () => {
+  const { r, act, sync, players, explore, advance } = session(4);
+  const q = r.shore;
+  delete q.workplaces;
+  Object.assign(q.walkers[0], point([33, 25]));
+  const untouched = { ...q.walkers[1] };
+  sync(players[0]);
+  assert.ok(clear(q.walkers[0].x, q.walkers[0].y, "city"));
+  assert.deepEqual(q.walkers[1], untouched);
+  while (q.ch < 7) {
+    explore();
+    advance();
+  }
+  explore();
+  for (const t of players) act(t, "vote", "public");
+  Object.assign(q.walkers[0], point([39, 17]));
+  advance();
+  assert.ok(clear(q.walkers[0].x, q.walkers[0].y, "citySplit"));
+  assert.ok(route(q.walkers[0], sync(players[0]).field.sites[0], "citySplit").length);
 });

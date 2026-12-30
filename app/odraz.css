@@ -447,3 +447,194 @@ html[data-motion="off"] .odChild {
   display: block;
   width: 100%;
 }
+.odRoom {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 12px 26px #05142355;
+  margin-bottom: 16px;
+}
+.odDesk {
+  max-width: 560px;
+  margin: 0 auto;
+}
+.od .odDesk p {
+  font-size: clamp(14px, 2.1vw, 17px);
+  margin: 8px auto 14px;
+  line-height: 1.45;
+}
+.od .odDesk p[role="status"] {
+  font-size: 14px;
+  color: #a6dacb;
+}
+.od .odDesk button {
+  font-size: 15px;
+  min-height: 44px;
+  padding: 8px 13px;
+}
+.od .odDesk button[aria-pressed="true"] {
+  border-color: #f8cc77;
+  color: #ffe9b7;
+  background: #543d2a;
+}
+.od .odDesk button:disabled {
+  opacity: 0.52;
+}
+.odDesk .odTrace {
+  width: 100%;
+  max-width: 430px;
+  display: block;
+  margin: 10px auto;
+  background: #0c1e30;
+  border-radius: 12px;
+}
+.odDesk input[type="range"] {
+  display: block;
+  accent-color: var(--gold);
+  width: 100%;
+  max-width: 414px;
+  height: 40px;
+  padding: 0;
+  margin: 0 auto;
+}
+.odFiles,
+.odPlan,
+.odPainting {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 6px auto 10px;
+}
+.od .odFiles button {
+  padding: 5px 1px;
+  font-size: clamp(13px, 3vw, 16px);
+}
+.od .odDesk .odInterview {
+  margin: 8px 0;
+  padding: 7px;
+  border-radius: 10px;
+  background: #08182799;
+}
+.od .odInterview button {
+  margin: 1px;
+  color: #f2e7d2;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 15px;
+}
+.odPainting {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 285px;
+}
+.od .odPainting button {
+  padding: 0;
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.odPainting svg {
+  width: 100%;
+  display: block;
+}
+.od .odDesk button.odEvent {
+  width: 100%;
+  margin: 2px 0;
+  text-align: left;
+  border-radius: 9px;
+}
+.od .odEvent span {
+  display: block;
+  color: #a8dbcf;
+  font-size: 13px;
+  font-weight: 600;
+}
+.od .odEvent[aria-pressed="true"] span {
+  color: #ffd591;
+}
+.odPlan {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 300px;
+}
+.od .odPlan button {
+  padding: 0;
+  aspect-ratio: 1;
+  font-size: 13px;
+  border-radius: 8px;
+}
+.od .odPlan button:disabled {
+  opacity: 1;
+  color: #92a4b8;
+  background: #162434;
+  border-color: #263e50;
+}
+.od .odPlan button:last-child {
+  background-color: #185876;
+  color: #e5ffff;
+}
+.od .odPlan button[aria-pressed="true"]:last-child {
+  background: #237264;
+}
+@media (max-width: 480px) {
+  .od .odDesk .odRow button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .od .odDesk .odRow {
+    gap: 4px;
+  }
+  .od .odDesk h2 {
+    margin-bottom: 5px;
+  }
+  .odRoom {
+    margin-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odSteam {
+    animation: odDrift 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes odDrift {
+  to {
+    transform: translate(5px, -10px);
+    opacity: 0.2;
+  }
+}
+.od .odDesk button.shGo {
+  min-width: 0;
+  width: auto;
+}
+.od .odDesk button[aria-label="Nahoru"],
+.od .odDesk button[aria-label="Dolů"],
+.od .odDesk button[aria-label="Doleva"],
+.od .odDesk button[aria-label="Doprava"] {
+  min-width: 46px;
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odBoat {
+    animation: odSwell 4.8s ease-in-out infinite alternate;
+  }
+  html:not([data-motion="off"]) .odPasser {
+    animation: odStroll 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes odSwell {
+  to {
+    transform: translate(6px, 4px);
+  }
+}
+@keyframes odStroll {
+  0%,
+  18% {
+    transform: translateX(-10px);
+  }
+  70%,
+  100% {
+    transform: translateX(29px);
+  }
+}

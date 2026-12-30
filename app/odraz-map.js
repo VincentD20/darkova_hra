@@ -1,3 +1,4 @@
+import { Equipment } from "./odraz-room";
 import { memo } from "react";
 import { cityPlan, witnesses } from "./odraz-world";
 
@@ -210,7 +211,7 @@ function Prop({ type, index }) {
     </g>
   );
 }
-function Sea() {
+function Sea({ ch }) {
   return (
     <>
       <path
@@ -235,10 +236,12 @@ function Sea() {
         [47, 30],
       ].map(([x, y], i) => (
         <g key={i} transform={stamp(x, y)}>
-          <path d="M-40 5Q-4 24 40 4L31 16H-27Z" fill="#18374a" />
-          <path d="M-40 -5Q-6 -20 40 -5L26 5H-28Z" fill="#fed8a1" stroke="#123044" strokeWidth="3" />
-          <rect x="-24" y="-11" width="45" height="12" rx="5" fill="#9d4b37" />
-          <path d="M-46 14H-20M20 19H39" stroke="#a9fcdd" strokeWidth="2" />
+          <g className={ch < 8 && i !== 0 ? "odBoat" : undefined} style={{ animationDelay: -i * 1.6 + "s" }}>
+            <path d="M-40 5Q-4 24 40 4L31 16H-27Z" fill="#18374a" />
+            <path d="M-40 -5Q-6 -20 40 -5L26 5H-28Z" fill="#fed8a1" stroke="#123044" strokeWidth="3" />
+            <rect x="-24" y="-11" width="45" height="12" rx="5" fill="#9d4b37" />
+            <path d="M-46 14H-20M20 19H39" stroke="#a9fcdd" strokeWidth="2" />
+          </g>
         </g>
       ))}
     </>
@@ -367,7 +370,12 @@ function Streetscape({ ch }) {
           [43, 8],
         ].map(([x, y], i) => (
           <g key={i} transform={stamp(x, y)}>
-            <Citizen i={i} />
+            <g
+              className={[0, 3, 6, 8].includes(i) ? "odPasser" : undefined}
+              style={{ animationDelay: -i * 1.3 + "s" }}
+            >
+              <Citizen i={i} />
+            </g>
           </g>
         ))}
       {ch >= 8 &&
@@ -518,7 +526,7 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
         </pattern>
       </defs>
       <rect x="-3600" y="-2400" width="9800" height="6200" fill={"url(#" + id + "waves)"} />
-      {!small && (sea ? <Sea /> : <Mechanical chamber={base === "chamber"} />)}
+      {!small && (sea ? <Sea ch={ch} /> : <Mechanical chamber={base === "chamber"} />)}
       <path d={walls} transform="translate(6 10)" fill="#07162488" />
       <path d={walls} fill="#192a42" stroke="#142331" strokeWidth="2" />
       {Object.entries(shapes).map(([type, d]) => (
@@ -574,9 +582,16 @@ const CityMap = memo(function CityMap({ zone, ch, small = false, escort = false 
       )}
       {!small && (sea ? <Streetscape ch={ch} /> : <Below base={base} />)}
       {!small &&
-        items.map(([type, x, y], k) => (
+        items.map(([type, x, y, role], k) => (
           <g key={k} transform={stamp(x, y)}>
-            <Prop type={type} index={k} />
+            {type === "work" ? (
+              <g transform="scale(.47)">
+                <ellipse rx="81" ry="15" fill="#192a4159" />
+                <Equipment role={role} />
+              </g>
+            ) : (
+              <Prop type={type} index={k} />
+            )}
           </g>
         ))}
       {!small &&
