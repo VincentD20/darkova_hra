@@ -29,7 +29,7 @@ async function capture(p,name) {
 }
 try {
   const host = await open(1280,800,"/");
-  await host.locator(".menu").getByText(/DRUHÝ BŘEH/i).click();
+  await host.locator(".menu button").getByText(/DRUHÝ BŘEH/i).click();
   const code = await host.locator(".invite h2").innerText();
   const tv = await open(1366,768,await host.getByText(/Otevřít TV/).getAttribute("href"));
   const players = await Promise.all(Array.from({length:n},async (_,i) => {
@@ -42,7 +42,40 @@ try {
   const [a,b] = players;
   const windows=process.env.WINDOWS==="1" && campaign;
   const all = [host,tv,...players];
+  const destinations={
+    "Iva u branky":"iva","Opravte zvonek":"bell","Čí je to podpis?":"forms",
+    "Tři nedoručené obálky":"mail","Dvířka pod hodinami":"lock","Šest podpisů":"hall",
+    "Poslední políčko":"studio","Světla na řece":"lights",
+  };
+  async function visit(step) {
+    await Promise.all(all.map(p=>p.locator(`[data-step="${step}"] .streets`).waitFor()));
+    if (step==="iva") {
+      await capture(a,"streets-phone");
+      await capture(tv,"streets-tv");
+      await button(host,"Pauza").click();
+      await see("Pauza u řeky");
+      await button(host,"Obnovit").click();
+      await Promise.all(all.map(p=>p.locator(".streets").waitFor()));
+    }
+    await Promise.all(players.map(async (p,i)=>{
+      const pins=p.locator(".streetPins button");
+      if (step==="parcels") await pins.nth(i===n-1?2:i%2).click();
+      if (step==="bell" || step==="forms") {
+        const hint=await p.locator(".streetGoal p").innerText();
+        await pins.nth(/strážce|doklad/.test(hint)?0:/Promítač|bydliště/.test(hint)?1:2).click();
+      }
+      const action=p.locator(".streetPad .interact");
+      if (await action.innerText()==="Dojít ke značce") await action.click();
+      await p.locator(".streetPad").getByText("Jsi na místě").waitFor({timeout:30000});
+      await action.click();
+      await p.locator(".streets").waitFor({state:"detached"}).catch(async e=>{
+        console.error(step,i,await p.locator(".streetGoal").innerText()); throw e;
+      });
+    }));
+    console.log("OK walk",step);
+  }
   const see = async t => {
+    if(destinations[t]) await visit(destinations[t]);
     await Promise.all(all.map(p=>title(p,t)));
     for(const p of all) assert.equal(await p.locator(".shore h1").count(),1,t);
     console.log("OK", t);
@@ -101,14 +134,9 @@ try {
   const standalone=["council","councilDry"].includes(trip);
   if (!standalone && !["post","valley","album"].includes(trip)) {
     await see("Druhý břeh");
-    await next("Když zhasla řeka");
     await capture(tv,"river");
     await capture(a,"phone");
-    await button(host,"Pauza").click();
-    await see("Pauza u řeky");
-    await button(host,"Obnovit").click();
-    await see("Když zhasla řeka");
-    for (const t of ["Světlo v okně","Sedm klíčů","Slavnost obnovy","Iva u branky"]) await next(t);
+    await next("Iva u branky");
     await chat("iva");
     await next("Opravte zvonek");
     await capture(tv,"tiles");
@@ -188,6 +216,7 @@ try {
     }
     await Promise.all(players.map(p=>button(p,"Můžeme dál").click()));
     await button(host,"Pokračovat →").click();
+    await visit("parcels");
     await Promise.all([title(a,"Mouka na rukávu"),title(b,"Kladívko pod stolem"),title(c,"Strom na kolečkách"),title(tv,"Zásilky na cestě")]);
     await Promise.all([capture(a,"market"),capture(b,"clock"),capture(c,"garden")]);
     if(process.env.EXPLORE==="1") {

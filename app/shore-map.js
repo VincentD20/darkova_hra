@@ -31,6 +31,7 @@ export function districtCounts(q,me) {
 }
 
 export function objective(q,fallback) {
+  if(q.walking && q.step==="gift") return "Najděte u přívozu Ivu s lístkem číslo 41.";
   if(["gift","night","boat","keys","today"].includes(q.step)) return "Poslechněte si vzpomínky na město před obnovou.";
   if(q.step==="lights") return q.solved?"Loď je v přístavu.":"Vyměňte si zprávy a rozsviťte každou bóji podle obou řad.";
   if(q.step==="parcels") return "Na každé cestě najděte adresáta a společně mu vyberte dárek.";

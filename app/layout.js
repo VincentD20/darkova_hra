@@ -17,3 +17,4 @@ export default function Layout({ children }) {
     </html>
   );
 }
+import "./streets.css";

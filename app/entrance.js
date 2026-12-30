@@ -366,7 +366,8 @@ export function Entrance({ demo, send, prologue }) {
           <button className="outline" onClick={() => show("settings")}>
             <span>⚙</span> Nastavení
           </button>
-          <a href="/pribeh">Harmony Live · Sólo →</a>
+          <a href="/solo">Druhý břeh · Zkouška pro jednoho →</a>
+          <a href="/pribeh">Původní hra · Harmony Live →</a>
         </div>
       )}
     </section>
@@ -459,7 +460,7 @@ export function Lobby({ s, send, error }) {
       {s.offerShore && (
         <div className="shoreInvite">
           <small>DRUHÝ BŘEH　/　RODINNÁ VÝPRAVA</small>
-          <p>4–6 hráčů • Bez časového limitu. Každý hraje na svém telefonu a potvrzuje, kdy může příběh pokračovat.</p>
+          <p>4–6 hráčů • 2,5D mapa bez časového limitu. Každý ovládá vlastní postavu na telefonu nebo klávesnicí. Na TV vidíte celou skupinu.</p>
           <label>Rozsah výpravy
             <select value={trip} onChange={e => setTrip(e.target.value)}>
               <option value="campaign">Celý příběh od přístavu</option>
@@ -483,7 +484,7 @@ export function Lobby({ s, send, error }) {
           </div>}
           <small>Bez časomíry{!(full && contest) && " a soutěže"}</small>
           <p>Než začnete, uložte si osobní kódy pro návrat.</p>
-          <button disabled={online < 4 || offline > 0} onClick={() => send("sail", { trip, lights:full && lights, album:full && album, contest:full && contest })}>
+          <button disabled={online < 4 || offline > 0} onClick={() => send("sail", { trip, walk:true, lights:full && lights, album:full && album, contest:full && contest })}>
             Vyplout na Druhý břeh
           </button>
           {(online < 4 || offline > 0) && <p>Potřebujete aspoň čtyři hráče. Všichni přihlášení musí být online.</p>}

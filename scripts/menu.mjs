@@ -41,8 +41,11 @@ try {
   await motion.click();
   await motion.click();
   await page.getByText("Hotovo").click();
-  assert.equal(await page.locator(".menu").getByText(/Původní/).count(),0);
-  await page.getByText(/Harmony Live · Sólo/).click();
+  assert.equal(await page.locator(".menu").getByText(/Původní/).count(),1);
+  await page.getByText(/Zkouška pro jednoho/).click();
+  await page.waitForURL("**/solo");
+  await page.getByText("← Hlavní menu").click();
+  await page.getByText(/Původní hra · Harmony Live/).click();
   await page.waitForURL("**/pribeh");
   await page.getByText("← Hlavní menu").click();
   await page.locator(".menu").waitFor();

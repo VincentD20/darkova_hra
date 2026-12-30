@@ -8,7 +8,7 @@ import { shelves, plates } from "./vault";
 import { dispatcher } from "./dispatch";
 import { Scene } from "./district";
 import { Walker, Fool, Mira, Traffic, Pedestrians } from "./performers";
-export default function FestivalMap({ s, onTarget, near, onReel }) {
+export default function FestivalMap({ s, onTarget, near, onReel, children }) {
   const [ratio, set] = useState(() =>
     typeof window === "undefined" ? 16 / 9 : innerWidth / innerHeight,
   );
@@ -34,7 +34,13 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
         : "",
     [zone, tx, ty, d?.x, d?.y],
   );
-  const h = me
+  // Fit the shared camera around the party and their destinations.
+  const group = s.field && !me ? [...s.players,...s.field.sites] : null;
+  const xs=group?.map(p=>p.x), ys=group?.map(p=>p.y);
+  const mid = a => (Math.max(...a)+Math.min(...a))/2;
+  const span = a => Math.max(...a)-Math.min(...a);
+  const h = group ? Math.max(630,(span(ys)+240)*1.37,(span(xs)+310)/ratio)
+    : me
     ? Math.max(410, Math.min(840, 740 / Math.sqrt(ratio * 1.6)))
     : origin
       ? Math.max(640, 1024 / ratio)
@@ -60,9 +66,9 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
             transform:
               "translate(" +
               (w / 2 -
-                (me?.x ?? (origin ? 512 : archive ? 448 : columns * 16))) +
+                (group ? mid(xs) : me?.x ?? (origin ? 512 : archive ? 448 : columns * 16))) +
               "px," +
-              (h * 0.5 - (me?.y ?? (origin ? 320 : archive ? 272 : 544))) +
+              (h * 0.5 - (group ? mid(ys)-h*.045 : me?.y ?? (origin ? 320 : archive ? 272 : 544))) +
               "px)",
           }}
         >
@@ -303,6 +309,7 @@ export default function FestivalMap({ s, onTarget, near, onReel }) {
               </g>
             )
           )}
+          {children}
           {s.players.map((a, i) => (
             <Walker
               key={i}

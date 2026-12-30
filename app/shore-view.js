@@ -1,3 +1,4 @@
+import Streets from "./streets-view";
 import Windows from "./windows-view";
 import Talk from "./talk-view";
 import ShoreTools, { panorama } from "./shore-tools";
@@ -94,12 +95,17 @@ function Chapter({ s, act, error }) {
     <article>
       <small>{tag}</small>
       <h1>{title}</h1>
-      {line && <div className="shLine">{line}</div>}
-      {step === "gift" && <p>Až všichni potvrdíte na telefonu, hostitel otočí stránku. Času máte dost.</p>}
-      {step === "iva" && <p>Poznáváte hlas z vyprávění. Iva tu kdysi vozila lidi přes řeku. Teď má platný lístek 41 a na tabuli místo odjezdu pomlčku. Zjistěte proč.</p>}
+      {step==="gift" && q.walking ? <>
+        <div className="shLine">Na tabuli svítí „Nikdo nečeká“. Pod ní stojí žena s lístkem číslo 41.</div>
+        <p>Před 54 lety zhaslo město a zastavily se pumpy. Sedm Vyvolených pak svěřilo síť systému HARMONY. Vrátil lidem vodu a světlo. Dnes rozhoduje i o tom, kdo smí přes řeku.</p>
+        <p>Jste posádka posledního přívozu. Najděte u branky Ivu a zjistěte, proč ji HARMONY nepustí domů.</p>
+      </> : line && <div className="shLine">{line}</div>}
+      {step === "gift" && !q.walking && <p>Až všichni potvrdíte na telefonu, hostitel otočí stránku. Času máte dost.</p>}
+      {step==="iva" && q.walking && <p>„Dřív jsem ten přívoz řídila já. Zvonek na molu ukládá žádosti cestujících. Opravte ho a uslyšíte, o co jsem včera prosila.“</p>}
+      {step === "iva" && !q.walking && <p>Poznáváte hlas z vyprávění. Iva tu kdysi vozila lidi přes řeku. Teď má platný lístek 41 a na tabuli místo odjezdu pomlčku. Zjistěte proč.</p>}
       {step === "echo" && <><p>„Potřebuju nocleh. Jen na jednu noc, prosím. Ráno se vrátím.“</p><p>Iva přikývne. „To jsem já. Včera jsme měli vodu až v kuchyni. Dneska už Ondra vytírá.“</p></>}
       {q.cards.length > 0 && <div className="shCards">
-        <small>Jen pro tebe　/　popiš ostatním</small>
+        <small>{s.solo?"Stopy celé posádky":"Jen pro tebe　/　popiš ostatním"}</small>
         {q.cards.map(c => <p key={c.id}><strong>{c.id}</strong>　{c.text}</p>)}
       </div>}
       {step === "bell" && <Tiles q={q} key={q.revision} act={act} player={player} />}
@@ -140,10 +146,11 @@ function Chapter({ s, act, error }) {
   </>;
 }
 
-export default function ShoreView({ s, send, leave, error, posting }) {
+export default function ShoreView({ s, send, leave, error, posting, movement }) {
   const q = s.shore, n = s.players.length, me = s.players[s.me];
   const count = s.players.filter(p => p.ready).length;
-  const art=!s.paused && panorama(q);
+  const street=!s.paused && s.field?.active;
+  const art=!s.paused && !street && panorama(q);
   const finished = q.step === "credits" || (q.step === "dam" && !q.solved) || (!q.withValley &&
     (q.step === "delivered" || (q.step === "end" && !q.withPost)));
   const act = (op, value, part) => send("shore", {
@@ -155,34 +162,46 @@ export default function ShoreView({ s, send, leave, error, posting }) {
     seatVersion:q.post?.seatVersion, teamVersion:q.post?.teamVersion,
   });
   useEffect(() => { window.scrollTo(0, 0); }, [q.step, q.ties, q.post?.puzzle?.solved, q.post?.open]);
-  return <main data-step={q.step} data-art={art || undefined} className={"shore " + (me ? "personal" : "shared")}>
+  return <main data-street={street || undefined} data-step={q.step} data-art={art || undefined} className={"shore " + (me ? "personal" : "shared")}>
     <ShoreTools s={s} leave={leave} posting={posting} canPause={s.admin && !finished} pause={()=>act("pause",!s.paused)}/>
+    {s.solo && <div className="soloSeats">
+      {((!street && q.step!=="gift") || q.step==="parcels") && <label>Sólo · Hraješ za <select disabled={posting} value={s.me} onChange={e=>send("switch",{actor:Number(e.target.value)})}>
+        {s.players.map((p,i)=><option key={i} value={i}>{p.name}</option>)}
+      </select></label>}
+      {!street && q.step!=="gift" && <button disabled={posting} onClick={()=>{
+        if(confirm("Začít zkoušku od začátku? Přepíšeš pouze svůj sólo postup.")) send("create",{solo:true,actor:0});
+      }}>Od začátku</button>}
+      {s.noTabSave && <span>Prohlížeč neuložil přístup ke zkoušce.</span>}
+    </div>}
+    {street ? <Streets key={q.step+s.me} s={s} act={act} posting={posting} movement={movement} error={error}/> : <>
     {art && <div className="lmVista" key={"art-"+q.step} aria-hidden="true">
       <img src={"/shore/luma/"+art+".svg"} alt="" fetchPriority="high"/>
       <div className="lmDust"/>
     </div>}
     <fieldset className="shControls" disabled={posting} aria-busy={posting}>
     {s.paused ? <article><h1>Pauza u řeky</h1><p>Posádka počká. Hostitel může pokračovat ve stejném kroku.</p></article> :
-      <Chapter error={error} key={q.step} s={s} act={act} />}
-    {!s.paused && me && <Talk key={"talk-"+q.step} s={s} act={act} error={error}/>}
-    {!s.paused && q.windows && <Windows key={"windows-"+q.step} s={s} act={act} error={error}/>}
+      <Chapter error={error} key={q.step+s.me} s={s} act={act} />}
+    {!s.paused && me && <Talk key={"talk-"+q.step+s.me} s={s} act={act} error={error}/>}
+    {!s.paused && q.windows && <Windows key={"windows-"+q.step+s.me} s={s} act={act} error={error}/>}
     {!s.paused && q.cinema && ["parcels","office","delivered","table","credits"].includes(q.step) && <Cinema key={"cinema-"+q.step}/>}
-    {!s.paused && <Extras key={"extras-"+q.step} s={s} act={act}/>}
+    {!s.paused && !(s.solo && q.step==="gift") && <Extras key={"extras-"+q.step+s.me} s={s} act={act}/>}
     {error && <div className="shAlert" role="alert">{error}</div>}
+    {s.solo && !q.solved && !finished && <p>Pokud úkol vyžaduje dalšího hráče, přepni nahoře postavu.</p>}
     {!s.paused && !finished && <div className="shDock">
       <div>
-        {q.solved && <div className="lmProgress" aria-hidden="true">{s.players.map((p,i)=><i key={i} data-ready={p.ready}/>)}</div>}
-        <small>{q.step === "vote" ? "Hlasy" : q.solved ? "Připraveno" : "Posádka"}　{(q.solved || q.step === "vote") && count + " / " + n}</small>
+        {!s.solo && q.solved && <div className="lmProgress" aria-hidden="true">{s.players.map((p,i)=><i key={i} data-ready={p.ready}/>)}</div>}
+        {s.solo ? <small>Zkouška pro jednoho</small> : <><small>{q.step === "vote" ? "Hlasy" : q.solved ? "Připraveno" : "Posádka"}　{(q.solved || q.step === "vote") && count + " / " + n}</small>
         <div className="shPeople" aria-live="polite">{s.players.map(p =>
-          <span key={p.name} className={p.ready ? "checked" : ""}>{p.ready ? "✓ " : ""}{p.name}{!p.online && " · offline"}</span>)}</div>
+          <span key={p.name} className={p.ready ? "checked" : ""}>{p.ready ? "✓ " : ""}{p.name}{!p.online && " · offline"}</span>)}</div></>}
       </div>
       {q.solved && (me ? <button className="shGo" aria-pressed={me.ready} onClick={() => act("read", !me.ready)}>
-        {me.ready ? "✓ Čekám • zrušit" : "Můžeme dál"}</button> :
+        {s.solo ? (q.step==="gift"?"Vstoupit do přístavu":"Pokračovat →") : me.ready ? "✓ Čekám • zrušit" : "Můžeme dál"}</button> :
         s.admin ? <button className="shGo" disabled={count !== n || (q.step === "paths" && s.players.some(p=>!p.online))} onClick={() => act("next")}>{q.step==="supply" && !q.valley.reconsider ? "Odjet k hrázi →" : "Pokračovat →"}</button> :
         <p>{count === n ? "Pokračuje hostitel" : "Potvrďte na telefonech"}</p>)}
     </div>}
     </fieldset>
+    </>}
     {posting && <div role="status" className="shSaving">Ukládám tah…</div>}
-    {s.admin && <a target="_blank" rel="noopener noreferrer" href={"/tv#" + s.code + "-" + s.tvKey}>Otevřít TV ↗</a>}
+    {s.admin && !street && <a target="_blank" rel="noopener noreferrer" href={"/tv#" + s.code + "-" + s.tvKey}>Otevřít TV ↗</a>}
   </main>;
 }

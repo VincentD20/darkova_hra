@@ -45,7 +45,7 @@ async function idle(label,views) {
 }
 const lobby=await all("lobby");
 await idle("lobby idle",lobby);
-const {view:start}=await request({action:"sail",code,token,trip:"campaign",album:true,lights:true,contest:true},"sail");
+const {view:start}=await request({action:"sail",code,token,trip:"campaign",walk:true,album:true,lights:true,contest:true},"sail");
 assert.equal(start.shore.step,"gift");
 const views=await all("game");
 await idle("game idle",views);
@@ -55,15 +55,28 @@ await Promise.all(reads.map(body=>request(body,"confirm")));
 const {view:again}=await request(reads[0],"retry");
 assert.ok(again.players.every(p=>p.ready));
 const {view:advanced}=await request(act(host,start.shore,"next"),"advance");
-assert.equal(advanced.shore.step,"night");
+assert.equal(advanced.shore.step,"iva");
 const {view:recovered}=await request({action:"recover",code,key:players[0].recovery},"recover");
 assert.equal(recovered.me,0);
-assert.equal(recovered.shore.step,"night");
+assert.equal(recovered.shore.step,"iva");
 players[0].token=recovered.token;
 const after=await all("after recovery");
-assert.ok(after.every(x=>x.view.shore.step==="night" && x.view.players.every(p=>!p.ready)));
+assert.ok(after.every(x=>x.view.shore.step==="iva" && x.view.players.every(p=>!p.ready)));
+// Move each avatar a short distance across open ground, then compare the
+// TV's positions with the six independently authenticated player responses.
+const moves=await Promise.all(players.map((player,i)=>{
+  const x=after[i+2].view.players[player.me].x;
+  return request({action:"move",code,token:player.token,street:"iva",
+    inputs:[[x>2200?-1:1,0,45]]},"move");
+}));
+const tvAfter=await sync(peers[1],"TV");
+for(const [i,result] of moves.entries()){
+  const {me,players:crew}=result.view;
+  assert.notEqual(crew[me].x,after[i+2].view.players[me].x);
+  assert.equal(crew[me].x,tvAfter.view.players[me].x);
+}
 for(const [label,rows] of samples) {
   const sorted=rows.map(r=>r.ms).sort((a,b)=>a-b);
   console.log(label,rows.length,"requests, median",sorted[Math.floor(sorted.length/2)],"ms, max",sorted.at(-1),"ms, JSON bytes",rows.reduce((n,r)=>n+r.bytes,0));
 }
-console.log("PASS host + TV + 6 players, concurrent confirmations, retry and recovery");
+console.log("PASS host + TV + 6 players, concurrent confirmations, retry, recovery and movement on TV");

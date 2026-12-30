@@ -23,7 +23,7 @@ function forgetSession(key) {
 }
 function movable(view) {
   return (
-    view?.phase === "play" &&
+    (view?.phase === "play" || view?.field?.active) &&
     !view.paused &&
     view.me >= 0 &&
     (!view.story || view.story.canMove)
@@ -37,13 +37,14 @@ function predict(view, inputs) {
     integrate(
       me,
       input,
-      !!view.story,
-      view.story ? walker(view.story.scene) : move,
+      !!(view.story || view.field),
+      view.field ? walker(9) : view.story ? walker(view.story.scene) : move,
     );
   return { ...view, players };
 }
 
 export function useControls({ storage, tv, demo, prologue, actor }) {
+  const solo=storage==="shoreSolo";
   const [s, set] = useState(null),
     [error, fail] = useState("");
   const state = useRef({ inputs: [], busy: false, queue: [], pendingMs: 0 });
@@ -51,16 +52,21 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
   const [posting, setPosting] = useState(false);
   function cancel() {
     state.current.path = null;
+    state.current.destination = null;
     follow(false);
   }
-  function navigate() {
+  function navigate(destination) {
     const g = state.current;
-    if (g.path) return cancel();
+    if (g.path && !g.view?.field) return cancel();
     const view = g.view;
+    if (view.field) {
+      if (!destination || destination===g.destination) return cancel();
+      g.destination=destination;
+    }
     const path = walkingRoute(
       view.players[view.me],
-      view.story.destination,
-      access(view.story.scene),
+      view.field ? g.destination : view.story.destination,
+      view.field ? true : access(view.story.scene),
     );
     if (path.length) {
       g.path = path;
@@ -145,6 +151,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       actor: actor.current,
       story: prologue,
       action,
+      street: g.view?.field ? g.view.shore.step : undefined,
       inputs,
       ...extra,
     };
@@ -248,7 +255,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
           ].includes(data.error)
         ) {
           g.session = null;
-          forgetSession(storage);
+          if (solo) { try { localStorage.removeItem(storage); } catch {} }
+          else forgetSession(storage);
           render(null);
         }
         if (action === "shore") {
@@ -260,6 +268,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         fail(data.error);
         return;
       }
+      if (data.solo) actor.current=data.me;
       if (data.left) {
         g.session = null;
         g.queue = [];
@@ -270,21 +279,23 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         code: data.code,
         token: data.token,
         scene: data.story?.scene,
+        actor: data.solo ? data.me : undefined,
       };
       if (
         !g.local &&
         (!g.session ||
           g.session.token !== session.token ||
-          g.session.scene !== session.scene)
+          g.session.scene !== session.scene || g.session.actor !== session.actor)
       )
         try {
-          sessionStorage.setItem(storage, JSON.stringify(session));
+          (solo ? localStorage : sessionStorage).setItem(storage, JSON.stringify(session));
         } catch {
           g.noTabSave = true;
         }
       if (
         !movable(data) ||
         data.story?.scene !== g.session?.scene ||
+        (data.field && data.shore.step !== g.view?.shore?.step) ||
         data.me !== g.view?.me
       ) {
         g.inputs = [];
@@ -361,7 +372,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     const query = new URLSearchParams(location.search).get("room");
     function readStored(key) {
       try {
-        return JSON.parse(sessionStorage.getItem(key));
+        return JSON.parse((solo ? localStorage : sessionStorage).getItem(key));
       } catch {
         return null;
       }
@@ -385,6 +396,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       /^[a-f0-9]{48}$/.test(saved.token) &&
       (!query || saved.code === query)
     ) {
+      if (solo) actor.current=saved.actor??0;
       g.session = saved;
       send("sync");
     }
@@ -392,7 +404,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     function key(e) {
       if (
         e.type === "keydown" &&
-        (e.repeat || document.querySelector(".festival .filmAlbum"))
+        (e.repeat || document.querySelector(".festival .filmAlbum, .shore dialog[open]"))
       )
         return;
       if (
@@ -435,6 +447,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       let dt = Math.min(80, now - last);
       last = now;
       if (!g.session || document.hidden) return;
+      if (g.view?.field && (g.path || dir.current.some(Boolean)) && document.querySelector(".shore dialog[open]")) stop();
       let [x, y] = dir.current;
       if (!x && !y && tap.current) {
         [x, y] = tap.current;
@@ -443,8 +456,8 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
       tap.current = null;
       if (g.path) {
         const me = g.view.players[g.view.me],
-          d = g.view.story?.destination;
-        if (x || y || !me || !d || inReach(me, d, g.view.story.scene)) cancel();
+          d = g.view.field ? g.destination : g.view.story?.destination;
+        if (x || y || !me || !d || inReach(me, d, g.view.field ? 9 : g.view.story.scene)) cancel();
         else {
           // Hit tile centers at bends rather than cutting through walls.
           while (
@@ -479,14 +492,14 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         !g.busy &&
         now >= (g.retryAt ?? 0) &&
         (g.inputs.length
-          ? !length || now - sent >= (g.local ? 95 : 120)
+          ? !length || now - sent >= (g.local ? 95 : g.view?.field ? 225 : 120)
           : now >= (g.refreshAt ?? 0) &&
             now - sent >=
               (g.local
                 ? 500
                 : g.view?.paused
                   ? 850
-                  : g.view?.phase === "play"
+                  : g.view?.field?.active ? 300 : g.view?.phase === "play"
                     ? 420
                     : 650))
       ) {
@@ -532,6 +545,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
     };
   }, []);
   function leave() {
+    if (solo) { location.href="/"; return; }
     const view = state.current.view;
     if (!tv && !demo && view?.phase === "lobby" && view.me >= 0)
       return send("leaveLobby");

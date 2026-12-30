@@ -11,12 +11,13 @@ import ShoreView from "./shore-view";
 import MapView from "./studio";
 import { Tasks, Final, Missing } from "./tasks";
 export default function GameScreen({
+  solo = false,
   tv = false,
   demo = false,
   prologue = false,
 }) {
   const [drawer, openDrawer] = useState(false);
-  const storage = prologue
+  const storage = solo ? "shoreSolo" : prologue
     ? "festivalDemo"
     : tv
       ? "tv"
@@ -32,7 +33,15 @@ export default function GameScreen({
     prologue,
     actor,
   });
-  if (s?.shore) return <ShoreView posting={posting} s={s} send={send} leave={leave} error={error} />;
+  if (s?.shore) return <ShoreView movement={{stick,dir,navigate,following}} posting={posting} s={s} send={send} leave={leave} error={error} />;
+  if (solo) return <main className="opening"><City/><div className="menu soloMenu">
+    <small>DRUHÝ BŘEH　/　2,5D</small>
+    <h2>Zkouška pro jednoho</h2>
+    <p>Projdi přístav za vlastní postavu. Na společné úkoly můžeš přepínat mezi čtyřmi hráči. Postup se ukládá zvlášť.</p>
+    <button onClick={()=>send("create",{solo:true,actor:0})}>Spustit zkoušku</button>
+    {error && <p role="alert">{error}</p>}
+    <a href="/">← Hlavní menu</a>
+  </div></main>;
   function stick(e) {
     if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const b = e.currentTarget.getBoundingClientRect();

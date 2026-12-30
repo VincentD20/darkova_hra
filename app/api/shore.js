@@ -17,6 +17,7 @@ import {
   notes, createValley, leaveValleyStep, playValley, resolveValleyVote, valleyReady, valleyView,
 } from "./valley.js";
 import { createPost, chooseRoute, playPost, postReady, postView, explore, cinemaReady } from "./post.js";
+import { crewAtPier, streetView, travel, investigate, onStreet } from "./streets.js";
 import { isOnline } from "../connection.js";
 
 const clues = [
@@ -139,7 +140,8 @@ function act(q, b, i, admin, n) {
   check(!q.paused, "Výprava je pozastavená.");
   if (op === "next") {
     check(admin && solved(q) && q.read.length === n, "Čekáme na všechny hráče.");
-    if (photoSteps.includes(q.step)) revise(q,nextPhoto(q));
+    if (q.step==="gift" && q.walkers) revise(q,"iva");
+    else if (photoSteps.includes(q.step)) revise(q,nextPhoto(q));
     else if (finishSteps.includes(q.step)) revise(q,finishNext(q));
     else if (q.step==="lights") revise(q,"table");
     else if (q.step==="table" && q.contest) revise(q,"exam");
@@ -270,6 +272,7 @@ export function shore(r, b, now = Date.now()) {
     const contest=b.contest===true?createContest(r):undefined;
     r.phase = "shore";
     r.shore = {
+      walkers:b.walk===true ? crewAtPier(now) : undefined,
       lights:full && b.lights===true?createLights(n):undefined,
       contest, personal:full?deal(n):undefined,
       album:trip==="album" || (full && b.album===true)?createAlbum(n):undefined,
@@ -295,7 +298,9 @@ export function shore(r, b, now = Date.now()) {
   }
   const q = r.shore;
   check(q);
-  if (b.action === "shore") {
+  if (b.action==="move" && q.walkers && i>=0) {
+    travel(q,b,i,now);
+  } else if (b.action === "shore") {
     check(typeof b.id === "string" && /^[a-f0-9]{24}$/.test(b.id));
     const key = i + ":" + b.id;
     if (!q.recent.includes(key)) {
@@ -303,22 +308,31 @@ export function shore(r, b, now = Date.now()) {
         check(r.players.every(p => isOnline(now, p.last, "lobby")),
           "Počkejte, až se všichni znovu připojí.");
       }
-      act(q, b, i, admin, n);
+      if (b.op==="streetVisit") {
+        travel(q,b,i,now);
+        investigate(q,b,i);
+      } else {
+        check(!onStreet(q,i), "Nejdřív dojdi na místo a prozkoumej ho.");
+        act(q, b, i, admin, n);
+      }
       q.recent.push(key);
       if (q.recent.length > 64) q.recent.shift();
     }
   } else check(b.action === "sync" || (admin && b.action === "sail"));
-  if (i >= 0 && now - r.players[i].last >= 3000) r.players[i].last = now;
+  if (!r.solo && i >= 0 && now - r.players[i].last >= 3000) r.players[i].last = now;
   const vote = q.step === "vote";
-  const deck = q.step === "bell" ? clues : q.step === "forms" ? records : [];
+  const field=streetView(q,i,n);
+  const deck = field?.active ? [] : q.step === "bell" ? clues : q.step === "forms" ? records : [];
   return {
-    phase: "shore", admin, me: i, paused: q.paused,
+    field, phase: "shore", admin, me: i, paused: q.paused,
     tvKey: admin ? r.tvKey : undefined,
     players: r.players.map((p, index) => ({
+      ...(field && {x:q.walkers[index].x, y:q.walkers[index].y}),
       name: p.name, online: isOnline(now, p.last, "lobby"),
       ready: vote ? q.ballots[index] != null : q.read.includes(index),
     })),
     shore: {
+      walking: q.walkers ? true : undefined,
       step: q.step, revision: q.revision, solved: solved(q),
       cards: deck.flatMap((text, k) =>
         (k + (deck === records ? 1 : 0)) % n === i
@@ -329,7 +343,7 @@ export function shore(r, b, now = Date.now()) {
       ballot: vote ? q.ballots[i] : undefined,
       delegate: vote ? q.delegates[i] : undefined,
       lights:lightsView(q,i), talk:conversationView(q,i), reunion:reunionView(q,i),
-      album:albumView(q,i,n), personal:personal(q,i), contest:contestView(q,i,[clues,records,notes]),
+      album:albumView(q,i,n), personal:personal(q,i), contest:field?.active ? undefined : contestView(q,i,[clues,records,notes]),
       dedication:q.step==="credits" && q.contest?.winner!=null && r.family ?
         (r.family.dedication || r.family.script?.[19]?.lines?.[5]
           ?.replace("[N]",String(n)).replace("[Jméno]",()=>r.players[q.contest.winner].name)) : undefined,

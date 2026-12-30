@@ -217,7 +217,7 @@ export default function ShoreTools({s,leave,canPause,pause,posting}) {
       <svg viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2z"/><path d={enabled || speaking?"M16 8q4 4 0 8m3-11q7 7 0 14":"M16 9l6 6m0-6-6 6"}/></svg>
     </button>
     {canPause && <button disabled={posting} onClick={pause}>{s.paused?"Obnovit":"Pauza"}</button>}
-    <button onClick={leave}>Odpojit</button>
+    <button onClick={leave}>{s.solo?"Menu":"Odpojit"}</button>
     <dialog ref={modal} className={"lmPanel "+panel} onClose={()=>setPanel("")} aria-labelledby="lmTitle">
       <div className="lmTop"><h2 id="lmTitle">{panel==="map"?"Mapa a deník":"Zvuk a obraz"}</h2>
         <button onClick={()=>modal.current.close()}>Zavřít</button>

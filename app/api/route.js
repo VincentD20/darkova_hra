@@ -1,4 +1,5 @@
 import { roomResponse } from "./room-response";
+import { soloRoom, soloView } from "./solo";
 import { shore } from "./shore";
 import { partyPack, decorateParty } from "./party";
 import { shuffle } from "./edition";
@@ -20,15 +21,15 @@ export async function POST(req) {
     if (create || b.action === "join")
       b.token = randomBytes(24).toString("hex");
     const initial = create
-      ? b.action === "demo"
+      ? b.action==="create" && b.solo===true ? soloRoom(b.token) : b.action === "demo"
         ? rehearsal(b.token, b.story === true)
         : room(b.token)
       : null;
-    if (initial) initial.story = b.action === "create" || b.story === true;
+    if (initial && !initial.solo) initial.story = b.action === "create" || b.story === true;
     if (b.action === "create") initial.offerShore = true;
     if (initial?.story && b.action === "create" && b.edition != null)
       initial.family = importEdition(b.edition, b.eligible, b.categories);
-    if (b.action === "create" && !initial.family)
+    if (b.action === "create" && !initial.family && !initial.solo)
       initial.party = partyPack(shuffle);
     if (initial?.family && typeof b.dedication === "string")
       initial.family.dedication = b.dedication.trim().slice(0, 400);
@@ -36,6 +37,7 @@ export async function POST(req) {
       initial.tvKey = randomBytes(24).toString("hex");
     function run(r) {
       if (!r) throw Error("Místnost nenalezena.");
+      if (r.solo) return roomResponse(b,soloView(r,b),code);
       if (b.action === "profiles") {
         if (!r.family || r.phase !== "lobby" || r.family.invite !== b.invite)
           throw Error("Zkontroluj pozvánku a stav místnosti.");

@@ -49,7 +49,8 @@ try {
   await tap("Matrix");
   await tap("Přeskočit cestu");
   await tap("Oslovit Miru");
-  await p.getByText(/modrý odznak/).waitFor();
+  await p.getByText(/Čtyři jedna sedm/).waitFor();
+  await p.getByText(/modrý odznak/).waitFor({timeout:15000});
   await tap("Zkouška +");
   await tap("Pozastavit");
   await p.locator(".pausedCard").waitFor();
@@ -75,6 +76,7 @@ try {
     await tap(name);
   await tap("Kontinuita");
   await tap("Potvrdit hlas");
+  await tap("Zeptat se · Lina Sen");
   await p.getByText(/Kamera zůstala vypnutá/).waitFor();
   await tap("Přejít k výsledkům");
   await p.getByText("Dárek získává Alex").waitFor();

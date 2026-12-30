@@ -1,0 +1,42 @@
+.soloMenu { margin:auto; text-align:center; max-width:440px }
+.soloSeats { display:flex; flex-wrap:wrap; gap:6px; align-items:center; justify-content:center; font-size:14px; color:#c6e0de }
+.soloSeats select,.shore .soloSeats button { display:inline-block; min-height:40px; margin:0; border-radius:12px; padding:6px 10px; font-size:14px; width:auto; color:#fff1cf; border:1px solid #477574; background:#0b2836 }
+.shore[data-street] { height:100dvh; min-height:0; overflow:hidden; padding:0; background:#0b2031 }
+.shore[data-street] .shBar { z-index:3; padding-block:6px; margin-top:env(safe-area-inset-top) }
+.shore[data-street] .soloSeats:not(:empty) { z-index:1; position:absolute; top:calc(55px + env(safe-area-inset-top)); background:#0e2436e6; border-radius:12px; padding-left:8px }
+.shore[data-street]:has(.soloSeats:not(:empty)) .streetGoal { margin-top:44px }
+.streets, .streets .map, .streets:after { position:absolute; inset:0; width:100%; height:100%; max-height:none; border:none; border-radius:0 }
+.streets { user-select:none; isolation:isolate; display:flex; flex-direction:column; align-items:center }
+.streets .map { z-index:-2; touch-action:manipulation }
+.streets .actor:not(.local) { transition:transform .39s linear }
+.streets .performer[data-face=left] .turn { transform:scaleX(-1) }
+.streets:after { content:""; pointer-events:none; z-index:-1; background:linear-gradient(#06101beb, transparent 26%,transparent 69%,#060f1bba) }
+.streetGoal { position:absolute; top:calc(62px + env(safe-area-inset-top)); width:min(94%,610px); padding:10px 18px; border-radius:18px; border:1px solid #ffdc9457; background:#081a2bea; box-shadow:0 6px 36px #060e2361; pointer-events:none }
+.shore .streetGoal h1 { font:600 19px/1.2 "Space Grotesk Variable",sans-serif; color:#ffda8d; margin:0 }
+.streetGoal p { margin:4px 0 0; font-size:15px; line-height:1.35; color:#fff8e4 }
+.streetGoal [role=alert] { color:#ffbb98; font-size:14px }
+.streetPins { pointer-events:auto; display:flex; gap:5px; justify-content:center; margin-top:8px }
+.shore .streetPins button { flex:1; padding:4px; font-size:14px; min-height:42px; background:#193749 }
+.shore .streetPins button[aria-pressed=true] { color:#182f3c; background:#ffda95 }
+.streetPad,.streetParty { position:absolute; bottom:max(14px,env(safe-area-inset-bottom)); width:94%; display:flex; align-items:center; justify-content:space-between; pointer-events:none }
+.streetPad>* { pointer-events:auto }
+.streetPad .stick { margin:0; width:clamp(112px,28vw,144px); height:auto; aspect-ratio:1; background:#081a2ba6; border:2px solid #ffde9eaa; box-shadow:0 2px 12px #0e162a77,inset 0 1px 14px #0005 }
+.streetPad .stick:after { background:radial-gradient(circle at 35% 20%,#fff4c9,#ffba60); border:2px solid #ffe6b4; box-shadow:0 3px 8px #1119 }
+.streetPad span,.streetParty { color:#fff4dc; font-size:14px; text-shadow:0 1px 4px #000; background:#081a2be8; padding:6px 9px; border-radius:12px }
+.streetPad span { display:inline-block; margin-bottom:6px }
+.streetParty { flex-wrap:wrap; gap:14px; width:auto; justify-content:center; font-size:18px; padding:10px 22px }
+.streetParty [data-here=true] { color:#8af9cf }
+.shore .streetPad .interact { display:block; min-height:54px; margin:auto; font-size:16px; max-width:49vw; border-radius:14px; background:linear-gradient(#ffe8b5,#ffc474); color:#192638; border:1px solid #fff1cd; box-shadow:0 4px #986632 }
+@media(max-width:540px) {
+  .streetGoal { padding:9px; top:calc(56px + env(safe-area-inset-top)) }
+  .streetGoal p, .shore .streetPad .interact { font-size:14px }
+  .shore .streetPins button { font-size:12px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  .streetGoal { left:10px; width:38%; top:53px; padding:7px; max-height:44vh; overflow:auto; pointer-events:auto }
+  .streetGoal p, .shore .streetPins button { font-size:12px }
+  .shore .streetGoal h1 {font-size:15px}
+  .streetPad .stick {width:95px}
+  .shore[data-street] .soloSeats:not(:empty) { right:10px }
+  .shore[data-street]:has(.soloSeats:not(:empty)) .streetGoal { margin:0 }
+}
