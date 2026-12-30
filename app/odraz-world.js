@@ -2,6 +2,7 @@
 // The rectangles are overlapping terraces, not room bounding boxes.
 export const cityNames = {
   lumen: "Kino LUMEN",
+  hall: "Radnice",
   city: "Metropolis",
   tunnels: "Podzemí",
   chamber: "Komplex Vyvolených",
@@ -23,7 +24,34 @@ export const booths = [
   [49, 21],
   [38, 23],
 ];
-export function passage(deck, ch, cinema = false) {
+export function passage(deck, ch, { cinema, hall } = {}) {
+  if (hall && (ch === 9 || ch === 13)) {
+    if (deck === "hall") return;
+    if (deck === "city")
+      return [
+        "Radnice",
+        27,
+        14,
+        ch === 9
+          ? "Projděte hlavním vchodem. U městské rady se tvoří fronta."
+          : "Vraťte se na radnici. Začíná veřejné slyšení.",
+        "hall",
+        39,
+        27,
+      ];
+  }
+  if (deck === "hall")
+    return [
+      "Schody na náměstí",
+      39,
+      27,
+      ch === 10
+        ? "Mira nechala u vrátného vzkaz. Čeká vás doma."
+        : "Zhasla světla. Vyjděte ven a zjistěte, kam přenést záložní článek.",
+      "city",
+      27,
+      14,
+    ];
   if (cinema && (ch === 6 || ch === 7)) {
     if (deck === "lumen") return;
     if (deck === "city")
@@ -303,7 +331,77 @@ const cinema = [
     ],
   ],
 ];
+const council = [
+  [
+    "marble",
+    "Zasedací sál",
+    [
+      [31, 7, 47, 21],
+      [33, 6, 45, 22],
+      [36, 5, 42, 8],
+      [28, 10, 49, 17],
+      [34, 20, 45, 24],
+    ],
+  ],
+  [
+    "canalDesk",
+    "Západní přepážka",
+    [
+      [22, 10, 31, 16],
+      [24, 8, 28, 11],
+      [24, 16, 30, 19],
+      [28, 18, 33, 21],
+    ],
+  ],
+  [
+    "clockDesk",
+    "Východní galerie",
+    [
+      [47, 14, 54, 22],
+      [49, 12, 52, 15],
+      [46, 20, 52, 24],
+    ],
+  ],
+  [
+    "steps",
+    "Vstupní schodiště",
+    [
+      [37, 22, 43, 26],
+      [34, 25, 45, 28],
+      [35, 28, 40, 29],
+    ],
+  ],
+];
 const decor = {
+  hall: [
+    ["notice", 26, 11, 0],
+    ["notice", 51, 16, 1],
+    ["desk", 39, 8],
+    ["desk", 35, 9],
+    ["desk", 43, 9],
+    ["case", 23, 14],
+    ["case", 29, 10],
+    ["case", 53, 21],
+    ["case", 49, 23],
+    ["tree", 32, 8],
+    ["tree", 45, 7],
+    ["tree", 25, 18],
+    ["tree", 50, 13],
+    ["tree", 34, 26],
+    ["tree", 44, 27],
+    ...[
+      [33, 13],
+      [36, 14],
+      [42, 14],
+      [45, 13],
+      [33, 16],
+      [36, 17],
+      [42, 17],
+      [45, 16],
+      [35, 20],
+      [43, 20],
+    ].map(([x, y]) => ["seats", x, y]),
+  ],
   lumen: [
     ...booths.map(([x, y], i) => ["projector", x, y - 1, i]),
     ...[12, 16, 18, 20].flatMap((y) => [32, 36, 42, 46].map((x) => ["seats", x, y])),
@@ -429,7 +527,15 @@ export function cityPlan(key) {
   if (cache.has(key)) return cache.get(key);
   const base = key.startsWith("city") ? "city" : key;
   const areas =
-    base === "lumen" ? cinema : base === "city" ? surface : base === "tunnels" ? underground : complex;
+    base === "hall"
+      ? council
+      : base === "lumen"
+        ? cinema
+        : base === "city"
+          ? surface
+          : base === "tunnels"
+            ? underground
+            : complex;
   const grid = Array.from({ length: 34 }, () => Array(81).fill(""));
   function fill([l, t, r, b], value) {
     for (let y = t; y <= b; y++) grid[y].fill(value, l, r + 1);
@@ -458,7 +564,7 @@ export function cityPlan(key) {
     }
   for (const [type, x, y] of decor[base]) {
     if (type === "orb") fill([x - 1, y - 1, x + 1, y + 1], "");
-    else if (["home", "train", "tower", "solar", "desk", "case", "seats"].includes(type))
+    else if (["home", "train", "tower", "solar", "desk", "case", "seats", "notice"].includes(type))
       fill([x - 1, y, x + 1, y], "");
     else grid[y][x] = "";
   }
@@ -482,6 +588,11 @@ export function cityTile(key, x, y) {
 
 // These are places, not mission gates. Their private accounts live on the server.
 export function witnesses(deck, ch) {
+  if (deck === "hall")
+    return [
+      ["Zapisovatelka", 36, 23],
+      ["Radní", 46, 11],
+    ];
   if (deck === "lumen")
     return [
       ["Promítač", 43, 26],

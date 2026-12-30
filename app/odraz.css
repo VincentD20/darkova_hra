@@ -822,3 +822,55 @@ html[data-motion="off"] .odChild {
 .od .odCue span {
   font-size: 15px;
 }
+.od .odBoard {
+  max-width: 470px;
+  padding: 18px 14px;
+  margin: 12px auto;
+  background: #162c3b;
+  border: 1px solid #af906a;
+  border-radius: 12px;
+  box-shadow: inset 0 4px #dbab74;
+  overflow-wrap: anywhere;
+}
+.od .odBoard p {
+  font-size: clamp(15px, 2vw, 18px);
+  margin: 10px auto;
+}
+.od .odBoard button.odProfile {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42px 1fr 30px;
+  text-align: left;
+  background: #f6e5c4;
+  color: #403741;
+  border: 2px solid #bd9a70;
+  border-radius: 6px;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 5px 8px;
+  font-size: 14px;
+  line-height: 1.26;
+}
+.od .odBoard .odProfile strong {
+  font:
+    600 19px Georgia,
+    serif;
+  color: #382f36;
+}
+.od .odBoard .odProfile span:last-child {
+  text-align: center;
+  font-size: 24px;
+  color: #735650;
+}
+.od .odBoard .odProfile[aria-pressed="true"] {
+  background: #adead7;
+  border-color: #68cbb5;
+}
+.od .odBoard .odProfile[aria-pressed="true"] span:last-child {
+  color: #154338;
+}
+.od .odBoard .shGo {
+  width: 100%;
+  margin-top: 8px;
+}

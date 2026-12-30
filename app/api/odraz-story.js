@@ -554,8 +554,14 @@ export function paths(q) {
 export function destination(q, i) {
   const ch = q.ch,
     role = cast[q.roles[i]];
-  const door = passage(q.walkers[i].deck ?? "city", ch, q.cinema);
+  const door = passage(q.walkers[i].deck ?? "city", ch, q);
   if (door) return door;
+  if (q.hall && ch === 9)
+    return i % 2
+      ? ["Pod Hodinami", 51, 17, "Přečti si volební přehled na východní galerii."]
+      : ["U Kanálu", 26, 12, "Najdi vydání volebního přehledu u západní přepážky."];
+  if (q.hall && ch === 13)
+    return ["Řečniště", 39, 9, "Sál je plný. Dojdi k mikrofonu a vyslechni návrh HARMONY."];
   if (q.cinema && ch === 6)
     return ["Stůl " + (i + 1), ...booths[i], "Vlož svou část pásky do čtečky. V sále má každý vlastní stůl."];
   if (q.cinema && ch === 7)
@@ -790,6 +796,13 @@ export function chapter(q) {
           ? "Ada se na posledních pár metrech pustí vaší ruky. Mira si k ní klekne a sevře ji v náručí. Na panelu pořád svítí „Obě na palubě“."
           : "Teprve po odjezdu prázdného přívozu přivedla hlídka Adu k mámě. Mira si schovala lístek. Podle něj spolu celou dobu seděly na lodi.",
     };
+  if (c === 13 && q.hall)
+    return {
+      ...heading(c),
+      art: "table",
+      text: "Radní pokládá na stůl obě vydání volebního přehledu. „Kdo rozhodl, které lidi smíme vidět?“ V sále se poprvé ozve hlas HARMONY. „Vybrala jsem ty, kterým byste naslouchali. Teď vám nabízím sedm záruk.“",
+      reforms,
+    };
   const [art, text, npc, line] = data;
   return {
     ...heading(c),
@@ -841,6 +854,10 @@ const testimony = {
   Sestra: [
     "Táta znovu slyší. VITRA mu dala nové vnitřní ucho. Každý den mi volá, jen aby slyšel, jak se směju.",
     "Dnes rozhodujeme, komu pustit proud. To nás ve škole neučili.",
+  ],
+  Zapisovatelka: [
+    "Obě vydání jsem vyvěsila ve stejný den. Porovnejte je jméno po jménu.",
+    "Na slyšení jsem rozdala všechny podklady. Dnes dostali všichni stejnou složku.",
   ],
   Radní: [
     "Můj soupeř vyhrál o tři hlasy. I tak mě pozval do dopravní komise.",

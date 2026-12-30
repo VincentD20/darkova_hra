@@ -52,6 +52,18 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
         ? Math.max(544, 896 / ratio)
         : Math.max(1088, (columns * 32) / ratio);
   const w = h * ratio;
+  // Paint the local player last. Give a shared position one name instead of a stack of labels.
+  const actors = [];
+  s.players.forEach((a, i) => {
+    if (!s.arc || (a.deck === s.field.deck && i !== s.me)) actors.push({ a, i });
+  });
+  if (s.arc && me) actors.push({ a: me, i: s.me });
+  function label(a, index) {
+    if (s.arc && actors.some(({ a: b }, j) =>
+      j > index && Math.abs(a.x - b.x) < 56 && Math.abs(a.y - b.y) < 19
+    )) return "";
+    return a.role || (a.profile ? a.profile.badge + " " + a.name : a.name);
+  }
   return (
     <svg
       className="map"
@@ -314,11 +326,11 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
             )
           )}
           {children}
-          {s.players.map((a, i) => (!s.arc||a.deck===s.field.deck) && (
+          {actors.map(({ a, i }, k) => (
             <Walker
               key={i}
               {...a}
-              name={a.role || (a.profile ? a.profile.badge + " " + a.name : a.name)}
+              name={label(a, k)}
               i={a.avatar??i}
               concealed={i === s.me && !!s.story.vault?.hidden}
               mine={i === s.me}

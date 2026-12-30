@@ -223,7 +223,7 @@ export function target(scene, i) {
 }
 // The renderer and the server use the same tile types.
 export function tile(x, y, opened = false) {
-  if (["city","citySplit","cityFall","tunnels","chamber","lumen"].includes(opened)) return cityTile(opened,x,y);
+  if (["city","citySplit","cityFall","tunnels","chamber","lumen","hall"].includes(opened)) return cityTile(opened,x,y);
   if (opened === "origin")
     return x >= 1 && x <= 30 && y >= 1 && y <= 18 ? "floor" : "wall";
   if (opened === "archive")

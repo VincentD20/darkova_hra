@@ -114,8 +114,30 @@ try {
   await click("Pokračovat");
   await walk("Projít");
   await p.getByText(/zastavily tramvaje/).waitFor();
+  await walk();
+  const tram = (await p.getByText(/Tvůj odečet/).innerText()).split("·")[1].trim().split(/\s+/);
+  for (const x of tram) await click(x);
+  await click("Ověřit spojení");
+  await click("Pokračovat");
+  await walk("Projít");
+  await p.getByText(/západní přepážky/).waitFor();
+  await click("Mapa");
+  await p.locator("dialog svg polyline").waitFor();
+  await click("Zavřít ×");
+  await walk();
+  const copy = await p.locator(".odBoard p").first().innerText();
+  const names = await p.locator(".odProfile strong").allInnerTexts();
+  assert.equal(names.length, 5);
+  for (const name of names) if (!copy.includes(name)) await click(name);
+  await click("Ověřit rozdíly");
+  await p.getByText(/sedm jmen/).waitFor();
+  await click("Rady čtvrtí");
+  await click("Potvrdit hlas");
+  await click("Pokračovat");
+  await walk("Projít");
+  await p.getByText(/Vyzvedněte je pro Miru/).waitFor();
   assert.deepEqual(errors, []);
-  console.log("PASS solo escort, archive, projection, memory, vote, return to city");
+  console.log("PASS solo escort, archive, projection, memory, votes, two streets, route to Mira");
 } finally {
   await browser.close();
 }

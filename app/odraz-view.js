@@ -1,3 +1,4 @@
+import { Register, Editions } from "./odraz-hall";
 import Live, { Signal } from "./odraz-live";
 import { Restore, Playback, Letters, Replies } from "./odraz-projection";
 import Desk from "./odraz-desk";
@@ -236,7 +237,7 @@ function Terminal({ s, act, panel, show, leave, sound, toggle }) {
             </p>
           )}
           <svg
-            viewBox={a.deck === "lumen" ? "544 45 1320 1024" : "-80 -96 2720 1280"}
+            viewBox={["lumen", "hall"].includes(a.deck) ? "544 45 1320 1024" : "-80 -96 2720 1280"}
             width="100%"
             aria-label="Mapa města"
           >
@@ -465,6 +466,7 @@ function Puzzle({ s, act }) {
   const [bypass, setBypass] = useState(false);
   const [seq, set] = useState([]);
   const { task: t, solved } = s.arc.mine;
+  if (t.profiles) return <Register s={s} act={act} />;
   const relay = t.pattern && <Signal s={s} task={t} />;
   if (solved)
     return (
@@ -866,6 +868,7 @@ function Scene({ s, act, show }) {
                   </span>
                 </div>
               )}
+              {a.bulletins && !m && !a.vote && <Editions s={s} />}
               <Personal s={s} act={act} />
               <Live s={s} act={act} />
               {a.vote && <Ballot key={a.vote.round} s={s} act={act} />}
@@ -994,9 +997,10 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           !s.paused &&
           (!a.projection || a.projection.last) &&
           !m.reel?.reference &&
-          !m.reel?.solved && (
+          !m.reel?.solved &&
+          !(m.task?.profiles && (m.task.copy || m.solved)) && (
             <button className="odSkill" onClick={() => act("skill")} title={m.skill}>
-              Q · {m.reel ? "Kopie" : m.skill}
+              Q · {m.reel || m.task?.profiles ? "Kopie" : m.skill}
             </button>
           )}
         {street && me && !s.paused && (

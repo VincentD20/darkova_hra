@@ -83,7 +83,39 @@ function shuffled(n) {
   if (ids.every((x, i) => x === i)) ids.push(ids.shift());
   return ids;
 }
-export function taskFor(ch, n) {
+const candidates = [
+  ["Sára Vale", "učitelka"],
+  ["Ivo Dorn", "lodník"],
+  ["Uma Ko", "lékařka"],
+  ["Otis Mar", "kuchař"],
+  ["Nela Tor", "strojařka"],
+  ["Jan Karel", "pekař"],
+  ["Eva Sun", "zahradnice"],
+];
+export const streets = ["U Kanálu", "Pod Hodinami"];
+function notices() {
+  const ids = shuffled(candidates.length);
+  // Two neighbourhood feeds, three shared profiles and two unique to each.
+  return [0, 1].map((side) => shuffled(5).map((k) => ids[k < 3 ? k : k + side * 2]));
+}
+function bulletin(q, i) {
+  const side = i % 2,
+    other = 1 - side;
+  const peers = q.roles.map((_, j) => j).filter((j) => !q.away.includes(j) && j % 2 === other);
+  const { sheets } = q.task;
+  const copy = !peers.length || q.skill[i];
+  return {
+    title: "Porovnejte volební přehledy",
+    street: streets[side],
+    opposite: streets[other],
+    peers,
+    profiles: sheets[side].map((id) => ({ id, name: candidates[id][0], job: candidates[id][1] })),
+    copy: copy ? sheets[other].map((id) => candidates[id][0]) : undefined,
+    count: 2,
+  };
+}
+export function taskFor(ch, n, hall = false) {
+  if (ch === 9 && hall) return { sheets: notices() };
   if (sequences[ch]) return { order: shuffled(sequences[ch][1].length) };
   if (circuits[ch]) {
     const relay = n > 1 && relays[ch];
@@ -100,6 +132,7 @@ export function manual(q, i) {
   if (!q.task || i < 0) return;
   const { ch, task } = q,
     line = task.lines?.[i];
+  if (task.sheets) return bulletin(q, i);
   if (line) {
     const active = q.roles.map((_, k) => k).filter((k) => !q.away.includes(k));
     const other = active[(active.indexOf(i) + 1) % active.length];
@@ -132,6 +165,16 @@ export function solve(q, i, picks) {
   const game = manual(q, i);
   if (!game || !Array.isArray(picks) || picks.length !== game.count || !picks.every(Number.isInteger))
     return false;
+  if (q.task.sheets) {
+    const mine = q.task.sheets[i % 2],
+      other = q.task.sheets[1 - (i % 2)];
+    if (
+      new Set(picks).size !== 2 ||
+      !picks.every((k) => k >= 0 && k < mine.length && !other.includes(mine[k]))
+    )
+      throw Error("Hledejte dvě jména, která na druhém přehledu chybí. Pořadí se může lišit.");
+    return true;
+  }
   const prefix = picks.findIndex((k, j) => (q.task.lines ? q.task.lines[i][j] !== k : q.task.order[k] !== j));
   if (prefix >= 0) {
     throw Error("Spojení nesedí na pozici " + (prefix + 1) + ". Oprav řadu od tohoto místa.");
@@ -141,6 +184,7 @@ export function solve(q, i, picks) {
 export function hint(q, i) {
   const game = manual(q, i);
   if (!game) return;
+  if (q.task.sheets) return;
   if (q.task.lines) return "Ruční odečet · " + q.task.lines[i].map((k) => game.labels[k]).join(" ");
   return "První krok · " + game.labels[q.task.order.indexOf(0)];
 }

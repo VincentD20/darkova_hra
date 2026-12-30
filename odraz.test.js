@@ -70,6 +70,7 @@ function session(n, offset = 0) {
         assert.ok(j < 4);
         const target = sync(t).field.sites[0],
           p = q.walkers[i];
+        assert.ok(clear(p.x, p.y, sync(t).field.zone), "volný vstup · "+target.name);
         assert.ok(clear(target.x, target.y, sync(t).field.zone), target.name);
         assert.ok(
           route(p, target, sync(t).field.zone).length || (p.x === target.x && p.y === target.y),
@@ -80,7 +81,14 @@ function session(n, offset = 0) {
       }
       if (sync(t).arc.mine.work) act(t, "inspect", solutions[q.roles[i]]);
       if (q.reels) act(t, "align", q.reels.slates[i]);
-      if (q.task) {
+      if (q.task?.sheets) {
+        const mine = q.task.sheets[i % 2],
+          other = q.task.sheets[1 - (i % 2)];
+        const diff = mine.map((id, k) => (other.includes(id) ? -1 : k)).filter((k) => k >= 0);
+        assert.equal(diff.length, 2);
+        assert.throws(() => act(t, "solve", [diff[0], diff[0]]));
+        act(t, "solve", diff.reverse());
+      } else if (q.task) {
         const value = q.task.lines?.[i] ?? q.task.order.map((_, j) => q.task.order.indexOf(j));
         assert.throws(() => act(t, "solve", [...value].reverse()));
         act(t, "solve", value);
@@ -196,7 +204,7 @@ test("Odraz · odpojení jednoho hráče nezablokuje společný krok", () => {
 
 import { cityPlan, cityTile, passage, witnesses } from "./app/odraz-world.js";
 test("Všechny oblasti mají souvislou cestu i po uzavírkách a průchod se otevře až ve třetím dějství", () => {
-  for (const key of ["city", "citySplit", "cityFall", "tunnels", "chamber", "lumen"]) {
+  for (const key of ["city", "citySplit", "cityFall", "tunnels", "chamber", "lumen", "hall"]) {
     const grid = cityPlan(key);
     const cells = new Set();
     grid.grid.forEach((row, y) =>
@@ -669,4 +677,86 @@ test("Na řadě je dvojice na místě, po předání signálu se vystřídá", (
     act(players[to], "solve", r.shore.task.lines[to]);
   }
   assert.equal(sync(tv).arc.signal, undefined);
+});
+function atHall(n = 4, legacy = false) {
+  const game = session(n);
+  const { r, explore, advance, act, sync, players } = game;
+  if (legacy) delete r.shore.hall;
+  while (r.shore.ch < 9) {
+    explore();
+    if (r.shore.ch === 7) players.forEach((t) => act(t, "vote", "public"));
+    advance();
+  }
+  for (const [i, t] of players.entries()) {
+    assert.equal(sync(t).field.sites[0].name, "Radnice");
+    Object.assign(r.shore.walkers[i], sync(t).field.sites[0]);
+    act(t, "streetVisit", 0);
+    if (!legacy) {
+      assert.equal(sync(t).field.deck, "hall");
+      assert.equal(sync(t).field.sites[0].name, i % 2 ? "Pod Hodinami" : "U Kanálu");
+      assert.throws(() => act(t, "solve", [0, 1]));
+      Object.assign(r.shore.walkers[i], sync(t).field.sites[0]);
+      act(t, "streetVisit", 0);
+    }
+  }
+  return game;
+}
+test("Radnice · dvě vydání, odpovědi a hlasování až po společném ověření", () => {
+  const { r, players, act, sync, advance } = atHall();
+  const [a, b] = players;
+  const left = sync(a).arc.mine.task,
+    right = sync(b).arc.mine.task;
+  assert.equal(left.copy, undefined);
+  assert.equal(right.copy, undefined);
+  assert.deepEqual(left.peers, [1, 3]);
+  assert.equal(sync(tv).arc.vote, undefined);
+  assert.throws(() => act(a, "vote", "town"));
+  assert.equal(sync(host).arc.mine, undefined);
+  assert.equal(new Set([...left.profiles, ...right.profiles].map((x) => x.name)).size, 7);
+  for (const entry of left.profiles) assert.ok(!JSON.stringify(sync(tv)).includes(entry.name));
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  assert.deepEqual(sync(a).arc.mine.task, left);
+  act(b, "skill");
+  assert.deepEqual(
+    sync(b).arc.mine.task.copy,
+    left.profiles.map((x) => x.name),
+  );
+  assert.equal(sync(a).arc.mine.task.copy, undefined);
+  for (const [i, t] of players.entries()) {
+    const names = (i % 2 ? left : right).profiles.map((x) => x.name);
+    const items = sync(t).arc.mine.task.profiles;
+    const ids = items.flatMap((x, k) => (names.includes(x.name) ? [] : [k]));
+    const same = items.findIndex((x) => names.includes(x.name));
+    assert.throws(() => act(t, "solve", [ids[0], same]));
+    assert.throws(() => act(t, "solve", [ids[0], 100]));
+    act(t, "solve", ids);
+    assert.ok(sync(t).arc.mine.note.includes(items[ids[0]].name));
+    assert.throws(() => act(t, "solve", ids));
+  }
+  assert.match(sync(tv).arc.text, /sedm jmen/);
+  players.forEach((t) => act(t, "vote", "town"));
+  advance();
+  assert.equal(sync(a).field.sites[0].name, "Schody na náměstí");
+  Object.assign(r.shore.walkers[0], sync(a).field.sites[0]);
+  act(a, "streetVisit", 0);
+  assert.equal(sync(a).field.sites[0].name, "Sousedská výdejna");
+  assert.ok(sync(a).arc.mine.notes.some((x) => x.includes("U Kanálu")));
+});
+test("Radnice · po odpojení celé druhé ulice dostanou hráči kopii, sólo také", () => {
+  for (const n of [4, 1]) {
+    const { r, players, act, sync } = atHall(n);
+    for (let i = 1; i < n; i += 2) {
+      r.players[i].last = 0;
+      act(host, "away", i);
+    }
+    const sheet = sync(players[0]).arc.mine.task;
+    assert.equal(sheet.copy.length, 5);
+    assert.equal(sheet.profiles.filter((x) => !sheet.copy.includes(x.name)).length, 2);
+  }
+});
+test("Rozehraná místnost bez interiéru radnice hlasuje přímo u budovy", () => {
+  const { players, sync } = atHall(4, true);
+  assert.equal(sync(players[0]).arc.deck, "city");
+  assert.ok(sync(tv).arc.vote);
+  assert.equal(sync(players[0]).arc.mine.task, undefined);
 });

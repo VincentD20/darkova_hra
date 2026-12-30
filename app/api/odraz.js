@@ -22,7 +22,7 @@ import {
   aftermath,
   endings,
 } from "./odraz-story.js";
-import { taskFor, manual, solve, hint } from "./odraz-tasks.js";
+import { taskFor, manual, solve, hint, streets } from "./odraz-tasks.js";
 
 function check(ok, message = "Tato akce už není dostupná.") {
   if (!ok) throw Error(message);
@@ -84,7 +84,7 @@ function enter(q, ch) {
     round: 1,
     tied: null,
     solved: {},
-    task: taskFor(ch, n),
+    task: taskFor(ch, n, q.hall),
     live: liveRound(q, ch),
     reels: q.cinema && ch === 6 ? reels(n) : null,
     ping: null,
@@ -110,6 +110,7 @@ function begin(r, contest) {
     escortEnabled: true,
     workplaces: true,
     cinema: true,
+    hall: true,
     livePack: r.solo ? null : livePack(pack),
     casting: true,
     roles: list.map(() => null),
@@ -228,7 +229,7 @@ function field(q, i) {
     verb:
       q.ch === 2 && q.legs[i] === 2
         ? "Dovést k Miře"
-        : i >= 0 && passage(floor, q.ch, q.cinema)
+        : i >= 0 && passage(floor, q.ch, q)
           ? "Projít"
           : q.ch === 20 && !q.legs[i]
             ? "Vzít článek"
@@ -243,10 +244,21 @@ function field(q, i) {
         : destination(q, i)[3],
   };
 }
+// Both foyers have a broad stairway. Keep neighbours apart on arrival.
+const stairOffsets = [
+  [0, 0],
+  [-2, 0],
+  [2, 0],
+  [-1, -3],
+  [2, -3],
+  [-4, 1],
+  [4, 0],
+];
 function visit(q, i) {
-  const door = passage(deck(q, i), q.ch, q.cinema);
+  const door = passage(deck(q, i), q.ch, q);
   if (door) {
-    q.walkers[i] = { ...point([door[5], door[6]]), deck: door[4] };
+    const [dx, dy] = door[4] === "hall" || door[4] === "lumen" ? stairOffsets[i] : [0, 0];
+    q.walkers[i] = { ...point([door[5] + dx, door[6] + dy]), deck: door[4] };
     delete q.skill[i];
     return;
   }
@@ -255,7 +267,7 @@ function visit(q, i) {
     return;
   }
   q.visited[i] = true;
-  if (q.reels) {
+  if (q.reels || q.task?.sheets) {
     delete q.skill[i];
     return;
   }
@@ -307,7 +319,7 @@ function bonus(q) {
 }
 function canUse(q, i) {
   return (
-    !passage(deck(q, i), q.ch, q.cinema) &&
+    !passage(deck(q, i), q.ch, q) &&
     [3, 5, 11].includes(q.ch) &&
     !reached(q, i) &&
     ([0, 2, 5, 6].includes(q.roles[i]) || q.personal[i][4] === "accept") &&
@@ -322,11 +334,12 @@ function power(q, i) {
     if (q.ch === 2 && q.legs[i] === 2) return "Žlutá stopa vede od branky přes molo k Miře.";
     if (q.ch === 2 && q.legs[i]) return cast[k].skill + " · " + record(q, i);
     if (q.ch === 1) return cast[k].job + " · " + cast[k].place + ". Ověř záznam přímo na místě.";
-    if (passage(deck(q, i), q.ch, q.cinema)) return "Přechod · " + passage(deck(q, i), q.ch, q.cinema)[3];
+    if (passage(deck(q, i), q.ch, q)) return "Přechod · " + passage(deck(q, i), q.ch, q)[3];
     if (canUse(q, i)) return "Přístup ověřen. Záznam můžeš otevřít i na dálku.";
     return (k === 6 ? "Průchozí spojení · " : "Cíl · ") + spot(q, i).name + ". " + destination(q, i)[3];
   }
 
+  if (q.task?.sheets) return;
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
   if (working(q, i)) return jobs[k].hint;
   if (q.ch === 1) return cast[k].insight;
@@ -582,6 +595,15 @@ function change(r, b, i, admin, now) {
   if (op === "solve") {
     check(!q.solved[i] && solve(q, i, v));
     q.solved[i] = true;
+    if (q.task.sheets) {
+      const t = manual(q, i);
+      q.personal[i].note9 =
+        t.street +
+        " · Pouze v tomto vydání vidíme jména " +
+        v.map((k) => t.profiles[k].name).join(" a ") +
+        ".";
+      delete q.skill[i];
+    }
     q.score[i]++;
     return;
   }
@@ -715,6 +737,13 @@ function project(r, i, admin, now) {
   const restoring = q.reels && !q.reels.open;
   if (q.task || q.reels || (q.workplaces && c === 1))
     a.teamTask = { done: active.filter((j) => q.solved[j]).length, total: active.length };
+  if (q.task?.sheets) {
+    const found = complete(q);
+    a.text = found
+      ? "Všechny hlasy byly započítány. Na lístku bylo sedm jmen. HARMONY ale každé ulici týdny ukazovala jen pět tváří. Kdo teď má spravovat město?"
+      : "„Moje sestra kandidovala. Jak to, že jsem její plakát viděl až dnes?“ Radní vám ukazuje dvě vydání stejného volebního přehledu.";
+    a.bulletins = streets.map((street, k) => ({ street, readers: active.filter((j) => j % 2 === k) }));
+  }
   if (q.task?.lines && active.length > 1) {
     const from = active.findIndex((j, k) => {
       const to = active[(k + 1) % active.length];
