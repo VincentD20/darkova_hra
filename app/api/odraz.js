@@ -1,3 +1,4 @@
+import { reelKey } from "../odraz-cuts.js";
 import {
   helpSite,
   onDetour,
@@ -132,6 +133,7 @@ function begin(r, contest) {
     hall: true,
     finale: true,
     sharedEnding: !r.solo,
+    clips: [],
     dispatch: true,
     livePack: r.solo ? null : livePack(pack),
     casting: true,
@@ -167,6 +169,16 @@ function next(q) {
     enter(q, 0);
     q.step = "odraz-film";
   } else {
+    const key = q.clips && reelKey(q);
+    if (key && !q.cut) {
+      q.cut = key;
+      q.clips.push(key);
+      q.ready = {};
+      q.step = "odraz-cut-" + q.ch;
+      q.revision++;
+      return;
+    }
+    delete q.cut;
     q.history.push([chapter(q).title, result(q)?.[1]]);
     enter(q, q.ch + 1);
   }
@@ -450,6 +462,16 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(!q.paused, "Hra je pozastavená.");
+  if (q.cut && op !== "away") {
+    if (admin) {
+      check(op === "next" && locked(q), "Čekáme na dočtení scény.");
+      return next(q);
+    }
+    check(indices(q).includes(i) && (op === "ready" || op === "reading"));
+    q.ready[i] = op === "ready";
+    if (r.solo && q.ready[i]) next(q);
+    return;
+  }
   if (q.sharedEnding && ["endingPage", "endingWait", "endingSkip"].includes(op)) {
     const page = q.tvPage ?? 0;
     check(c === 23 && q.finale && Number.isInteger(v) && v >= 0 && v <= lastPage);
@@ -522,6 +544,7 @@ function change(r, b, i, admin, now) {
       "Tento hráč je připojený.",
     );
     q.away.push(v);
+    if (q.cut) return;
     withdraw(q, v);
     arrangeEscort(q);
     finishReels(q, indices(q));
@@ -891,12 +914,19 @@ function project(r, i, admin, now) {
     deck: "city",
     zone: "city",
     casting: q.casting,
+    clips: q.clips?.length ? [...q.clips] : undefined,
+    cut: q.cut,
     shared: q.shared,
     history: q.history,
     contest: q.contest,
     dedication: c === 0 || c === 23 ? q.dedication : undefined,
     ready: locked(q),
   });
+  if (q.cut) {
+    a.deck = deck(q, i < 0 ? active[0] : i);
+    a.zone = mapKey(a.deck, c);
+    return view;
+  }
   if (q.casting) {
     a.roles = cast.map(({ name, job, skill, life }, k) => ({
       name,
@@ -1154,6 +1184,7 @@ export function odraz(r, b, now = Date.now()) {
   if (
     i >= 0 &&
     !q.paused &&
+    !q.cut &&
     b.street === q.step &&
     !q.away.includes(i) &&
     !routesOpen(q) &&

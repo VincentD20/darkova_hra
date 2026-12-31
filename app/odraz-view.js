@@ -1,3 +1,5 @@
+import { Screen, Archive } from "./odraz-film";
+import { filmFor } from "./odraz-cuts";
 import { Sunset } from "./odraz-sunset";
 import Station from "./odraz-rescue";
 import { Register, Editions } from "./odraz-hall";
@@ -175,6 +177,7 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
       )}
       {panel === "Deník" && (
         <>
+          {a.clips?.length && <Archive clips={a.clips} read={read} />}
           {m && (
             <>
               <h2>
@@ -1045,25 +1048,31 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
         return;
       }
       fx.ambient(
-        a.closing
-          ? a.closing.page === 3
-            ? "inside"
-            : "river"
-          : street
-            ? a.deck === "city"
-              ? "river"
-              : a.deck === "tunnels" || a.deck === "chamber"
+        a.cut
+          ? ({ hand: "river", patrol: "river", order: "works", awake: "works" }[a.cut] ?? "inside")
+          : a.closing
+            ? a.closing.page === 3
+              ? "inside"
+              : "river"
+            : street
+              ? a.deck === "city"
+                ? "river"
+                : a.deck === "tunnels" || a.deck === "chamber"
+                  ? "works"
+                  : "inside"
+              : a.ch > 13
                 ? "works"
-                : "inside"
-            : a.ch > 13
-              ? "works"
-              : "inside",
+                : "inside",
       );
       if (last.current !== shot)
         fx.cue(
-          a.closing
-            ? ["wake", a.closing.lights?.[2] ? "train" : "water", "paper", "switch", "glass"][a.closing.page]
-            : "paper",
+          a.cut
+            ? filmFor(a.cut).cue
+            : a.closing
+              ? ["wake", a.closing.lights?.[2] ? "train" : "water", "paper", "switch", "glass"][
+                  a.closing.page
+                ]
+              : "paper",
         );
       else if (m?.solved) fx.cue("switch");
       last.current = shot;
@@ -1104,6 +1113,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
       className="shore od"
       data-act={a.number > 6 ? 3 : a.number > 3 ? 2 : 1}
       data-street={street && !s.paused ? "" : undefined}
+      data-film={a.cut && !s.paused ? "" : undefined}
     >
       <div className="shBar">
         <small>
@@ -1149,7 +1159,9 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
         </article>
       ) : (
         <>
-          {street ? (
+          {a.cut ? (
+            <Screen key={s.shore.step} {...{ s, act, read, posting }} />
+          ) : street ? (
             <Streets
               waypoint={movement.following ? waypoint : null}
               key={s.shore.step}

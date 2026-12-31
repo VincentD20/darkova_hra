@@ -1344,3 +1344,301 @@ html[data-motion="off"] .odChild {
     padding-top: 8px;
   }
 }
+main.shore.od[data-film] {
+  background: #060d14;
+  color: #fff4da;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.od[data-film] .shBar {
+  padding-block: 5px;
+}
+.odFeature {
+  width: 100%;
+  margin: auto;
+}
+.odSequence {
+  margin: auto;
+  position: relative;
+}
+.odFrame {
+  background: #0d1924;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 16/9;
+  margin: auto;
+}
+.odFeature .odFrame {
+  max-width: min(100%, 108dvh, max(360px, calc((100dvh - 405px) * 1.7778)));
+  box-shadow: 0 12px 60px #0008;
+}
+.odPlate,
+.odVignette {
+  position: absolute;
+  inset: -1.3%;
+  background-size: 200% 300%;
+  background-repeat: no-repeat;
+}
+.odPlate svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.odVignette {
+  background:
+    radial-gradient(ellipse at 50% 40%, transparent 50%, #06101a70 97%),
+    linear-gradient(transparent 75%, #060d14);
+}
+.odFilmTime {
+  position: absolute;
+  bottom: 0;
+  left: 8%;
+  width: 84%;
+  height: 2px;
+  background: #ffd99726;
+}
+.odFilmTime i {
+  display: block;
+  background: linear-gradient(90deg, #e7af67, #ffebb3);
+  height: 100%;
+  transform-origin: left;
+}
+.odCaptions {
+  position: relative;
+  max-width: 780px;
+  padding: 13px 15px 0;
+  margin: auto;
+  text-align: center;
+}
+.od .odCaptions small {
+  color: #8fdbca;
+  letter-spacing: 0.18em;
+}
+.od .odCaptions h1 {
+  font:
+    500 clamp(26px, 3vw, 47px) / 1.1 Georgia,
+    serif;
+  color: #ffdea4;
+  margin: 5px auto 10px;
+}
+.od .odCaptions p {
+  font-size: clamp(16px, 1.28vw, 23px);
+  line-height: 1.42;
+  margin: 6px auto;
+  max-width: 65ch;
+  color: #f5eee4;
+  text-wrap: pretty;
+}
+.od .odCaptions .odRow {
+  gap: 6px;
+  margin: 10px auto;
+}
+.od .odCaptions button,
+.od .odReplays > .odRow button {
+  font-size: 13px;
+  min-height: 42px;
+  padding: 7px 12px;
+  background: #102533;
+  border-radius: 12px;
+}
+.od .odReplays > .odRow button[aria-pressed="true"] {
+  border-color: #ffdc94;
+  color: #ffdc94;
+}
+.odFilmControls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px auto 6px;
+  padding-inline: 14px;
+  color: #99cfca;
+  font-size: 14px;
+}
+.odReplays {
+  padding-bottom: 10px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #67828580;
+}
+.odReplays .odFrame {
+  border-radius: 14px;
+}
+.odReplays .odCaptions {
+  padding-inline: 0;
+}
+.odFrame[data-running="no"] * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odSecond {
+    animation: odDissolve 10s ease both;
+  }
+  html:not([data-motion="off"]) .odFilmTime i {
+    animation: odTime 10s linear both;
+  }
+  html:not([data-motion="off"]) .odMote {
+    opacity: 0;
+    animation: odDust 7s linear infinite;
+  }
+  html:not([data-motion="off"]) .odGlint {
+    animation: odSpark 2.4s ease-in-out infinite;
+  }
+  html:not([data-motion="off"]) .odIris {
+    animation: odTurn 24s linear infinite;
+  }
+  html:not([data-motion="off"]) .odBeat {
+    stroke-dasharray: 105;
+    animation: odTrace 2.2s ease-out infinite;
+  }
+  html:not([data-motion="off"]) .odBlackout {
+    animation: odNight 10s ease-in-out both;
+  }
+}
+.odBlackout {
+  opacity: 0.13;
+}
+@keyframes odDissolve {
+  0%,
+  43% {
+    opacity: 0;
+  }
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes odTime {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes odNight {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.56;
+  }
+}
+@keyframes odDust {
+  0% {
+    opacity: 0;
+    transform: translate(0, 30px);
+  }
+  30%,
+  65% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50px, -85px);
+  }
+}
+@keyframes odSpark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-7px);
+  }
+  50% {
+    opacity: 0.83;
+    transform: translateX(5px);
+  }
+}
+@keyframes odTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes odTrace {
+  0% {
+    stroke-dashoffset: 105;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: -105;
+  }
+}
+@media (max-width: 570px) {
+  .od .odCaptions button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .od .odCaptions .odRow {
+    gap: 5px;
+  }
+  .od .odCaptions p {
+    text-align: left;
+  }
+  .odFeature .odFrame {
+    max-width: 100%;
+  }
+  .odFilmControls {
+    gap: 6px;
+  }
+}
+@media (max-height: 660px) and (orientation: landscape) {
+  .odFeature .odSequence {
+    display: grid;
+    grid-template-columns: 46% 54%;
+    align-items: center;
+  }
+  .odFeature .odCaptions {
+    padding-top: 2px;
+  }
+  .od .odFeature .odCaptions p {
+    font-size: 14px;
+  }
+  .od .odFeature .odCaptions h1 {
+    font-size: 22px;
+  }
+  .od .odFeature .odCaptions button {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .odFreeze,
+  .odFilmTime {
+    display: none;
+  }
+}
+html[data-motion="off"] :is(.odFreeze, .odFilmTime) {
+  display: none;
+}
+.od .odCaptions .odFlip {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .od .odCaptions .odFlip {
+    display: inline-block;
+  }
+  .od .odCaptions .odRepeat,
+  .odFrame[data-alternate="no"] .odSecond {
+    display: none;
+  }
+}
+html[data-motion="off"] .od .odCaptions .odFlip {
+  display: inline-block;
+}
+html[data-motion="off"] .od .odCaptions .odRepeat,
+html[data-motion="off"] .odFrame[data-alternate="no"] .odSecond {
+  display: none;
+}
+
+.odSequence[data-missing] .odFrame .odPlate {
+  display: block !important;
+  animation: none !important;
+  opacity: 1;
+}
+.od .odSequence[data-missing] :is(.odFreeze, .odFlip, .odRepeat, .odFilmTime) {
+  display: none;
+}

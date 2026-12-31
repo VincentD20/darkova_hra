@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { odraz, practice } from "./app/api/odraz.js";
+import { filmFor } from "./app/odraz-cuts.js";
 import { guidance, readyBoard, adjust } from "./app/api/odraz-rescue.js";
 import { cast, rescue, rescueChoices, stakes } from "./app/api/odraz-story.js";
 import { point, route, clear } from "./app/plan.js";
@@ -53,6 +54,10 @@ function session(n, offset = 0) {
   function advance() {
     players.forEach((t) => act(t, "ready"));
     if (n > 1) act(host, "next");
+    if (r.shore.cut) {
+      players.forEach((t) => act(t, "ready"));
+      if (n > 1) act(host, "next");
+    }
   }
   players.forEach((t, i) => act(t, "role", (i + offset) % 7));
   advance();
@@ -336,6 +341,9 @@ test("Odraz · po odpojení přebírá Adu druhý dobrovolník, skupina počká 
   assert.equal(sync(tv).field, undefined);
   players.slice(1).forEach((t) => act(t, "ready"));
   act(host, "next");
+  assert.ok(sync(tv).arc.cut);
+  players.slice(1).forEach((t) => act(t, "ready"));
+  act(host, "next");
   assert.equal(sync(players[0]).arc.ch, 3);
   assert.match(sync(players[3]).arc.contacts[0][1], /lístek/);
   assert.equal(sync(players[3]).arc.mine.messages.length, 2);
@@ -346,6 +354,9 @@ test("Odraz · hlídka dokončí doprovod bez dalšího průvodce", () => {
   r.players[0].last = 0;
   act(host, "away", 0);
   assert.equal(sync(tv).arc.escort, "patrol");
+  players.slice(1).forEach((t) => act(t, "ready"));
+  act(host, "next");
+  assert.ok(sync(tv).arc.cut);
   players.slice(1).forEach((t) => act(t, "ready"));
   act(host, "next");
   assert.match(sync(players[3]).arc.contacts[0][1], /hlídky/);
@@ -1124,4 +1135,67 @@ test("Epilog · všichni dočtou, hostitel řídí střih a dárek se ukáže a�
   act(a, "endingPage", 1);
   assert.equal(sync(a).arc.closing.page, 1);
   assert.equal(sync(tv).arc.closing.page, 0);
+});
+
+test("Mezihra · společný střih přežije obnovení, odpojení i zrušení potvrzení", () => {
+  const { r, players, act, sync } = atFerry(1);
+  Object.assign(r.shore.walkers[0], sync(players[0]).field.sites[0]);
+  act(players[0], "streetVisit", 0);
+  players.forEach((t) => act(t, "ready"));
+  act(host, "next");
+  const frame = sync(tv).arc;
+  assert.equal(frame.cut, "hand");
+  assert.deepEqual(frame.clips, ["hand"]);
+  assert.ok(!frame.mine && !frame.vote);
+  assert.throws(() => act(host, "next"));
+  assert.throws(() => act(players[0], "skill"));
+  assert.throws(() => act(players[0], "next"));
+  players.slice(0, 3).forEach((t) => act(t, "ready"));
+  act(players[0], "reading");
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  assert.equal(sync(players[0]).arc.cut, frame.cut);
+  assert.equal(sync(players[0]).players[0].ready, false);
+  assert.throws(() => act(host, "away", 3));
+  r.players[3].last = 0;
+  act(host, "away", 3);
+  assert.throws(() => act(host, "next"));
+  act(players[0], "ready");
+  act(host, "next");
+  assert.equal(sync(tv).arc.ch, 3);
+  assert.deepEqual(sync(players[3]).arc.clips, ["hand"]);
+  assert.equal(sync(players[3]).players[3].away, false);
+  assert.throws(() => act(host, "next"));
+});
+test("Mezihry · šest scén, všechny volby, žádné záběry z budoucích kapitol", () => {
+  for (const [news, rin, save] of [
+    ["public", "free", "tools"],
+    ["inside", "deny", "none"],
+    ["rin", "leave", "witness"],
+  ]) {
+    const { r, players, act, sync, explore, advance } = session(1);
+    const clips = [];
+    const choices = { ...standard, 7: news, 11: rin, 21: save };
+    const expected = { 2: "patrol", 7: news, 11: rin, 16: "awake", 19: "order", 21: save };
+    for (let i = 1; i <= 21; i++) {
+      explore();
+      if (choices[i]) act(players[0], "vote", choices[i]);
+      if (expected[i]) clips.push(expected[i]);
+      advance();
+      assert.deepEqual(sync(players[0]).arc.clips ?? [], clips);
+    }
+    assert.deepEqual(
+      clips.map((key) => filmFor(key).shot),
+      [0, 1, 2, 3, 4, 5],
+    );
+    assert.ok(clips.every((key) => filmFor(key).lines.length === 2));
+  }
+  assert.match(filmFor("patrol").lines[1], /hlídka/);
+  const old = session(1);
+  delete old.r.shore.clips;
+  for (let i = 0; i < 2; i++) {
+    old.explore();
+    old.advance();
+  }
+  assert.equal(old.r.shore.ch, 3);
+  assert.equal(old.r.shore.cut, undefined);
 });
