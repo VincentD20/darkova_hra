@@ -125,6 +125,13 @@ export default function Station({ s, act }) {
             ? "Další krok · " + controls[kind][tip]
             : "Potřebuješ vodítko? Použij Q nahoře."}
       </p>
+      {b.neighbors === "available" && !ready && (
+        <div className="odNeighbors">
+          <p>Vzpomínáš na svatbu v pekárně? Novomanželé přivedli sousedy. Na jeden krok ti půjčí ruce.</p>
+          <button onClick={() => move("neighbors")}>Přivolat sousedy</button>
+        </div>
+      )}
+      {Number.isInteger(b.neighbors) && <p>Sousedé pomohli · {controls[kind][b.neighbors]}</p>}
       <button className="shGo" disabled={!ready} onClick={() => move("connect")}>
         Přejít k přenosu
       </button>

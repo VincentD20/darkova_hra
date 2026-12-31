@@ -63,6 +63,34 @@ const saved = {
     "Ze starých nahrávek se ozývají hlasy svědků. Návod, jak znovu zapojit rozvodnu, si technici píší sami.",
   none: "Paměť jádra je prázdná. Na dveřích dílny přibývají lístky s tím, co si kdo pamatuje.",
 };
+// Only choices already known to the entire table belong in the credits.
+function echoes(q, h) {
+  const v = q.votes, tram = v[20] === "evac";
+  const route = v[20] === "relay"
+    ? "Nechali jste volnou linku vysílači. Zámoří dostalo poslední zprávu ještě před odpojením."
+    : h.routes
+      ? "Dovedli jste Adu domů, vyslechli Miru a vrátili lidem seznam členů. Mira a dobrovolníci z depa proto udrželi spojení i bez volné linky."
+      : "Když volná linka připadla " + (tram ? "tramvajím" : "nemocnici") + ", spojení se zámořím se přerušilo.";
+  const clinic = v[20] === "hospital"
+    ? "Pro operační sál jste vyhradili poslední linku. Zastávky se vyprázdnily, lidé šli domů pěšky."
+    : h.hospital
+      ? h.voss
+        ? "Pozvali jste Vosse ke stolu. Jeho technici zpřístupnili záložní zdroj, takže sál mohl svítit i bez poslední linky."
+        : "Místo u stolu dostal Svaz klinik. Když jste vedení přepojili jinam, nemocnice přešla na jeho generátor."
+      : "Pro operační sál nezbyla linka ani náhradní zdroj. VITRA musela pacienty převézt.";
+  const archive = v[21] === "witness" ? "Z jádra jste odnesli původní svědectví. Návody k opravám budou muset technici sepsat znovu."
+    : v[14] === "records" ? "Když jste mohli napájet jen jeden okruh, vybrali jste archiv. Původní výpovědi přečkaly výpadek."
+    : v[7] === "public" ? "Část archivu přišla o proud, ale kopie, které jste vyvěsili na náměstí, zůstaly v rukou lidí."
+    : h.records ? "Díky srovnání záznamů máte vlastní důkaz i po výpadku archivu."
+    : "Zachránili jste rozvodnu. Bez nezávislé kopie už nikdo neporovná úřední přepis s originálem.";
+  return [
+    ["Nemocnice", clinic], ["Druhý břeh", route], ["Paměť města", archive],
+    ...(q.bread === 3 ? [["Svatba u kanálu", q.personal.some(p => p.neighborHelp)
+      ? "Pomohli jste pekařce. Když pak došlo na opravy, novomanželé se sousedy vám pomoc vrátili."
+      : "Mouka dorazila včas. Novomanželé teď roznášejí chleba lidem, kteří nemohou ven."]] : []),
+  ];
+}
+
 export const lastPage = 5;
 export function closing(q, i) {
   const p = q.personal[i],
@@ -149,5 +177,7 @@ export function closing(q, i) {
   if (page === 2) scenes[2][2].push(city["ABCD".indexOf(code)]);
   const [title, art, lines] = scenes[page];
   const lights = page === 1 ? [h.hospital, h.routes, q.votes[20] === "evac"] : undefined;
-  return { page, title, art, lines, code, lights, last: page === lastPage, total: lastPage + 1 };
+  const broadcast = page === 2 ? { radio: h.rin, records: h.records } : undefined;
+  const recap = page === lastPage ? echoes(q, h) : undefined;
+  return { page, title, art, lines, code, lights, broadcast, recap, last: page === lastPage, total: lastPage + 1 };
 }

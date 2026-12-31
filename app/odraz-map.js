@@ -229,7 +229,7 @@ function Prop({ type, index, ch, ally, links }) {
     </g>
   );
 }
-function Harbor({ ch }) {
+function Harbor({ ch, small }) {
   const dark = ch >= 19;
   return (
     <g stroke="#142d40" strokeWidth="3" strokeLinejoin="round">
@@ -245,7 +245,7 @@ function Harbor({ ch }) {
         <rect x="-18" y="-109" width="36" height="27" fill={dark ? "#75443d" : "#ffdf95"} />
         <path d="M-26 -108L0 -127L26 -108ZM-24 -83H24V-77H-24Z" fill="#b55340" />
         <path d="M-8 -107V-84M8 -107V-84M-5 5V-10H5V5" fill="#182939" />
-        {!dark && <path d="M13 -101L228 -147V-65L13 -92Z" stroke="none" fill="#ffe6aa" opacity=".17" />}
+        {!dark && <path className={small ? undefined : "odBeacon"} d="M13 -101L228 -147V-65L13 -92Z" stroke="none" fill="#ffe6aa" opacity=".17" />}
         <path d="M-55 27H30M-36 37H8M-26 48H17" stroke="#9cdcd4" opacity=".6" />
       </g>
       <g transform={stamp(59, 1)}>
@@ -273,6 +273,41 @@ function Harbor({ ch }) {
     </g>
   );
 }
+function Waterfront({ ch }) {
+  const fall = ch >= 19;
+  return (
+    <g>
+      <path d="M-400 84Q140 140 530 104T1340 108T2800 63V-370H-400Z"
+        fill={fall ? "#271e37" : ch >= 8 ? "#695e79" : "#f2bc8e"} opacity=".22" />
+      {[[4, 10], [29, 5], [48, 23], [73, 23]].map(([x, y], i) => (
+        <g key={x} transform={stamp(x, y)}>
+          <g className="odRipples" style={{ animationDelay: -1.3 * i + "s" }}>
+            {[0, 1, 2, 3, 4, 5].map(k => (
+              <path key={k} d={`M${k % 2 ? -17 : -28} ${k*9} h${46-k*6}`}
+                fill="none" strokeLinecap="round" strokeWidth="4"
+                stroke={fall ? "#ff8c69" : "#ffd896"} opacity={.5 - k*.075} />
+            ))}
+          </g>
+          <g transform="translate(-40 -18)" stroke="#172c3c" strokeWidth="3" strokeLinejoin="round">
+            <ellipse rx="25" ry="7" cy="12" fill="#0c253a" opacity=".45" />
+            <path d="M-18 5L-9 -9H9L18 5Q0 16 -18 5" fill="#bf6241" />
+            <path d="M-10 -6L-7 -26H7L10 -6Z" fill="#ffe5b6" />
+            <circle cy="-27" r="6" fill={fall ? "#755349" : "#ffda79"} />
+          </g>
+        </g>
+      ))}
+      {!fall && [[4, 8], [31, 10], [47, 21]].map(([x,y], i) => (
+        <g key={i} transform={stamp(x,y)}>
+          <g className="odGulls" style={{ animationDelay: -i*5 + "s" }} stroke="#fff5da" fill="none"
+            strokeLinecap="round" strokeWidth="3">
+            <path d="M-17 1Q-6 -5 0 4Q6 -4 17 0M25 -18Q35 -23 40 -14Q45 -22 52 -21M-46 28Q-38 25 -33 32Q-30 25 -20 27" />
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
 function Sea({ ch }) {
   return (
     <>
@@ -304,7 +339,7 @@ function Sea({ ch }) {
       ))}
       {Array.from({ length: 48 }, (_, i) => (
         <g key={i} transform={stamp((i * 37) % 83, -1 - (i % 3) * 1.1)}>
-          <Building type={i % 3 ? "tower" : "home"} />
+          <Building type={i % 3 ? "tower" : "home"} ch={ch} index={i} />
         </g>
       ))}
       {[
@@ -767,7 +802,8 @@ const CityMap = memo(function CityMap({
           <path d={walls} stroke="#baf5e3" opacity=".23" strokeWidth="26" fill="none" />
         </>
       )}
-      {sea && <Harbor ch={ch} />}
+      {sea && !small && <Waterfront ch={ch} />}
+      {sea && <Harbor ch={ch} small={small} />}
       <path d={walls} transform="translate(6 10)" fill="#07162488" />
       <path d={walls} fill="#192a42" stroke="#142331" strokeWidth="2" />
       {Object.entries(shapes).map(([type, d]) => (

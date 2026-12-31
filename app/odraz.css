@@ -2157,3 +2157,48 @@ html[data-motion="off"] .odFrame[data-alternate="no"] .odSecond {
   font: inherit;
 }
 .od .odNotebook button[aria-pressed=true] { border-color: #86e9d8; color: #86e9d8; }
+
+.od .odAfter {
+  display: grid;
+  gap: .45rem;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.od .odAfter li, .od .odNeighbors {
+  background: #152937;
+  border-left: 3px solid #91dfcb;
+  padding: .6rem .9rem;
+  border-radius: 0 .45rem .45rem 0;
+}
+.od .odAfter li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
+.od .odAfter li[data-on=false] { border-color: #e4957e; color: #ffbfab; }
+.od .odNeighbors { margin-block: .8rem; }
+.od .odEchoes { margin: 1.3rem auto; max-width: 42rem; text-align: left; }
+.od .odEchoes summary { cursor: pointer; color: #ffda9d; padding: .75rem 0; }
+.od .odEchoes p { line-height: 1.5; margin: .4rem 0 .9rem; }
+.od .odEchoes section { border-left: 2px solid #7ec6be; padding-left: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odBeacon { animation: odLightSweep 7s ease-in-out infinite alternate; transform-origin: 0 -96px; }
+  html:not([data-motion="off"]) .odGulls { animation: odDrift 21s infinite alternate ease-in-out; }
+  html:not([data-motion="off"]) .odRipples { animation: odWaterGlow 4s infinite alternate ease-in-out; }
+  html:not([data-motion="off"]) .odTransmission { animation: odAirwave 3.6s ease-out infinite; }
+  html:not([data-motion="off"]) .odTuning { animation: odFindChannel 3s ease-in-out both; }
+}
+@keyframes odLightSweep { from { transform: rotate(-4deg); opacity: .06; } to { transform: rotate(26deg); opacity: .27; } }
+@keyframes odDrift { from { transform: translate(-75px, 26px) rotate(5deg); } to { transform: translate(102px, -39px) rotate(-13deg); } }
+@keyframes odWaterGlow { from { opacity: .28; } to { transform: translateY(5px); opacity: .94; } }
+@keyframes odAirwave { from { transform: scale(.5); opacity: 1; } to { transform: scale(4); opacity: 0; } }
+@keyframes odFindChannel { 0% { transform: translateX(-58px); } 62% { transform: translateX(24px); } 100% { transform: translateX(0); } }
+.od .odSupply summary {
+  cursor: pointer;
+  padding: .65rem .35rem;
+  color: #a4e7d9;
+  border-block: 1px solid #87d6c838;
+  font-size: .9rem;
+}
+@media (max-width: 380px) {
+  .od .odCaptions .odRow button { font-size: 12px; padding-inline: 8px; }
+  .od .odCaptions .odRow { margin-block: 5px; }
+  .od .odFilmControls { margin-top: 5px; }
+}

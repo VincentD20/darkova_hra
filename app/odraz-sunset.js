@@ -174,3 +174,62 @@ export function Sunset({ code, lights }) {
     </svg>
   );
 }
+
+// A receiver in the old depot, after the last central transmission.
+export function LastBroadcast({ radio, records, code }) {
+  const dark = code === "D";
+  const live = radio && !dark;
+  const light = live ? "#9de8d1" : "#b89a7d";
+  const label = live ? "Nezávislé vysílání z depa" : "Tichý přijímač v depu";
+  return (
+    <svg className="odSunset" viewBox="0 0 760 254" role="img" aria-label={label}>
+      <defs>
+        <linearGradient id="depotSky" x2="0" y2="1">
+          <stop stopColor={dark ? "#12182b" : "#295066"} />
+          <stop offset="1" stopColor={dark ? "#834341" : "#f1b881"} />
+        </linearGradient>
+        <radialGradient id="dialLight">
+          <stop stopColor="#ffdc8d" stopOpacity=".46" />
+          <stop offset="1" stopColor="#ffb055" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="760" height="254" fill="url(#depotSky)" />
+      <circle cx="570" cy="93" r="52" fill={dark ? "#c7846e" : "#ffe7b0"} />
+      <path d="M0 173V64H96V126H201V89H261V142H415V110H470V144H570V132H643V88H760V203H0" fill="#26364a" />
+      <g stroke="#192436" strokeWidth="5" fill="none">
+        <path d="M507 168L535 25L563 168M515 112L548 79H525L555 116H519L558 142M535 25V5" />
+        <path d="M0 11Q260 91 535 25Q629 62 760 20" strokeWidth="2" />
+      </g>
+      {live && <g transform="translate(535 12)">
+        <circle r="5" fill="#ffb369" />
+        <circle className="odTransmission" r="12" stroke={light} strokeWidth="2" fill="none" />
+      </g>}
+      <path d="M8 0V200M432 0V200M688 0V200M0 170H760" stroke="#101c2a" strokeWidth="21" />
+      <path d="M0 195L760 164V254H0" fill="#583f3b" />
+      <path d="M0 219L760 180M0 250L760 202M388 254L760 225" stroke="#211f2b" strokeWidth="3" />
+      {live && <ellipse cx="237" cy="184" rx="255" ry="104" fill="url(#dialLight)" />}
+      <g transform="translate(52 57) rotate(-3 174 72)">
+        <rect width="356" height="158" rx="17" fill="#151d2b" />
+        <rect x="7" y="6" width="342" height="140" rx="12" fill="#825542" stroke="#ce9061" strokeWidth="3" />
+        <rect x="18" y="18" width="320" height="117" fill="#172734" rx="8" />
+        {Array.from({ length: 10 }, (_, i) =>
+          <path key={i} d={`M33 ${33 + i*10}h105`} stroke="#57605c" strokeWidth="5" />)}
+        <rect x="155" y="32" width="169" height="39" fill={light} opacity={live ? 1 : .35} />
+        <path d="M164 39H317" stroke="#233d43" strokeWidth="13" strokeDasharray="2 8" />
+        <path className={live ? "odTuning" : ""} d="M232 30V72" stroke="#c35533" strokeWidth="4" />
+        {[181, 298].map(x => <g key={x} transform={`translate(${x} 102)`}>
+          <circle r="21" fill="#101825" stroke="#bb966b" strokeWidth="3" />
+          <path d="M0 0L9 -12" stroke="#fddaa2" strokeWidth="3" />
+        </g>)}
+        <circle cx="238" cy="106" r="6" fill={live ? light : "#483d39"} />
+      </g>
+      {(records ? [0,1] : [0]).map(i => (
+        <g key={i} transform={`translate(${448+i*92} ${173+i*4}) skewX(-26) scale(1 .56)`}>
+          <rect width="136" height="120" fill={i ? "#dbbc90" : "#efd9ae"} stroke="#7e624e" strokeWidth="3" />
+          <path d="M14 19H61M14 39H105M14 52H100M14 65H117M14 78H69" stroke="#715e54" strokeWidth="4" />
+          <circle cx="108" cy="91" r="16" stroke="#a76146" strokeWidth="4" fill="none" />
+        </g>
+      ))}
+    </svg>
+  );
+}

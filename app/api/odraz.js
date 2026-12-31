@@ -727,6 +727,11 @@ function change(r, b, i, admin, now) {
       check(readyBoard(b), "Zkontroluj zapojení stanice.");
       p.fixed = true;
       delete q.skill[i];
+    } else if (v[1] === "neighbors") {
+      check(q.bread === 3 && !p.neighborHelp && !readyBoard(b));
+      const step = guidance(b);
+      check(adjust(b, step));
+      p.neighborHelp = { step };
     } else check(adjust(b, v[1]), "Tento krok nelze provést.");
     return;
   }
@@ -944,6 +949,33 @@ function contacts(q) {
   if (c >= 19) for (const [name, value] of councilMembers.slice(2)) items.push([name, "Vyvolení · " + value]);
   return items;
 }
+// The map, the live cut and a later replay use the same public rescue outcome.
+function supply(q) {
+  const h = rescue(q), line = q.votes[20];
+  return [
+    line === "hospital" ? line : !h.hospital ? "off" : h.voss ? "voss" : "union",
+    line === "relay" ? line : h.routes ? "volunteers" : "off",
+    h.tram ? "evac" : "off",
+  ];
+}
+function sceneFor(q, key) {
+  const film = filmFor(key);
+  if (!film || !["hospital", "evac", "relay"].includes(key)) return film;
+  const feeds = supply(q);
+  const [clinic, radio, tram] = feeds;
+  const backup = {
+    voss: "Technik otočil Vossovým klíčem. Na operačním sále se rozsvítilo.",
+    union: "Lékařka zvedla palec. Generátor od Svazu klinik naskočil.",
+    volunteers: "Z depa se ozvala Mira. „Rin drží anténu. Slyší nás i za mořem.“",
+  };
+  const lost = tram === "evac"
+    ? "Za okny tramvaje zhasl sál i vysílač. V jednom okně někdo rozsvítil svíčku."
+    : clinic === "hospital"
+      ? "Vysílač ztichl. Lidé na zastávce si začali svítit na cestu domů."
+      : "Sál zhasl. Rodiny z nástupiště pomáhají sestrám s nosítky.";
+  return { ...film, feeds, lines: [film.lines[0], backup[clinic] ?? backup[radio] ?? lost] };
+}
+
 function project(r, i, admin, now) {
   const q = r.shore,
     c = q.ch,
@@ -983,7 +1015,7 @@ function project(r, i, admin, now) {
     casting: q.casting,
     clips: q.clips?.length ? [...q.clips] : undefined,
     cut: q.cut,
-    filmScene: q.cut ? filmFor(q.cut) : undefined,
+    filmScene: q.cut ? sceneFor(q, q.cut) : undefined,
     clipTitles: q.clips?.length ? q.clips.map(key => filmFor(key).title) : undefined,
     checkpoints: q.paused && (admin || r.solo) && c < 23 ? q.checkpoints : undefined,
     shared: q.shared,
@@ -1004,13 +1036,7 @@ function project(r, i, admin, now) {
       if (c > chapter && q.votes[chapter]) a.bulletin[label] = q.votes[chapter];
     }
     if (c >= 21 || (c === 20 && q.cut)) {
-      const h = rescue(q);
-      const line = q.votes[20];
-      a.feeds = [
-        line === "hospital" ? line : !h.hospital ? "off" : h.voss ? "voss" : "union",
-        line === "relay" ? line : h.routes ? "volunteers" : "off",
-        h.tram ? "evac" : "off",
-      ];
+      a.feeds = supply(q);
       a.links = a.feeds.map((source) => (source === "off" ? "0" : "1")).join("");
     }
   }
@@ -1213,6 +1239,7 @@ function project(r, i, admin, now) {
     if (here && repairPending(q, i)) {
       a.mine.board = {
         ...p.board,
+        neighbors: q.bread === 3 ? (p.neighborHelp?.step ?? "available") : undefined,
         ready: readyBoard(p.board),
         tip: q.skill[i] && !readyBoard(p.board) ? guidance(p.board) : undefined,
       };
@@ -1271,6 +1298,7 @@ function project(r, i, admin, now) {
         winner: q.winner,
         score: q.score[q.winner],
         gift: q.gifts[q.claim],
+        pending: q.gifts.length > 0 && q.claim == null,
         options: i === q.winner ? q.gifts : [],
       };
   }
@@ -1332,6 +1360,6 @@ export function odraz(r, b, now = Date.now()) {
   } else check(["sync", "sail", "move"].includes(action) || (r.solo && action === "create"));
   const view = project(r, i, admin, now);
   if (action === "sync" && typeof b.replay === "string" && q.clips?.includes(b.replay))
-    view.arc.replay = filmFor(b.replay);
+    view.arc.replay = sceneFor(q, b.replay);
   return view;
 }

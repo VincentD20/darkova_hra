@@ -1,3 +1,4 @@
+import { services, feed } from "./odraz-city";
 import { StreetLayer } from "./odraz-motion";
 import { useEffect, useState } from "react";
 
@@ -123,6 +124,19 @@ function Sequence({ film, read, memory, personal }) {
         <h1>{title}</h1>
         <p>{lines[0]}</p>
         <p>{lines[1]}</p>
+        {film.feeds && (
+          <details className="odSupply">
+            <summary>Po přepojení · v provozu {film.feeds.filter(x => x !== "off").length} ze 3 služeb</summary>
+            <ul className="odAfter" aria-label="Stav po přepojení">
+            {film.feeds.map((source, i) => (
+              <li key={i} data-on={source !== "off"}>
+                <strong>{services[i]}</strong>
+                <span>{feed[source]}</span>
+              </li>
+            ))}
+            </ul>
+          </details>
+        )}
         {personal && (memory || film.interviews) && (
           <details className="odFlash">
             <summary>
@@ -162,7 +176,7 @@ function Sequence({ film, read, memory, personal }) {
           >
             Přehrát znovu
           </button>
-          <button onClick={() => read(lines.join(" "))}>Přečíst nahlas</button>
+          <button onClick={() => read([...lines, ...(film.feeds ?? []).map((source, i) => services[i] + " · " + feed[source])].join(" "))}>Přečíst nahlas</button>
         </div>
       </div>
     </div>
@@ -184,7 +198,7 @@ export function Screen({ s, act, read, posting }) {
               ? s.admin
                 ? "Čekáme · " + pending.map((p) => p.name).join(", ")
                 : "Dočteno · " +
-                  s.players.filter((p) => p.ready).length +
+                  s.players.filter((p) => p.ready && !p.away).length +
                   " / " +
                   s.players.filter((p) => !p.away).length
               : "Všichni mají dočteno"}

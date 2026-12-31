@@ -1446,3 +1446,54 @@ test("Deník · zveřejnit lze pouze vlastní uložený důkaz z dřívější k
   assert.deepEqual(sync(b).arc.shared, [{ i: 0, text: note, ch: 1 }]);
   assert.throws(() => act(a, "publishNote", 1));
 });
+
+test("Sousedé ze svatby pomohou každému jednou, včetně oprav po návratu", () => {
+  const { r, players, sync, act } = emergency(7);
+  players.forEach((t, i) => act(t, "route", i % 3));
+  act(host, "routes");
+  for (const [i, t] of players.entries()) {
+    while (sync(t).field?.active) {
+      Object.assign(r.shore.walkers[i], sync(t).field.sites[0]);
+      act(t, "streetVisit", 0);
+    }
+    const board = () => sync(t).arc.mine.board;
+    if (i === 0) {
+      assert.equal(board().neighbors, undefined);
+      assert.throws(() => act(t, "repair", [0, "neighbors"]));
+      r.shore.bread = 3;
+    }
+    assert.equal(board().neighbors, "available");
+    act(t, "skill");
+    const step = board().tip;
+    act(t, "repair", [0, "neighbors"]);
+    r.shore = JSON.parse(JSON.stringify(r.shore));
+    assert.equal(board().neighbors, step);
+    assert.equal(board().version, 1);
+    assert.throws(() => act(t, "repair", [1, "neighbors"]));
+    repair(sync, act, t);
+  }
+});
+
+test("Film po přepojení, stav města i záznam v deníku se shodují pro všechny tři linky", () => {
+  const { r, players, explore, sync, act } = emergency(4);
+  explore();
+  const base = JSON.stringify(r.shore);
+  for (const line of ["hospital", "relay", "evac"]) {
+    for (const ally of ["voss", "union", "town"]) {
+      r.shore = JSON.parse(base);
+      r.shore.votes[9] = ally;
+      r.shore.reunion = "family";
+      players.forEach(t => act(t, "vote", line));
+      players.forEach(t => act(t, "ready"));
+      act(host, "next");
+      const { filmScene, feeds } = sync(tv).arc;
+      assert.deepEqual(filmScene.feeds, feeds);
+      assert.deepEqual(sync(players[0]).arc.filmScene, filmScene);
+      assert.ok(feeds.includes(line));
+      assert.ok(feeds.includes("off"));
+      players.forEach(t => act(t, "ready"));
+      act(host, "next");
+      assert.deepEqual(odraz(r, { action: "sync", token: tv, replay: line }).arc.replay, filmScene);
+    }
+  }
+});

@@ -2,7 +2,7 @@ import { cityNews, cityPhase, services, feed } from "./odraz-city";
 import { Era } from "./odraz-motion";
 import { Screen, Archive } from "./odraz-film";
 
-import { Sunset } from "./odraz-sunset";
+import { Sunset, LastBroadcast } from "./odraz-sunset";
 import Station from "./odraz-rescue";
 import { Register, Editions } from "./odraz-hall";
 import Live, { Signal } from "./odraz-live";
@@ -200,6 +200,13 @@ function Notebook({ s, act }) {
 
 function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
   const ref = useRef(null);
+  const [reduced, reduce] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.motion === "off") document.documentElement.dataset.motion = "off";
+    } catch {}
+    reduce(document.documentElement.dataset.motion === "off");
+  }, []);
   const player = s.players[s.me];
   const target = s.field?.active && player ? s.field.sites[0] : null;
   const a = s.arc,
@@ -372,8 +379,16 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
           <p>
             WASD nebo šipky · pohyb　E · interakce　Q · schopnost　R · přivolat pomoc　Tab · deník　M · mapa
           </p>
-          <p>Postup se ukládá automaticky. Vstup na jiném zařízení vyžaduje osobní kód z čekárny.</p>
+          <p>Postup se ukládá automaticky. {s.solo
+            ? "Ve zkoušce pokračuj ve stejném prohlížeči."
+            : "Vstup na jiném zařízení vyžaduje osobní kód z čekárny."}</p>
           <div className="odRow">
+            <button aria-pressed={reduced} onClick={() => {
+              const mode = reduced ? "on" : "off";
+              document.documentElement.dataset.motion = mode;
+              reduce(!reduced);
+              try { localStorage.motion = mode; } catch {}
+            }}>Omezit animace · {reduced ? "ano" : "ne"}</button>
             <button onClick={toggle}>Zvuky · {sound ? "zapnuté" : "vypnuté"}</button>
             <button onClick={() => window.speechSynthesis?.cancel()}>Zastavit čtení</button>
             {s.solo && (
@@ -915,6 +930,8 @@ function End({ s, act }) {
           <Era index={4 + "ABCD".indexOf(f.code)} label={f.title} />
         ) : f.page === 1 ? (
           <Sunset code={f.code} lights={f.lights} />
+        ) : f.broadcast ? (
+          <LastBroadcast code={f.code} {...f.broadcast} />
         ) : (
           <Scenery
             art={f.art}
@@ -1013,6 +1030,9 @@ function End({ s, act }) {
       {award && (
         <div className="odBox">
           Dárek získává {s.players[award.winner].name} · {award.score} b.
+          {!award.gift && award.options.length === 0 && (
+            <p>{award.pending ? "Výherce si teď na telefonu vybírá dárek." : "Dárek domluvíte společně u stolu."}</p>
+          )}
           {award.gift ? (
             <p>{award.gift}</p>
           ) : (
@@ -1024,10 +1044,22 @@ function End({ s, act }) {
           )}
         </div>
       )}
+      {f?.recap && (
+        <details className="odEchoes">
+          <summary>Co změnila vaše rozhodnutí</summary>
+          {f.recap.map(([title, text]) => (
+            <section key={title}>
+              <strong>{title}</strong>
+              <p>{text}</p>
+            </section>
+          ))}
+          <button onClick={() => read(f.recap.map(row => row.join(". ")).join(" "))}>Přečíst dopady</button>
+        </details>
+      )}
       <a
         href="/"
         onClick={() => {
-          if (!s.solo) sessionStorage.removeItem("game");
+          if (!s.solo) sessionStorage.removeItem(s.me < 0 && !s.admin ? "tv" : "game");
         }}
       >
         Zpět do menu
