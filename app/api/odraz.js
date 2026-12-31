@@ -13,7 +13,7 @@ import { closing, lastPage, lastTalk, canAsk } from "./odraz-finale.js";
 import { livePack, liveRound, withdraw, playLive, liveView } from "./odraz-live.js";
 import { reels, finishReels, reelView, projection, replies, letters } from "./odraz-projection.js";
 import { jobs, inspected } from "../odraz-work.js";
-import { cityPlan, mapKey, passage, witnesses } from "../odraz-world.js";
+import { councilMembers, cityPlan, mapKey, passage, witnesses } from "../odraz-world.js";
 import { randomInt } from "node:crypto";
 import { isOnline } from "../connection.js";
 import { clear, point, inReach, walker } from "../plan.js";
@@ -32,6 +32,7 @@ import {
   offer,
   decisions,
   rescueChoices,
+  rescue,
   future,
   aftermath,
   endings,
@@ -596,7 +597,7 @@ function change(r, b, i, admin, now) {
       check(job?.name && v === job.step && p.breadTalk === job.step, "Nejdřív se zeptej, co je potřeba.");
     }
     const person = op === "bread" ? job.name : v;
-    const witness = witnesses(deck(q, i), c).find(
+    const witness = witnesses(deck(q, i), c, q.votes[11]).find(
       ([name]) => name === person && !(person === "Ada" && c === 2 && (q.guide != null || q.reunion)),
     );
     check(
@@ -821,6 +822,7 @@ function contacts(q) {
       "Leda",
       c >= 20 ? "Její poslední rozkaz spustil kolaps." : "Využila skutečné poruchy k vašemu setkání.",
     ]);
+  if (c >= 19) for (const [name, value] of councilMembers.slice(2)) items.push([name, "Vyvolení · " + value]);
   return items;
 }
 function project(r, i, admin, now) {
@@ -941,6 +943,13 @@ function project(r, i, admin, now) {
   view.field = field(q, i);
   a.deck = view.field?.deck ?? deck(q, i < 0 ? 0 : i);
   a.zone = mapKey(a.deck, c);
+  if (a.deck === "tunnels") a.resistance = q.votes[11];
+  if (c === 20 && a.stations)
+    a.links = a.stations.map(({ done, total }) => (!total ? "-" : done === total ? "1" : "0")).join("");
+  if (c === 21) {
+    const h = rescue(q);
+    a.links = [h.hospital, h.routes, h.tram].map(Number).join("");
+  }
   if (a.deck === "city") {
     a.news = q.votes[7];
     a.ally = q.votes[9];
@@ -997,7 +1006,7 @@ function project(r, i, admin, now) {
       neighbor: !here && !p.metNeighbor && a.deck === "city" ? neighbor(q, i)?.name : undefined,
       conversations: !here
         ? Object.fromEntries(
-            witnesses(deck(q, i), c)
+            witnesses(deck(q, i), c, q.votes[11])
               .map(([name]) => [name, p["note" + c + "-" + name]])
               .filter(([, line]) => line),
           )

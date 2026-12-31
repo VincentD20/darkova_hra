@@ -372,6 +372,15 @@ const council = [
     ],
   ],
 ];
+export const councilMembers = [
+  ["Jon", "Svoboda", 31, 13, 32, 14],
+  ["Leda", "Poznání", 33, 10, 34, 11],
+  ["Teren", "Bezpečí", 38, 9, 38, 10],
+  ["Arel", "Spravedlnost", 43, 10, 42, 11],
+  ["Oren", "Pokrok", 45, 13, 44, 14],
+  ["Sima", "Soucit", 44, 18, 43, 18],
+  ["Běla", "Jednota", 32, 18, 33, 18],
+];
 const decor = {
   hall: [
     ["notice", 26, 11, 0],
@@ -503,15 +512,7 @@ const decor = {
     ["orb", 63, 14],
     ["desk", 42, 4],
     ["lift", 40, 29],
-    ...[
-      [31, 13],
-      [33, 10],
-      [38, 9],
-      [43, 10],
-      [45, 13],
-      [44, 18],
-      [32, 18],
-    ].map(([x, y]) => ["chair", x, y]),
+    ...councilMembers.map(([, , x, y], seat) => ["chair", x, y, seat]),
   ],
 };
 const blockades = {
@@ -587,7 +588,7 @@ export function cityTile(key, x, y) {
 }
 
 // These are places, not mission gates. Their private accounts live on the server.
-export function witnesses(deck, ch) {
+export function witnesses(deck, ch, resistance) {
   if (deck === "hall")
     return [
       ["Zapisovatelka", 36, 23],
@@ -599,18 +600,15 @@ export function witnesses(deck, ch) {
       ["Rin", 37, 9],
     ];
   if (deck === "tunnels")
-    return [
-      ["Archivář", 58, 8],
-      ["Rin", 27, 6],
-      ["Mechanik", 62, 23],
-    ];
-  if (deck === "chamber")
-    return ch >= 17
-      ? [
-          ["Jon", 35, 16],
-          ["Leda", 46, 15],
-        ]
-      : [];
+    return [["Archivář", 58, 8], ...(resistance === "leave" ? [] : [["Rin", 27, 6]]), ["Mechanik", 62, 23]];
+  if (deck === "chamber") {
+    if (ch < 17) return [];
+    return councilMembers
+      .slice(0, ch === 17 ? 2 : 7)
+      .map(([name, value, , , x, y]) =>
+        name === "Leda" && ch >= 19 ? [name, 55, 15, value] : [name, x, y, value],
+      );
+  }
   return [
     ["Převozník", 6, 7],
     ["Pekařka", 19, 5],

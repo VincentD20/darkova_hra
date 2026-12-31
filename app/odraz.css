@@ -1241,3 +1241,23 @@ html[data-motion="off"] .odChild {
     min-height: 70px;
   }
 }
+.odNetwork {
+  padding-block: 5px;
+  border-block: 1px solid #82c8bc38;
+}
+.odNetwork div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 4px;
+}
+.odNetwork span {
+  color: #ffd090;
+}
+.odNetwork [data-link="1"] {
+  color: #90f4cf;
+}
+.odNetwork [data-link="0"] {
+  color: #ffab91;
+}

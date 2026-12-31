@@ -1004,3 +1004,78 @@ test("Mapa · sedm osobních setkání reaguje na obě volby a zůstává soukro
   }
   assert.equal(responses.size, 14);
 });
+
+test("Síň · všech sedm rozhovorů je dostupných, soukromých a Leda přejde k panelu", () => {
+  const { r, players, sync, act, explore, advance } = session(4);
+  while (r.shore.ch < 18) {
+    explore();
+    if (standard[r.shore.ch]) players.forEach((t) => act(t, "vote", standard[r.shore.ch]));
+    advance();
+  }
+  const t = players[0],
+    w = r.shore.walkers[0];
+  const seats = witnesses("chamber", 18);
+  assert.equal(seats.length, 7);
+  for (const [name, x, y] of seats) {
+    const goal = point([x, y]);
+    assert.ok(route(w, goal, "chamber").length);
+    Object.assign(w, goal);
+    act(t, "listen", name);
+    const line = sync(t).arc.mine.conversations[name];
+    assert.match(line, new RegExp("^" + name + " · .{20}"));
+    for (const other of [tv, host, players[1]]) assert.ok(!JSON.stringify(sync(other)).includes(line));
+  }
+  explore();
+  advance();
+  const [, x, y] = seats.find(([name]) => name === "Leda");
+  Object.assign(r.shore.walkers[0], point([x, y]));
+  assert.throws(() => act(t, "listen", "Leda"));
+  Object.assign(r.shore.walkers[0], point([55, 15]));
+  act(t, "listen", "Leda");
+  assert.match(sync(t).arc.mine.conversations.Leda, /jistá/);
+});
+test("Síť · opravené stanice a konečný přívod proudu mají odlišné stavy", () => {
+  for (const branch of ["relay", "hospital", "evac"]) {
+    const { r, players, sync, act, explore, advance } = emergency(4);
+    explore();
+    assert.equal(sync(tv).arc.links, "111");
+    for (const t of players) act(t, "vote", branch);
+    advance();
+    const h = rescue(r.shore);
+    const links = [h.hospital, h.routes, h.tram].map(Number).join("");
+    assert.equal(sync(tv).arc.links, links);
+    assert.equal(sync(players[0]).arc.links, links);
+    const t = players[0];
+    for (let i = 0; i < 2; i++) {
+      Object.assign(r.shore.walkers[0], sync(t).field.sites[0]);
+      act(t, "streetVisit", 0);
+    }
+    assert.equal(sync(t).field.deck, "chamber");
+    for (const [name, x, y] of witnesses("chamber", 21)) {
+      Object.assign(r.shore.walkers[0], point([x, y]));
+      act(t, "listen", name);
+    }
+    const replies = sync(t).arc.mine.conversations;
+    assert.match(replies.Sima, h.hospital ? /pípnutí/ : /dýchací vak/);
+    assert.match(replies.Teren, h.tram ? /Poslední vůz/ : /pražce/);
+    assert.match(replies.Běla, h.routes ? /Ozvali/ : /neodpovídá/);
+  }
+});
+test("Po rozpuštění buněk zůstane Rinův úkryt prázdný", () => {
+  for (const vote of ["free", "deny", "leave"]) {
+    const { r, players, act, sync, explore, advance } = session(4);
+    while (r.shore.ch < 12) {
+      explore();
+      if (standard[r.shore.ch])
+        players.forEach((t) => act(t, "vote", r.shore.ch === 11 ? vote : standard[r.shore.ch]));
+      advance();
+    }
+    players.forEach((t, i) => act(t, "route", i % 2));
+    act(host, "routes");
+    assert.equal(sync(tv).arc.resistance, vote);
+    Object.assign(r.shore.walkers[0], point([27, 6]));
+    const talk = () => act(players[0], "listen", "Rin");
+    if (vote === "leave") assert.throws(talk);
+    else assert.doesNotThrow(talk);
+  }
+});

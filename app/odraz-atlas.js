@@ -19,7 +19,7 @@ function locations(s) {
   if (job?.target)
     list.push({ ...job.target, id: "bread" + job.step, type: "person", tag: "Pekárna", name: job.name });
   if (a.ch > 0 && a.ch < 23)
-    for (const [name, x, y] of witnesses(a.deck, a.ch)) {
+    for (const [name, x, y, value] of witnesses(a.deck, a.ch, a.resistance)) {
       if (
         name === job?.name ||
         (name === "Ada" && a.ch === 2 && ["walking", "family", "patrol"].includes(a.escort))
@@ -30,7 +30,12 @@ function locations(s) {
         id: name,
         type: "person",
         personal: a.mine?.neighbor === name,
-        tag: a.mine?.neighbor === name ? "Osobní" : a.mine?.conversations?.[name] ? "Osloveno" : "Rozhovor",
+        tag:
+          a.mine?.neighbor === name
+            ? "Osobní"
+            : a.mine?.conversations?.[name]
+              ? "Osloveno"
+              : (value ?? "Rozhovor"),
         name,
       });
     }
@@ -131,7 +136,16 @@ export default function Atlas({ s, go }) {
           onLostPointerCapture={() => (drag.current = null)}
           onWheel={(e) => center(x, y, z * (e.deltaY < 0 ? 1.2 : 0.83))}
         >
-          <CityMap zone={a.zone} ch={a.ch} small news={a.news} ally={a.ally} bread={a.bread} />
+          <CityMap
+            zone={a.zone}
+            ch={a.ch}
+            links={a.links}
+            resistance={a.resistance}
+            small
+            news={a.news}
+            ally={a.ally}
+            bread={a.bread}
+          />
           {path.length > 1 && (
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               <polyline
@@ -187,6 +201,19 @@ export default function Atlas({ s, go }) {
           <small>
             {cityNames[a.deck]} · {tagline}
           </small>
+          {a.links && (
+            <div className="odNetwork">
+              <small>{a.ch === 21 ? "Po přesměrování proudu" : "Místní opravy"}</small>
+              <div>
+                {["VITRA", "LUMEN", "NEXUM"].map((name, i) => (
+                  <span key={name} data-link={a.links[i]}>
+                    {a.links[i] === "1" ? "✓" : a.links[i] === "-" ? "·" : "×"} {name}
+                  </span>
+                ))}
+              </div>
+              {a.links.includes("-") && <small>· Řeší místní tým</small>}
+            </div>
+          )}
           {dest && (
             <>
               <strong style={{ color: colors[dest.type] }}>{dest.name}</strong>

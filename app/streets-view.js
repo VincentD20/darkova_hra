@@ -36,7 +36,7 @@ export default function Streets({s,act,movement,posting,error,waypoint}) {
   const [compact,fold]=useState(false);
   const [picked,pick]=useState(0);
   const [speaker,ask]=useState(null);
-  const nearby=s.arc&&me?witnesses(s.field.deck,s.arc.ch).filter(([name,x,y])=>
+  const nearby=s.arc&&me?witnesses(s.field.deck,s.arc.ch,s.arc.resistance).filter(([name,x,y])=>
     !(name==="Ada"&&s.arc.ch===2&&["walking","family","patrol"].includes(s.arc.escort))&&
     inReach(me,point([x,y]),s.field.zone)):[];
   const talking=speaker&&nearby.some(([name])=>name===speaker);

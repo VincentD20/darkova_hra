@@ -804,7 +804,7 @@ export function chapter(q) {
     ],
     [
       "shift",
-      "Leda vstává. „Ukonči experiment. Znič systém, který jsme vytvořili.“ Myslí tím společenský řád. HARMONY ve jménu bezpečí odpojuje úřady i s jejich rozvody. Jonův povel k návratu selže.",
+      "Leda položí dlaň na nouzový panel. „Ukonči experiment. Znič systém, který jsme vytvořili.“ Myslí tím společenský řád. HARMONY ve jménu bezpečí odpojuje úřady i s jejich rozvody. Jonův povel k návratu selže.",
     ],
     [
       "night",
@@ -980,7 +980,55 @@ export function bakery(q) {
 export function bakeryReply(step) {
   return errands[step][3];
 }
+function founderAt(name, q) {
+  const { ch, votes: v } = q;
+  if (ch === 18 || ch === 19) {
+    return {
+      Jon: "Před dveřmi jsem si říkal, že vám řeknu všechno. A pak jsem vás viděl a začal jsem se obhajovat.",
+      Leda:
+        ch === 19
+          ? "Tady jsem poprvé slyšela její hlas. Teď se mě ptá, jestli jsem si jistá. Nejsem."
+          : "Nechala jsem si váš první záznam přehrát beze zvuku. Až tehdy jsem si všimla, jak dlouho jste na sebe čekali.",
+      Teren:
+        v[14] === "grid"
+          ? "Na rozvodně ještě svítí kontrolka. Vidíš? Pořád máme něco, co můžeme ovládat rukou."
+          : "Chtěl jsem si ten dopis z archivu přečíst. Teď ho držím a počítám, kolik světel už pod námi zhaslo.",
+      Arel: "Tady je můj podpis. Každý z nás sedmi může experiment ukončit. Vás jsem sepsat vlastní podmínky nenechal.",
+      Oren: "Polož dlaň na opěradlo. Cítíš to? Takhle vibruje celý dům, když si HARMONY přestavuje síť.",
+      Sima: "U každé schránky je tlačítko pro případ, že se člověk probudí sám. Jako první jsem ho hledala já.",
+      Běla: "Naše první jednání trvalo tři dny. Dnes stačí, aby jeden člověk došel k tomu panelu.",
+    }[name];
+  }
+  if (ch < 20) return;
+  const h = ch >= 21 ? rescue(q) : null;
+  return {
+    Jon: "Zkouším to znovu. Můj hlas poznává. Jen ten povel k návratu už nepřijme.",
+    Leda: "Chtěla jsem, aby přestala lidem plánovat život. Když začaly mizet nemocnice, ještě jsem na ni křičela, že tohle jsem neřekla.",
+    Teren: !h
+      ? "Vezměte výtah. Nahoře se ve vozech tísní celé rodiny."
+      : h.tram
+        ? "Poslední vůz právě dojel. Řidič mi četl jména dětí, dokud je všechny nepředal rodičům."
+        : "Nechali vozy stát. Šel jsem s nimi po vysílačce od pražce k pražci. U mostu se mi ztratili.",
+    Arel: "Pořád nám nabízí potvrdit, že jsme jednali v mezích zákona. Já ten zákon psal. Jakou má takové potvrzení cenu?",
+    Oren: "Přestřihl jsem kabel a ona poslala stejný příkaz po kolejích. Musíte až k jádru.",
+    Sima: !h
+      ? "Z operačního sálu mě prosí o proud. Prosím, zjistěte, jestli mají zálohu."
+      : h.hospital
+        ? "Slyšíš to pípnutí? Před chvílí tam bylo jen ticho. Už zase vidím jeho tep."
+        : "Sál je bez proudu. Sestra mačká dýchací vak ručně. Počítám s ní, aby v tom nebyla sama.",
+    Běla: !h
+      ? "Na druhém břehu nevědí, odkud to přišlo. Potřebují slyšet náš hlas."
+      : h.routes
+        ? "Ozvali se z druhého břehu. Požádali nás, ať chvíli jen posloucháme. Tak jsem vypnula překladač."
+        : "Měla jsem jim dát vědět, až bude po všem. Pořád mačkám vysílač, i když už nikdo neodpovídá.",
+  }[name];
+}
 export function testimonyAt(name, ch, role, q = {}) {
+  if (ch >= 18 && q.votes && founders.some(([n]) => name === n)) return founderAt(name, q);
+  if (name === "Rin" && ch >= 12)
+    return q.votes?.[11] === "free"
+      ? "Dnes přišli jen tři. Víš, jak se mi ulevilo, když se čtvrtý omluvil a nikdo pro něj nešel?"
+      : "Na zdi pořád svítí jejich jména. Stačí se podívat a vím, kdo se dneska nedostal domů.";
   const v = q.votes ?? {};
   if (ch >= 8 && name === "Pekařka") {
     if (q.bread === 3)

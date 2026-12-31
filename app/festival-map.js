@@ -88,7 +88,7 @@ export default function FestivalMap({ s, onTarget, near, onReel, children }) {
               "px)",
           }}
         >
-          {s.arc ? <CityMap zone={zone} ch={s.arc.ch} news={s.arc.news} ally={s.arc.ally} bread={s.arc.bread} escort={s.arc.ch===2&&["walking","family","patrol"].includes(s.arc.escort)}/> : origin ? (
+          {s.arc ? <CityMap zone={zone} ch={s.arc.ch} links={s.arc.links} resistance={s.arc.resistance} news={s.arc.news} ally={s.arc.ally} bread={s.arc.bread} escort={s.arc.ch===2&&["walking","family","patrol"].includes(s.arc.escort)}/> : origin ? (
             <Origin />
           ) : archive ? (
             <>

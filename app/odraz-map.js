@@ -1,3 +1,4 @@
+import { EmergencyServices, Seat, Capsule, CouncilFloor, Conduits } from "./odraz-interiors";
 import { Forum, NoticeStand } from "./odraz-hall";
 import { Auditorium, Projector, Seats } from "./odraz-cinema";
 import { Equipment } from "./odraz-room";
@@ -189,26 +190,6 @@ function Prop({ type, index }) {
           </g>
         ))}
         <path d="M-42 -38H42" stroke="#e6c497" strokeWidth="6" />
-      </g>
-    );
-  if (type === "pod")
-    return (
-      <g stroke="#9cdedf" strokeWidth="2">
-        <rect x="-16" y="-44" width="32" height="53" rx="14" fill="#182f45" />
-        <rect x="-11" y="-40" width="22" height="41" rx="10" fill="#438898" />
-        <circle cy="-29" r="6" fill="#133547" />
-        <path d="M-7 -8V-19Q0 -24 7 -19V-8" fill="#20334d" />
-        <path d="M-8 -33V-15" stroke="#ddfffb" />
-      </g>
-    );
-  if (type === "chair")
-    return (
-      <g stroke="#c79b75" strokeWidth="2">
-        <ellipse rx="22" ry="14" fill="#322441" />
-        <rect x="-16" y="-29" width="32" height="29" rx="7" fill="#533754" />
-        <text y="-9" textAnchor="middle" fill="#ffdc8d" stroke="none" fontSize="19">
-          {["◉", "△", "◇", "◎", "✦", "♧", "∞"][index - 10]}
-        </text>
       </g>
     );
   return (
@@ -512,7 +493,7 @@ export function Citizen({ i, child }) {
     </g>
   );
 }
-function Below({ base }) {
+function Below({ base, resistance, ch }) {
   const tunnel = base === "tunnels";
   const fixtures = tunnel
     ? [
@@ -548,6 +529,19 @@ function Below({ base }) {
       ))}
       {tunnel ? (
         <g transform={stamp(29, 6)}>
+          <path
+            d="M-173 -70Q-43 -17 104 -76T254 -68M-161 -66Q-91 -28 0 -73"
+            fill="none"
+            stroke="#181826"
+            strokeWidth="7"
+          />
+          {[-102, 90, 183].map((x) => (
+            <g key={x} transform={"translate(" + x + " -53)"}>
+              <circle r="26" fill="#ffb951" opacity={resistance === "leave" ? 0 : 0.14} />
+              <path d="M-10 0L-6 -9H6L10 0Z" fill="#101825" />
+              <circle cy="3" r="6" fill={resistance === "leave" ? "#665750" : "#ffdd9e"} />
+            </g>
+          ))}
           <rect
             x="-62"
             y="-48"
@@ -558,15 +552,34 @@ function Below({ base }) {
             stroke="#ffbf78"
             strokeWidth="3"
           />
-          <path
-            d="M-50 -37L-9 -23L18 -39L44 -19L11 -5L-9 -23L-41 -1"
-            stroke="#ff7c68"
-            fill="none"
-            strokeWidth="2"
-          />
-          {[-41, -9, 12, 34].map((x, i) => (
-            <rect key={i} x={x} y={i % 2 ? -21 : -39} width="12" height="16" fill="#ffda90" />
-          ))}
+          {resistance === "leave" ? (
+            <path d="M-38 -34L34 -7M-34 -8L34 -34" stroke="#976b65" strokeWidth="4" />
+          ) : (
+            <>
+              <path
+                d="M-50 -37L-9 -23L18 -39L44 -19L11 -5L-9 -23L-41 -1"
+                stroke={resistance === "free" ? "#8feac8" : "#ff7c68"}
+                fill="none"
+                strokeWidth="2"
+              />
+              {[-41, -9, 12, 34].map((x, i) => (
+                <rect key={i} x={x} y={i % 2 ? -21 : -39} width="12" height="16" fill="#ffda90" />
+              ))}
+            </>
+          )}
+          {resistance && (
+            <text
+              y="-60"
+              x="125"
+              fill="#fff1d2"
+              fontSize="13"
+              stroke="#14182b"
+              strokeWidth="5"
+              paintOrder="stroke"
+            >
+              {{ leave: "ODPOJENO", free: "DOBROVOLNÍCI", deny: "SÍŤ AKTIVNÍ" }[resistance]}
+            </text>
+          )}
         </g>
       ) : (
         <g transform={stamp(63, 14)}>
@@ -576,7 +589,7 @@ function Below({ base }) {
               d="M0 -47V-94L23 -118"
               transform={"rotate(" + (k * 360) / 7 + ")"}
               fill="none"
-              stroke="#83e9e1"
+              stroke={ch >= 20 ? "#ff9672" : "#83e9e1"}
               strokeWidth="3"
             />
           ))}
@@ -674,7 +687,17 @@ function Neighbors({ ch, bread, news, ally }) {
     </>
   );
 }
-const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = false, escort = false }) {
+const CityMap = memo(function CityMap({
+  zone,
+  ch,
+  links,
+  resistance,
+  news,
+  ally,
+  bread,
+  small = false,
+  escort = false,
+}) {
   const { base, shapes, edges, walls, items, closures } = cityPlan(zone);
   const sea = base === "city",
     id = small ? "pocket" : "main",
@@ -780,6 +803,8 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
       {base === "chamber" && (
         <>
           <Emblem x={38} y={15} r={130} />
+          <CouncilFloor ch={ch} />
+          {ch === 21 && links && <Conduits links={links} />}
           <Emblem x={63} y={14} r={101} />
         </>
       )}
@@ -794,12 +819,16 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
             <Emblem x={39} y={17} r={64} />
           </>
         ) : (
-          <Below base={base} />
+          <Below base={base} resistance={resistance} ch={ch} />
         ))}
-      {(sea || !small) &&
+      {(sea || base === "chamber" || base === "tunnels" || !small) &&
         items.map(([type, x, y, role], k) => (
           <g key={k} transform={stamp(x, y)}>
-            {type === "notice" ? (
+            {type === "pod" ? (
+              <Capsule open={ch >= 17} index={k} />
+            ) : type === "chair" ? (
+              <Seat index={role} />
+            ) : type === "notice" ? (
               <NoticeStand side={role} />
             ) : type === "seats" ? (
               <Seats />
@@ -815,7 +844,7 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
             )}
           </g>
         ))}
-      {fall && !small && (
+      {fall && (
         <g pointerEvents="none">
           <path d={walls} fill="#10132e" opacity=".27" />
           {closures.map(([x, y, r, b]) => (
@@ -834,21 +863,45 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
             [12, 17],
             [65, 6],
             [60, 29],
-          ].map(([x, y]) => (
-            <g key={x} transform={stamp(x, y)}>
-              <circle r="50" fill="#832e271f" stroke="#ff9564" strokeDasharray="9 10" strokeWidth="4" />
-              <path d="M-39 38H39L27 47H-27Z" fill="#ffbd72" stroke="#361932" strokeWidth="3" />
-            </g>
-          ))}
+          ].map(([x, y], i) => {
+            const on = links?.[i] === "1",
+              local = links?.[i] === "-",
+              color = on ? "#7af5ce" : local ? "#ffcf85" : "#ff9564";
+            return (
+              <g key={x} transform={stamp(x, y)}>
+                {on && <ellipse rx="105" ry="76" fill={"url(#" + id + "light)"} />}
+                <circle
+                  r="50"
+                  fill="#832e271f"
+                  stroke={color}
+                  strokeDasharray={on ? "" : "9 10"}
+                  strokeWidth="4"
+                />
+              </g>
+            );
+          })}
+          <EmergencyServices links={links} ch={ch} />
         </g>
       )}
       {sea && ch >= 8 && !small && <Neighbors {...{ ch, news, ally, bread }} />}
       {!small &&
-        witnesses(base, ch).map(
+        witnesses(base, ch, resistance).map(
           ([name, x, y], k) =>
             !(escort && name === "Ada") && (
               <g key={name} transform={stamp(x, y)}>
                 <Citizen i={k + 1} child={name === "Ada"} />
+                {base === "chamber" && (
+                  <text
+                    y="21"
+                    fontSize="14"
+                    fill="#ffedbd"
+                    stroke="#1b1933"
+                    strokeWidth="5"
+                    paintOrder="stroke"
+                  >
+                    {name}
+                  </text>
+                )}
                 <circle cy="-61" r="11" fill="#133452" stroke="#90f7cc" strokeWidth="2" />
                 <text y="-57" fill="#bcffed" fontSize="12">
                   ···
@@ -874,6 +927,7 @@ const CityMap = memo(function CityMap({ zone, ch, news, ally, bread, small = fal
         </g>
       ))}
       {places[base].map(([label, x, y], k) => {
+        if (fall && label === "STUDIO 07") return null;
         if (hall && !small && ch === 9 && k < 2) return null;
         if (small && sea && ![0, 2, 4, 7, 8, 10].includes(k)) return null;
         const w = label.length * 9 + 29;
