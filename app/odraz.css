@@ -191,11 +191,106 @@ main.shore.od {
   background: var(--gold);
   color: #11202c;
 }
-.od[data-act="2"] .streets .map {
-  filter: saturate(0.8);
+.od[data-city] {
+  --signal: #94efdd;
+  --panel: #0c3038;
 }
-.od[data-act="3"] .streets .map {
-  filter: saturate(0.67) brightness(0.83);
+.od[data-city="split"] {
+  --signal: #ffce86;
+  --panel: #392d31;
+}
+.od[data-city="founders"] {
+  --signal: #c8c0ff;
+  --panel: #24233e;
+}
+.od[data-city="emergency"] {
+  --signal: #ffb097;
+  --panel: #401f2b;
+}
+.od[data-city="local"] {
+  --signal: #f0dda7;
+  --panel: #303037;
+}
+.od[data-city] .streetGoal:has(.odFold) {
+  background: linear-gradient(112deg, var(--panel), #0b1928f5);
+  border-left: 4px solid var(--signal);
+}
+.od[data-city] .odLocation {
+  color: var(--signal);
+}
+.od[data-city] .odTerminal {
+  border-color: var(--signal);
+}
+.od[data-city] .odTerminal .odRow:nth-child(2) button[aria-pressed="true"] {
+  background: var(--signal);
+  color: #11202c;
+}
+.od[data-city][data-street] .shBar .odMapKey {
+  border-color: var(--signal);
+  color: var(--signal);
+  background: var(--panel);
+}
+.odReport {
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(130deg, var(--panel), #081421);
+  border-top: 2px solid var(--signal);
+  text-align: left;
+}
+.od .odReport h2 {
+  margin: 4px 0;
+  color: var(--signal);
+  font-size: 22px;
+}
+.od .odReport p {
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.od .odReport small {
+  color: var(--signal);
+}
+.odReport ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.odReport li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  border-top: 1px solid #ffffff24;
+  padding: 8px 0;
+  font-size: 14px;
+  color: #ffcf83;
+}
+.odReport li[data-link="1"] {
+  color: #8bf2cc;
+}
+.odReport li[data-link="0"] {
+  color: #ffb39e;
+}
+.od .odTerminal .odReport b {
+  font-size: inherit;
+  line-height: 1.35;
+  color: #fff2d6;
+}
+.odReport summary {
+  cursor: pointer;
+  color: var(--signal);
+  font-size: 15px;
+  padding: 10px 0;
+}
+.odReport > details {
+  padding-top: 4px;
+  border-top: 1px solid #ffffff24;
+}
+.odNetwork div {
+  flex-wrap: wrap;
 }
 @media (max-width: 620px) {
   .od .odRoles {
@@ -1831,5 +1926,45 @@ html[data-motion="off"] .odFrame[data-alternate="no"] .odSecond {
   }
   75% {
     transform: rotate(-34deg);
+  }
+}
+
+@media (max-width: 540px) {
+  .od .odTerminal:not([data-atlas]) {
+    padding: 10px;
+  }
+  .od .odTerminal:not([data-atlas]) > .odRow:first-child {
+    justify-content: space-between;
+    margin: 0 auto 8px;
+    gap: 4px;
+  }
+  .od .odTerminal:not([data-atlas]) > .odRow:first-child small {
+    letter-spacing: 0.04em;
+    font-size: 11px;
+  }
+  .od .odTerminal:not([data-atlas]) > .odRow:first-child button {
+    font-size: 13px;
+    padding: 7px 10px;
+    min-height: 40px;
+  }
+  .od .odTerminal:not([data-atlas]) > .odRow:nth-child(2) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+    margin: 6px auto;
+  }
+  .od .odTerminal:not([data-atlas]) > .odRow:nth-child(2) button {
+    grid-column: span 3;
+    padding: 6px 1px;
+    font-size: 12px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .od .odTerminal:not([data-atlas]) > .odRow:nth-child(2) button:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+  .od .odReport {
+    padding: 12px;
+    margin: 10px 0;
   }
 }

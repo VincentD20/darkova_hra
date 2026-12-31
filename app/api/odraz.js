@@ -922,6 +922,28 @@ function project(r, i, admin, now) {
     dedication: c === 0 || c === 23 ? q.dedication : undefined,
     ready: locked(q),
   });
+  if (c > 0 && c < 23 && !q.casting) {
+    a.bulletin = {};
+    for (const [chapter, label] of [
+      [7, "Spisy"],
+      [9, "Správa města"],
+      [11, "Odpor"],
+      [14, "Záložní zdroj"],
+      [21, "Jádro"],
+    ]) {
+      if (c > chapter && q.votes[chapter]) a.bulletin[label] = q.votes[chapter];
+    }
+    if (c >= 21 || (c === 20 && q.cut)) {
+      const h = rescue(q);
+      const line = q.votes[20];
+      a.feeds = [
+        line === "hospital" ? line : !h.hospital ? "off" : h.voss ? "voss" : "union",
+        line === "relay" ? line : h.routes ? "volunteers" : "off",
+        h.tram ? "evac" : "off",
+      ];
+      a.links = a.feeds.map((source) => (source === "off" ? "0" : "1")).join("");
+    }
+  }
   if (q.cut) {
     if (i >= 0 && (q.cut === "test" || q.cut === "voss")) {
       const who = cast[q.roles[i]];
@@ -1020,10 +1042,7 @@ function project(r, i, admin, now) {
   if (a.deck === "tunnels") a.resistance = q.votes[11];
   if (c === 20 && a.stations)
     a.links = a.stations.map(({ done, total }) => (!total ? "-" : done === total ? "1" : "0")).join("");
-  if (c === 21) {
-    const h = rescue(q);
-    a.links = [h.hospital, h.routes, h.tram].map(Number).join("");
-  }
+
   if (a.deck === "city") {
     a.news = q.votes[7];
     a.ally = q.votes[9];

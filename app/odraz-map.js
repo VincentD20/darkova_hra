@@ -94,10 +94,16 @@ function Tree({ x = 0, y = 0 }) {
     </g>
   );
 }
-function Building({ type }) {
+function Building({ type, ch, index, ally }) {
   const high = type === "tower",
     cafe = type === "cafe",
     h = high ? 100 : 52;
+  const backup = high && ally === "voss" && index % 2 === 0;
+  const lit = (i, j) =>
+    ch < 8 ||
+    (ch < 20 && (index + i * 3 + j) % (ch < 14 ? 4 : 2) !== 0) ||
+    (ch < 20 && backup) ||
+    (!high && j === 1 && i === 1);
   const tone = high ? "#254861" : cafe ? "#a84c45" : "#b4664d";
   return (
     <g stroke="#203343" strokeWidth="2.5" strokeLinejoin="round">
@@ -114,7 +120,7 @@ function Building({ type }) {
               width="13"
               height="10"
               rx="2"
-              fill={high ? "#87d8cf" : i === 1 && j === 0 ? "#598893" : "#ffcd84"}
+              fill={!lit(i, j) ? "#213444" : high ? "#87d8cf" : i === 1 && j === 0 ? "#598893" : "#ffcd84"}
               stroke="none"
             />
           ))}
@@ -135,9 +141,9 @@ function Building({ type }) {
     </g>
   );
 }
-function Prop({ type, index }) {
+function Prop({ type, index, ch, ally, links }) {
   if (type === "tree") return <Tree />;
-  if (["tower", "home", "cafe"].includes(type)) return <Building type={type} />;
+  if (["tower", "home", "cafe"].includes(type)) return <Building {...{ type, ch, index, ally }} />;
   if (type === "solar")
     return (
       <g stroke="#183848" strokeWidth="3">
@@ -154,7 +160,7 @@ function Prop({ type, index }) {
         <path d="M-15 -9V-38H15V-9Q0 3 -15 -9" fill="#25495d" />
         <ellipse rx="16" ry="9" cy="-36" fill="#b9fff0" />
         <path d="M-12 -17Q0 -11 12 -17M-12 -24Q0 -18 12 -24" stroke="#49cfc5" fill="none" strokeWidth="3" />
-        {type !== "pool" && (
+        {type !== "pool" && ch < 20 && (
           <g className="odOrb">
             <circle cy="-53" r="13" fill="#fff5be" />
             <circle cy="-53" r="21" fill="none" stroke="#72e9e9" strokeDasharray="9 3" />
@@ -167,7 +173,17 @@ function Prop({ type, index }) {
       <g stroke="#182f43" strokeWidth="3">
         <rect x="-53" y="-31" width="106" height="39" rx="16" fill="#dd9c65" />
         <rect x="-51" y="-37" width="102" height="30" rx="13" fill="#ffe6aa" />
-        <rect x="-47" y="-30" width="94" height="18" rx="8" fill="#267989" />
+        <rect
+          x="-47"
+          y="-30"
+          width="94"
+          height="18"
+          rx="8"
+          fill={ch < 8 ? "#267989" : ch >= 21 && links?.[2] === "1" ? "#ffdb86" : "#26384c"}
+        />
+        {ch >= 8 && !(ch >= 21 && links?.[2] === "1") && (
+          <path d="M-44 -24h10M34 -24h10" stroke="#ff8866" strokeWidth="5" />
+        )}
         <path d="M-30 -30V-12M-12 -30V-12M12 -30V-12M30 -30V-12" stroke="#ffedc5" />
       </g>
     );
@@ -840,7 +856,7 @@ const CityMap = memo(function CityMap({
                 <Equipment role={role} />
               </g>
             ) : (
-              <Prop type={type} index={k} />
+              <Prop type={type} index={k} ch={ch} ally={ally} links={links} />
             )}
           </g>
         ))}
@@ -909,6 +925,32 @@ const CityMap = memo(function CityMap({
               </g>
             ),
         )}
+      {zone === "citySplit" && !small && (
+        <g transform={stamp(39, 17)}>
+          {[-1, 1].map((side) => (
+            <g key={side} transform={`translate(${side * 93} 0)`}>
+              <path d="M-12 -37V32M12 -37V32" stroke="#213145" strokeWidth="7" />
+              <rect
+                x="-22"
+                y="-31"
+                width="44"
+                height="54"
+                rx="6"
+                fill="#352936"
+                stroke="#ffd798"
+                strokeWidth="3"
+              />
+              <path
+                d="M-20 -17l12 -12m-12 35l34 -34M-9 20l29 -29M14 20l6 -6"
+                stroke="#ffac68"
+                strokeWidth="6"
+              />
+              <circle cy="-40" r="13" fill="#ffa74a" opacity=".3" />
+              <circle cy="-40" r="6" fill="#ffdd86" />
+            </g>
+          ))}
+        </g>
+      )}
       {closures.map(([x, y, r, b]) => (
         <g key={x} transform={stamp((x + r) / 2, (y + b) / 2)}>
           <rect

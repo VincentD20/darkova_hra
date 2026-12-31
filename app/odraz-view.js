@@ -1,3 +1,4 @@
+import { cityNews, cityPhase, services, feed } from "./odraz-city";
 import { Era } from "./odraz-motion";
 import { Screen, Archive } from "./odraz-film";
 import { filmFor } from "./odraz-cuts";
@@ -93,6 +94,59 @@ function Progress({ a }) {
     </div>
   );
 }
+function CityReport({ a }) {
+  const events = cityNews(a);
+  const [phase, label] = cityPhase(a.ch);
+  return (
+    <section className="odReport" aria-label="Stav města">
+      <small>
+        Den {a.day} · {a.act}
+      </small>
+      <h2>{label}</h2>
+      <p>
+        {a.ch === 20 && !a.feeds
+          ? "Oprava připraví stanici k provozu. O přívodu proudu rozhodnete společně po opravách."
+          : a.feeds
+            ? "Které služby mají proud a odkud?"
+            : phase === "split"
+              ? "Průchod přes střed města je uzavřený. Mapa vede kolem zábran."
+              : phase === "founders"
+                ? "Otevřel se přístup do komplexu Vyvolených."
+                : "HARMONY doporučuje trasu. Po městě můžeš jít i vlastní cestou."}
+      </p>
+      {a.links && (
+        <ul>
+          {services.map((name, i) => {
+            const station = a.stations?.[i];
+            const status = a.feeds
+              ? feed[a.feeds[i]]
+              : !station?.total
+                ? "Řeší místní tým"
+                : station.done === station.total
+                  ? "Opraveno"
+                  : "Opravy · " + station.done + "/" + station.total;
+            return (
+              <li key={name} data-link={a.links[i]}>
+                <b>{name}</b>
+                <span>{status}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {events.length > 0 && (
+        <details>
+          <summary>Dopady rozhodnutí · {events.length}</summary>
+          {events.map(([title, text]) => (
+            <p key={title}>
+              <b>{title}</b> · {text}
+            </p>
+          ))}
+        </details>
+      )}
+    </section>
+  );
+}
 function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
   const ref = useRef(null);
   const player = s.players[s.me];
@@ -114,7 +168,7 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
       onCancel={() => show(null)}
     >
       <div className="odRow">
-        <small>{panel === "Mapa" ? "Mapa · " + a.mission : "Metropolis　/　" + s.code}</small>
+        <small>{panel === "Mapa" ? "Mapa · " + a.mission : "Metropolis · " + s.code}</small>
         <button onClick={() => show(null)}>Zavřít ×</button>
       </div>
       <div className="odRow">
@@ -178,6 +232,7 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
       )}
       {panel === "Deník" && (
         <>
+          {a.bulletin && <CityReport a={a} />}
           {a.clips?.length && <Archive clips={a.clips} read={read} />}
           {m && (
             <>
@@ -1120,6 +1175,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
   return (
     <main
       className="shore od"
+      data-city={a.bulletin ? cityPhase(a.ch)[0] : undefined}
       data-act={a.number > 6 ? 3 : a.number > 3 ? 2 : 1}
       data-street={street && !s.paused ? "" : undefined}
       data-film={a.cut && !s.paused ? "" : undefined}

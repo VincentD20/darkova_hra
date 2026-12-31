@@ -1236,3 +1236,43 @@ test("Vzpomínky · telefon ukáže jen vlastní volbu, televize ani hostitel ž
   }
   assert.equal(r.shore.ch, 18);
 });
+test("Stav města · deník zachová poslední známý stav a neprozradí budoucí události", () => {
+  const { r, players, act, explore, advance, sync } = session(1);
+  const player = players[0];
+  for (let i = 1; i <= 22; i++) {
+    const a = sync(player).arc;
+    assert.equal(Object.keys(a.bulletin).length, [7, 9, 11, 14, 21].filter((k) => i > k).length);
+    if (i < 21) assert.equal(a.feeds, undefined);
+    else {
+      assert.deepEqual(a.feeds, ["off", "relay", "off"]);
+      assert.equal(a.links, "010");
+    }
+    if (i === 22) break;
+    explore();
+    if (standard[i]) act(player, "vote", standard[i]);
+    if (i === 20) {
+      assert.equal(sync(player).arc.feeds, undefined);
+      act(player, "ready");
+      assert.deepEqual(sync(player).arc.feeds, ["off", "relay", "off"]);
+    }
+    advance();
+  }
+});
+test("Stav města · přívod proudu je stejný pro celou skupinu a zohledňuje pomoc spojenců", () => {
+  const { r, players, act, explore, advance, sync } = emergency(4);
+  explore();
+  players.forEach((t) => act(t, "vote", "evac"));
+  advance();
+  for (const [ally, source] of [
+    ["union", "union"],
+    ["voss", "voss"],
+    ["town", "off"],
+  ]) {
+    r.shore.votes[9] = ally;
+    for (const t of [...players, tv, host]) assert.deepEqual(sync(t).arc.feeds, [source, "off", "evac"]);
+  }
+  r.shore.reunion = "family";
+  assert.deepEqual(sync(tv).arc.feeds, ["off", "volunteers", "evac"]);
+  r.shore.votes[9] = "union";
+  assert.deepEqual(sync(tv).arc.feeds, ["union", "off", "evac"]);
+});

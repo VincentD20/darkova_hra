@@ -203,11 +203,11 @@ export default function Atlas({ s, go }) {
           </small>
           {a.links && (
             <div className="odNetwork">
-              <small>{a.ch === 21 ? "Po přesměrování proudu" : "Místní opravy"}</small>
+              <small>{a.feeds ? "Napájení po hlasování" : "Místní opravy"}</small>
               <div>
-                {["VITRA", "LUMEN", "NEXUM"].map((name, i) => (
+                {["Nemocnice", "Vysílač", "Tramvaje"].map((name, i) => (
                   <span key={name} data-link={a.links[i]}>
-                    {a.links[i] === "1" ? "✓" : a.links[i] === "-" ? "·" : "×"} {name}
+                    {a.links[i] === "1" ? "✓" : a.links[i] === "-" ? "·" : a.feeds ? "×" : "○"} {name}
                   </span>
                 ))}
               </div>
