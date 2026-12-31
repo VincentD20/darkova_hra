@@ -1,5 +1,5 @@
 import { questions } from "./odraz-questions.js";
-import { reelKey } from "../odraz-cuts.js";
+import { reelKey, filmFor } from "../odraz-cuts.js";
 import {
   helpSite,
   onDetour,
@@ -90,7 +90,8 @@ function enter(q, ch) {
   const n = q.roles.length;
   Object.assign(q, {
     ch,
-    step: "odraz-" + ch,
+    step: "odraz-" + ch + (q.epoch ? "-" + q.epoch : ""),
+    checkpoints: ch >= 1 && ch <= 22 ? [...(q.checkpoints ?? []), ch] : q.checkpoints,
     revision: q.revision + 1,
     ready: {},
     legs: {},
@@ -446,6 +447,7 @@ function power(q, i) {
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
   if (working(q, i)) return jobs[k].hint;
   if (q.ch === 1) return cast[k].insight;
+  if (q.task?.order && [3, 11, 12].includes(q.ch)) return;
   if (k === 1 && q.task?.order)
     return (
       "Časová osa · " +
@@ -941,6 +943,9 @@ function project(r, i, admin, now) {
     casting: q.casting,
     clips: q.clips?.length ? [...q.clips] : undefined,
     cut: q.cut,
+    filmScene: q.cut ? filmFor(q.cut) : undefined,
+    clipTitles: q.clips?.length ? q.clips.map(key => filmFor(key).title) : undefined,
+    checkpoints: q.paused && (admin || r.solo) && c < 23 ? q.checkpoints : undefined,
     shared: q.shared,
     history: q.history,
     contest: q.contest,
@@ -1278,5 +1283,8 @@ export function odraz(r, b, now = Date.now()) {
       if (q.recent.length > 96) q.recent.shift();
     }
   } else check(["sync", "sail", "move"].includes(action) || (r.solo && action === "create"));
-  return project(r, i, admin, now);
+  const view = project(r, i, admin, now);
+  if (action === "sync" && typeof b.replay === "string" && q.clips?.includes(b.replay))
+    view.arc.replay = filmFor(b.replay);
+  return view;
 }

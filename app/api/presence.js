@@ -1,3 +1,4 @@
+import { mergeMotion } from "./checkpoints.js";
 // A heartbeat may coincide with another player joining, moving or changing
 // their ready state. Update just this timestamp in the current DB row.
 export async function saveHeartbeat(db, code, player, index, phase) {
@@ -26,9 +27,9 @@ export async function snapshot(db, code, token, run) {
           'script',case when state#>>'{shore,step}'='credits' then state#>'{family,script}' end
         )) when state ? 'party' then '{"party":{}}'::jsonb else '{}'::jsonb end
       else state
-    end as state from public.metropolis where code=${code}`;
+    end as state, motion from public.metropolis where code=${code}`;
   if (!row) throw Error("Místnost nenalezena.");
-  const r = row.state;
+  const r = mergeMotion(row);
   const index = r.players.findIndex((p) => p.token === token);
   const player = r.players[index];
   const previous = player?.last;

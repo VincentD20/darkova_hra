@@ -1,7 +1,7 @@
 import { cityNews, cityPhase, services, feed } from "./odraz-city";
 import { Era } from "./odraz-motion";
 import { Screen, Archive } from "./odraz-film";
-import { filmFor } from "./odraz-cuts";
+
 import { Sunset } from "./odraz-sunset";
 import Station from "./odraz-rescue";
 import { Register, Editions } from "./odraz-hall";
@@ -242,7 +242,7 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
       {panel === "Deník" && (
         <>
           {a.bulletin && <CityReport a={a} />}
-          {a.clips?.length && <Archive clips={a.clips} read={read} />}
+          {a.clips?.length && <Archive key={s.shore.step} s={s} read={read} />}
           {m && (
             <>
               <h2>
@@ -538,6 +538,64 @@ function Bypass({ act }) {
     </section>
   );
 }
+function verifyClue(tool, slots) {
+  if (!tool) return null;
+  const [a, b] = tool[1].map(card => slots.indexOf(card));
+  if (a < 0 || b < 0) return null;
+  const end = slots.length - 1;
+  return [
+    b === a + 1, a === 0, a === end, b === a + 2, Math.abs(a - b) === 1,
+    a > 0 && a < end && b > 0 && b < end, b === a + end - 1,
+  ][tool[3]];
+}
+
+function Evidence({ task, act }) {
+  const [slots, fill] = useState(() => Array(task.count).fill(null));
+  const [target, focus] = useState(0);
+  const { notes, tool } = task.evidence;
+  const match = verifyClue(tool, slots);
+  function place(card) {
+    const next = slots.slice();
+    const old = next.indexOf(card);
+    if (old >= 0) next[old] = next[target];
+    next[target] = card;
+    fill(next);
+    const empty = next.indexOf(null);
+    focus(empty < 0 ? target : empty);
+  }
+  return (
+    <section className="odBox odEvidence">
+      <h2>{task.title}</h2>
+      {notes.map(note => <p key={note}>{note}</p>)}
+      <small>Vyber pozici a potom kartu. Obsazené karty se prohodí.</small>
+      <div className="odTimeline">
+        {slots.map((card, j) => (
+          <button key={j} aria-pressed={target === j} onClick={() => focus(j)}>
+            <b>{j + 1}</b> {card === null ? "Přiložit důkaz" : task.labels[card]}
+          </button>
+        ))}
+      </div>
+      {tool && <div className="odClue" aria-live="polite">
+        <strong>{tool[0]}</strong> · {tool[2]}
+        <p>{tool[1].map(k => task.labels[k]).join([0, 3, 6].includes(tool[3]) ? " → " : " · ")}</p>
+        {match !== null && <p>{match ? "✓ Tahle stopa sedí." : "Rozložení odporuje stopě. Přesuň zvýrazněné karty."}</p>}
+        <button onClick={() => act("hide")}>Skrýt stopu</button>
+      </div>}
+      <div className="odCards">
+        {task.labels.map((label, card) => (
+          <button key={card} data-clue={tool?.[1].includes(card) || undefined}
+            disabled={slots[target] === card} onClick={() => place(card)}>
+            {slots.includes(card) && <b>{slots.indexOf(card) + 1} · </b>}{label}
+          </button>
+        ))}
+      </div>
+      <button className="shGo" disabled={slots.includes(null)} onClick={() => act("solve", slots)}>
+        Ověřit časovou osu
+      </button>
+    </section>
+  );
+}
+
 function Puzzle({ s, act }) {
   const [bypass, setBypass] = useState(false);
   const [seq, set] = useState([]);
@@ -551,6 +609,7 @@ function Puzzle({ s, act }) {
         {relay}
       </div>
     );
+  if (t.evidence) return <Evidence task={t} act={act} />;
   const modes = s.arc.ch === 21 && (
     <div className="odRow">
       <button aria-pressed={!bypass} onClick={() => setBypass(false)}>
@@ -1198,7 +1257,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
       if (last.current !== shot)
         fx.cue(
           a.cut
-            ? filmFor(a.cut).cue
+            ? a.filmScene.cue
             : a.closing
               ? ["wake", a.closing.lights?.[2] ? "train" : "water", "paper", "switch", "glass"][
                   a.closing.page
@@ -1261,6 +1320,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           !m.reel?.reference &&
           !m.reel?.solved &&
           !m.board?.ready &&
+          !m.task?.evidence?.tool &&
           !(m.task?.profiles && (m.task.copy || m.solved)) && (
             <button className="odSkill" onClick={() => act("skill")} title={m.skill}>
               Q · {m.board ? "Vodítko" : m.reel || m.task?.profiles ? "Kopie" : m.skill}
@@ -1293,6 +1353,20 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
         <article>
           <h1>Přestávka</h1>
           <p>Postup je uložený.</p>
+          {!!a.checkpoints?.length && (
+            <details className="odBox">
+              <summary>Vrátit hru na začátek kapitoly</summary>
+              <p>Všichni se vrátí společně. Pozdější volby, body a objevy se zruší.</p>
+              <div className="odRow">
+                {a.checkpoints.slice().reverse().map(ch => (
+                  <button key={ch} disabled={posting} onClick={() => {
+                    if (window.confirm("Vrátit všechny na začátek kapitoly " + ch + "? Pozdější postup se ztratí."))
+                      act("restore", ch);
+                  }}>Kapitola {ch}</button>
+                ))}
+              </div>
+            </details>
+          )}
         </article>
       ) : (
         <>

@@ -492,7 +492,7 @@ export function useControls({ storage, tv, demo, prologue, actor }) {
         !g.busy &&
         now >= (g.retryAt ?? 0) &&
         (g.inputs.length
-          ? !length || now - sent >= (g.local ? 95 : g.view?.field ? 225 : 120)
+          ? !length || now - sent >= (g.local ? 95 : g.view?.field ? (g.view.arc && !g.view.solo ? 300 : 225) : 120)
           : now >= (g.refreshAt ?? 0) &&
             now - sent >=
               (g.local

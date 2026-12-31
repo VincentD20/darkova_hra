@@ -1,3 +1,4 @@
+import { mergeMotion, motionFor, playStored } from "./checkpoints";
 import { odraz, practice } from "./odraz";
 import { roomResponse } from "./room-response";
 import { soloRoom, soloView } from "./solo";
@@ -142,9 +143,14 @@ export async function POST(req) {
     if (db)
       return await db.begin(async (sql) => {
         const [row] =
-          await sql`select state from public.metropolis where code=${code} for update`;
-        const result = run(row?.state);
-        await sql`update public.metropolis set state=${sql.json(row.state)} where code=${code}`;
+          await sql`select state,motion from public.metropolis where code=${code} for update`;
+        if (!row) throw Error("Místnost nenalezena.");
+        const state = mergeMotion(row);
+        const result = await playStored(state, b, run, sql);
+        const motion = motionFor(state, b);
+        if (motion) await sql`update public.metropolis set motion=${sql.json(motion)} where code=${code}`;
+        else
+        await sql`update public.metropolis set state=${sql.json(state)},motion=null where code=${code}`;
         return result;
       });
     if (process.env.VERCEL) throw Error("Chybí připojení k databázi.");
@@ -152,7 +158,7 @@ export async function POST(req) {
       if (rooms.has(code)) throw Error("Opakuj vytvoření místnosti.");
       rooms.set(code, initial);
     }
-    return run(rooms.get(code));
+    return await playStored(rooms.get(code), b, run);
   } catch (e) {
     if (e.code) {
       // Never log the body, DB URL, family text or credentials.

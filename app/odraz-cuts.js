@@ -245,9 +245,31 @@ const films = [
     },
   ],
 ];
+const interviews = {
+  12: [
+    [
+      "Jonovi · Měli jsme vůbec na výběr?",
+      "Jon · „Když jste se poprvé sešli, oddechl jsem si. A pak mi došlo, že jsem přesně jako ona. Taky jsem vám přichystal správnou cestu.“",
+    ],
+    [
+      "Ledě · Proč zrovna my?",
+      "Leda · „Každý z vás si všiml jiné chyby. Zajímalo mě, co uděláte, až si je navzájem ukážete. A toho jsem se taky bála.“",
+    ],
+  ],
+  13: [
+    [
+      "Terenovi · Koho chrání zavřený most?",
+      "Teren · „Jednou jsem nechal dav projít. Pamatuju si jména těch, co se z druhé strany nevrátili.“",
+    ],
+    [
+      "Simě · Otevřela bys ho?",
+      "Sima · „Slyšíš tu sanitku? Sedni si na chvíli vedle toho člověka vzadu. Pak se mě zeptej znovu.“",
+    ],
+  ],
+};
 export function filmFor(key) {
   const shot = films.findIndex(([, , , variants]) => Object.hasOwn(variants, key));
   if (shot < 0) return null;
   const [place, title, cue, variants] = films[shot];
-  return { shot, place, title, cue, lines: variants[key] };
+  return { shot, place, title, cue, interviews: interviews[shot], lines: variants[key] };
 }

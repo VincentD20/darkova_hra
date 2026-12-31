@@ -1,6 +1,6 @@
 import { StreetLayer } from "./odraz-motion";
 import { useEffect, useState } from "react";
-import { filmFor } from "./odraz-cuts";
+
 
 const city = ["/odraz/wide.webp", "/odraz/close.webp"];
 const first = ["/odraz/places.webp", "/odraz/faces.webp"];
@@ -61,28 +61,6 @@ function Atmosphere({ shot, detail }) {
   );
 }
 
-const interviews = {
-  12: [
-    [
-      "Jonovi · Měli jsme vůbec na výběr?",
-      "Jon · „Když jste se poprvé sešli, oddechl jsem si. A pak mi došlo, že jsem přesně jako ona. Taky jsem vám přichystal správnou cestu.“",
-    ],
-    [
-      "Ledě · Proč zrovna my?",
-      "Leda · „Každý z vás si všiml jiné chyby. Zajímalo mě, co uděláte, až si je navzájem ukážete. A toho jsem se taky bála.“",
-    ],
-  ],
-  13: [
-    [
-      "Terenovi · Koho chrání zavřený most?",
-      "Teren · „Jednou jsem nechal dav projít. Pamatuju si jména těch, co se z druhé strany nevrátili.“",
-    ],
-    [
-      "Simě · Otevřela bys ho?",
-      "Sima · „Slyšíš tu sanitku? Sedni si na chvíli vedle toho člověka vzadu. Pak se mě zeptej znovu.“",
-    ],
-  ],
-};
 function Sequence({ film, read, memory, personal }) {
   const { shot, lines, place, title } = film;
   const frames = shot < 6 ? first : city;
@@ -145,7 +123,7 @@ function Sequence({ film, read, memory, personal }) {
         <h1>{title}</h1>
         <p>{lines[0]}</p>
         <p>{lines[1]}</p>
-        {personal && (memory || interviews[shot]) && (
+        {personal && (memory || film.interviews) && (
           <details className="odFlash">
             <summary>
               {shot === 12 ? "Vzpomínka a otázky" : memory ? "Moje vzpomínka" : "Zeptat se zakladatelů"}
@@ -160,7 +138,7 @@ function Sequence({ film, read, memory, personal }) {
                 </p>
               </>
             )}
-            {interviews[shot]?.map(([question, answer]) => (
+            {film.interviews?.map(([question, answer]) => (
               <details key={question}>
                 <summary>{question}</summary>
                 <p>{answer}</p>
@@ -198,7 +176,7 @@ export function Screen({ s, act, read, posting }) {
   const offline = pending.filter((p) => !p.online);
   return (
     <section className="odFeature">
-      <Sequence film={filmFor(a.cut)} read={read} memory={a.memory} personal={!!me} />
+      <Sequence film={a.filmScene} read={read} memory={a.memory} personal={!!me} />
       <div className="odFilmControls">
         {!s.solo && (
           <span>
@@ -245,19 +223,34 @@ export function Screen({ s, act, read, posting }) {
   );
 }
 
-export function Archive({ clips, read }) {
+export function Archive({ s, read }) {
   const [chosen, select] = useState(null);
+  const [film, show] = useState(null);
+  const { code, token, arc: { clips, clipTitles } } = s;
+  useEffect(() => {
+    if (!chosen) return;
+    const controller = new AbortController();
+    fetch("/api", {
+      method: "POST", signal: controller.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, token, action: "sync", replay: chosen }),
+    }).then(res => res.json()).then(data => {
+      if (!controller.signal.aborted) show(data.arc?.replay ?? false);
+    }).catch(() => { if (!controller.signal.aborted) show(false); });
+    return () => controller.abort();
+  }, [chosen, code, token]);
   return (
     <section className="odReplays">
       <h2>Filmové scény</h2>
       <div className="odRow">
-        {clips.map((key) => (
-          <button key={key} aria-pressed={key === chosen} onClick={() => select(chosen === key ? null : key)}>
-            {filmFor(key).title}
+        {clips.map((key, index) => (
+          <button key={key} aria-pressed={key === chosen} onClick={() => { show(null); select(chosen === key ? null : key); }}>
+            {clipTitles[index]}
           </button>
         ))}
       </div>
-      {chosen && <Sequence key={chosen} film={filmFor(chosen)} read={read} />}
+      {chosen && (film ? <Sequence key={chosen} film={film} read={read} /> :
+        <p role="status">{film === false ? "Scénu se nepodařilo načíst. Otevři ji znovu." : "Načítám scénu…"}</p>)}
     </section>
   );
 }

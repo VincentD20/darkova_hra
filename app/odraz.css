@@ -2084,3 +2084,27 @@ html[data-motion="off"] .odFrame[data-alternate="no"] .odSecond {
     transform: scaleY(1.7);
   }
 }
+
+.od .odTimeline, .od .odCards {
+  display: grid;
+  gap: .38rem;
+  margin: .8rem 0;
+}
+.od .odCards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.od .odTimeline button, .od .odCards button {
+  text-align: left;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.od .odTimeline b { padding-right: .55rem; }
+.od .odTimeline button[aria-pressed=true] {
+  outline: 2px solid #8ce2d2;
+  outline-offset: -2px;
+}
+.od .odEvidence .odClue, .od .odCards button[data-clue] {
+  border-left: 3px solid #ffc680;
+  background: #493626;
+  color: #ffebcf;
+  padding: .65rem;
+}

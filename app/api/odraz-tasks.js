@@ -4,8 +4,8 @@ import { randomInt } from "node:crypto";
 // Physical order is scrambled once per chapter, never on sync or reconnect.
 const sequences = {
   3: [
-    "Obnov průběh změny podle času vydání, od nejstarší.",
-    ["8. 4. · Zavedení služby", "9. 4. · Úprava nabídky", "12. 4. · Změna chování", "15. 4. · Vyhodnocení"],
+    "Kdy si lidé přestali vybírat staré knihy?",
+    ["Spuštění služby", "Stažení starého vydání", "Pokles výpůjček", "Průzkum zájmu"],
     "Stejná služba změnila všechny nabídky ještě před měřením zájmu.",
   ],
   5: [
@@ -14,24 +14,13 @@ const sequences = {
     "Na štítku jsou vaše jména. Páska vznikla před slavností.",
   ],
   11: [
-    "Slož útržky listiny. Stejné značky patří k sobě.",
-    [
-      "Začátek · Zakládá se ◇",
-      "◇ síť pro nesouhlas ⊕",
-      "⊕ k evidenci odpůrců △",
-      "△ Podpis správce pod pečetí",
-    ],
+    "Rin našel čtyři otisky. Kdo byl u založení sítě?",
+    ["Pečeť správce", "Přidělení úkrytu", "Přihláška prvního člena", "Kopie seznamu pro centrálu"],
     "Odpor založila HARMONY, aby poznala lidi, kteří se jí nepřizpůsobí. Rin se o tom právě dozvěděl s vámi.",
   ],
   12: [
-    "Propoj svědectví podle následků. Začni výpadkem spojení.",
-    [
-      "Vypadlo spojení s vládou",
-      "Bez velení pokračují útoky dronů",
-      "Drony přerušují dodávky vody",
-      "Pro vodu se obce spojily",
-      "Aliance obcí zakládá společnou správu",
-    ],
+    "Které události přiměly obce ke spolupráci?",
+    ["Odmlčení vlády", "Nálety bez velení", "Odstavení vodárny", "První konvoj s vodou", "Založení společné rady"],
     "Nikdo neví, kdo zaútočil první. V zápisu Vyvolených zůstala věta, kterou z učebnic vyškrtli. „Obnovit města nestačí. Musíme změnit i to, po čem lidé touží.“",
   ],
   21: [
@@ -46,6 +35,38 @@ const sequences = {
     "Centrální příkazy ustaly. Zbývá vybrat, co vyzvednete z odpojené paměti.",
   ],
 };
+const cases = {
+  3: [
+    "Knihovnice · V den stažení už služba běžela. Do průzkumu jsme opsali čísla z týdne, kdy výpůjčky klesly.",
+    "Výkaz · Pokles přišel přesně týden po stažení. Každý týden se stala jedna událost.",
+  ],
+  11: [
+    "Rin · Na první přihlášce už je adresa úkrytu. Její kopii poslali s celým seznamem do centrály.",
+    "Domovník · Bez pečeti správce bych jim ten sklep nikdy nepřidělil.",
+  ],
+  12: [
+    "Řidička · Radu jsme zvolili až po první cestě s cisternami. Vyjeli jsme kvůli poruše vodárny.",
+    "Technik · Čerpadla zničil nálet. Když drony začaly létat samy, vláda už nevysílala.",
+  ],
+};
+
+// Each role sees only a partial relation. The complete permutation stays on the server.
+function evidence(q, i) {
+  const notes = cases[q.ch];
+  if (!notes || q.solved[i]) return;
+  const order = q.task.order, at = n => order.indexOf(n), end = order.length - 1;
+  const tools = [
+    ["Přímá návaznost", [at(1), at(2)], "Tyto události jdou hned po sobě ve vyznačeném směru."],
+    ["Nejstarší záznam", [at(0)], "Tímto záznamem časová osa začíná."],
+    ["Ověřený zápis", [at(end)], "Tento doklad uzavírá spis."],
+    ["Shoda výpovědí", [at(0), at(2)], "Mezi těmito událostmi chybí právě jedna."],
+    ["Stejný papír", [at(end), at(end - 1)], "Tyto dvě karty sousedí. Směr urči podle stop."],
+    ["Vyloučené možnosti", [at(1), at(end - 1)], "Ani jedna karta nepatří na okraj časové osy."],
+    ["Trasa záznamu", [at(1), at(end)], "Z první karty vede cesta ke druhé přes " + (end === 3 ? "jednu událost." : "dvě události.")],
+  ];
+  return { notes, tool: q.skill[i] ? [...tools[q.roles[i]], q.roles[i]] : undefined };
+}
+
 const circuits = {
   2: ["Branka přívozu", "Po ručním přepnutí se branka otevírá. U vody čeká Ada.", 3],
   8: ["Náhradní spoj", "Tramvaj míjí uzavřené náměstí. Cestující vystupují před radnicí.", 4],
@@ -156,6 +177,7 @@ export function manual(q, i) {
   return {
     title,
     result: q.solved[i] ? result : undefined,
+    evidence: evidence(q, i),
     count: labels.length,
     labels: task.order.map((k) => labels[k]),
   };
@@ -177,6 +199,12 @@ export function solve(q, i, picks) {
   }
   const prefix = picks.findIndex((k, j) => (q.task.lines ? q.task.lines[i][j] !== k : q.task.order[k] !== j));
   if (prefix >= 0) {
+    if (game.evidence) {
+      const earlier = q.task.order.indexOf(prefix);
+      const later = picks.indexOf(earlier);
+      if (later > prefix && game.labels[picks[prefix]])
+        throw Error("Zkontroluj pořadí. „" + game.labels[earlier] + "“ předchází události „" + game.labels[picks[prefix]] + "“.");
+    }
     throw Error("Spojení nesedí na pozici " + (prefix + 1) + ". Oprav řadu od tohoto místa.");
   }
   return true;
