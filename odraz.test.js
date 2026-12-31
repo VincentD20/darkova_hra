@@ -1276,3 +1276,59 @@ test("Stav města · přívod proudu je stejný pro celou skupinu a zohledňuje 
   r.shore.votes[9] = "union";
   assert.deepEqual(sync(tv).arc.feeds, ["union", "off", "evac"]);
 });
+
+test("Soukromá otázka potřebuje oslovení a blízkost, odpověď zůstane jen v jednom deníku", () => {
+  const { r, players, act, sync, explore, advance } = session(4);
+  const [a, b] = players;
+  const ask = () => act(a, "followUp", ["Pekařka", "first"]);
+  Object.assign(r.shore.walkers[0], point([19, 5]));
+  assert.throws(ask);
+  act(a, "listen", "Pekařka");
+  const topic = sync(a).arc.mine.topics.Pekařka[0];
+  assert.equal(topic.answer, undefined);
+  assert.throws(() => act(a, "followUp", ["Pekařka", "wrong"]));
+  Object.assign(r.shore.walkers[0], point([6, 7]));
+  assert.throws(ask);
+  Object.assign(r.shore.walkers[0], point([19, 5]));
+  ask();
+  ask();
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  const m = sync(a).arc.mine;
+  assert.equal(m.interviews.length, 1);
+  assert.match(m.topics.Pekařka[0].answer, /rohlík/);
+  for (const token of [host, tv, b]) assert.ok(!JSON.stringify(sync(token)).includes(m.interviews[0].answer));
+  explore();
+  advance();
+  assert.deepEqual(sync(a).arc.mine.interviews, m.interviews);
+  assert.equal(sync(b).arc.mine.interviews, undefined);
+});
+test("Ada poznává soukromý signál z přívozu v dalších dvou dějstvích", () => {
+  const { r, players, act, sync, explore, advance } = session(4);
+  for (let c = 1; c <= 20; c++) {
+    if ([2, 10, 20].includes(c)) {
+      if (sync(players[0]).arc.paths) {
+        players.forEach((t, i) => act(t, "route", i % 3));
+        act(host, "routes");
+      }
+      for (const [i, t] of players.slice(0, 2).entries()) {
+        const [, x, y] = witnesses("city", c).find(([name]) => name === "Ada");
+        Object.assign(r.shore.walkers[i], point([x, y]), { deck: "city" });
+        act(t, "listen", "Ada");
+        const topic = sync(t).arc.mine.topics.Ada[0];
+        assert.equal(topic.id, c === 2 ? "signal" : i === 0 ? "tap" : c === 10 ? "signal" : "stairs");
+        if (i === 0) {
+          if (c === 2) assert.throws(() => act(t, "followUp", ["Ada", "practice"]));
+          act(t, "followUp", ["Ada", topic.id]);
+          if (c === 2) assert.equal(sync(t).arc.mine.topics.Ada.find((t) => t.id === "practice").knocks, 2);
+          if (c === 20) assert.equal(topic.knocks, 2);
+        }
+      }
+    }
+    if (c === 20) break;
+    explore();
+    if (standard[c]) players.forEach((t) => act(t, "vote", standard[c]));
+    advance();
+  }
+  assert.equal(sync(players[0]).arc.mine.interviews.length, 3);
+  assert.equal(sync(players[1]).arc.mine.interviews, undefined);
+});

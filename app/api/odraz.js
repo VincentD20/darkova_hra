@@ -1,3 +1,4 @@
+import { questions } from "./odraz-questions.js";
 import { reelKey } from "../odraz-cuts.js";
 import {
   helpSite,
@@ -643,12 +644,14 @@ function change(r, b, i, admin, now) {
     visit(q, i);
     return;
   }
-  if (op === "listen" || op === "bread") {
+  if (op === "listen" || op === "bread" || op === "followUp") {
+    const follow = op === "followUp";
+    if (follow) check(Array.isArray(v) && v.length === 2);
     const job = bakery(q);
     if (op === "bread") {
       check(job?.name && v === job.step && p.breadTalk === job.step, "Nejdřív se zeptej, co je potřeba.");
     }
-    const person = op === "bread" ? job.name : v;
+    const person = op === "bread" ? job.name : follow ? v[0] : v;
     const witness = witnesses(deck(q, i), c, q.votes[11]).find(
       ([name]) => name === person && !(person === "Ada" && c === 2 && (q.guide != null || q.reunion)),
     );
@@ -657,6 +660,19 @@ function change(r, b, i, admin, now) {
       "Dojdi blíž k postavě.",
     );
     const key = "note" + c + "-" + person;
+    if (follow) {
+      check(p[key], "Nejdřív postavu oslov.");
+      const topic = questions(q, i, person).find(([id]) => id === v[1]);
+      check(topic, "Tahle otázka už není dostupná.");
+      p.follow ??= {};
+      p.follow[c + "-" + person + "-" + topic[0]] ??= {
+        ch: c,
+        name: person,
+        question: topic[1],
+        answer: topic[2],
+      };
+      return;
+    }
     if (op === "bread") {
       p[key] = person + " · " + bakeryReply(job.step);
       q.bread = job.step + 1;
@@ -1082,6 +1098,13 @@ function project(r, i, admin, now) {
         const msg = advice({ ...q, ch: k, reunion: null }, i);
         return msg ? [[k, msg]] : [];
       });
+    const conversations = !here
+      ? Object.fromEntries(
+          witnesses(deck(q, i), c, q.votes[11])
+            .map(([name]) => [name, p["note" + c + "-" + name]])
+            .filter(([, line]) => line),
+        )
+      : undefined;
     a.mine = {
       name: who.name,
       job: who.job,
@@ -1097,13 +1120,21 @@ function project(r, i, admin, now) {
       messages,
       notes,
       neighbor: !here && !p.metNeighbor && a.deck === "city" ? neighbor(q, i)?.name : undefined,
-      conversations: !here
-        ? Object.fromEntries(
-            witnesses(deck(q, i), c, q.votes[11])
-              .map(([name]) => [name, p["note" + c + "-" + name]])
-              .filter(([, line]) => line),
-          )
-        : undefined,
+      conversations,
+      topics:
+        conversations &&
+        Object.fromEntries(
+          Object.keys(conversations).map((name) => [
+            name,
+            questions(q, i, name).map(([id, label, , knocks]) => ({
+              knocks,
+              id,
+              label,
+              answer: p.follow?.[c + "-" + name + "-" + id]?.answer,
+            })),
+          ]),
+        ),
+      interviews: p.follow ? Object.values(p.follow) : undefined,
       secret: c >= 1 ? who.secret : null,
       letters: letters(q, i),
       log: c >= 6 && (!q.reels || p.note6) ? trace(q, i) : null,

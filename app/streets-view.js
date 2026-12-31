@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import FestivalMap from "./festival-map";
 import {Citizen} from "./odraz-map";
 import {districtAt,witnesses} from "./odraz-world";
+import Conversation from "./odraz-conversation";
 import { inReach,point } from "./plan";
 
 function Landmark({site,index,select}) {
@@ -29,7 +30,7 @@ function Landmark({site,index,select}) {
   </g>;
 }
 
-export default function Streets({s,act,movement,posting,error,waypoint}) {
+export default function Streets({s,act,movement,posting,error,waypoint,read}) {
   const {dir,stick,navigate,following}=movement;
   const {sites,hint,title,arrived,verb}=s.field;
   const me=s.players[s.me];
@@ -89,11 +90,12 @@ export default function Streets({s,act,movement,posting,error,waypoint}) {
       </div>}
       {error && <div role="alert">{error}</div>}
     </div>
-    {nearby.length>0&&<div className="odTalk">{reply?<div className="odReply">
-      <p aria-live="polite">{reply}</p>
-      {job?.name===speaker&&job.canHelp&&<button disabled={posting} onClick={()=>act("bread",job.step)}>{job.action}</button>}
-      <button onClick={()=>ask(null)}>Zavřít</button>
-    </div>:nearby.map(([name])=><button key={name} disabled={posting} onClick={()=>{
+    {nearby.length>0&&<div className="odTalk">{reply?<Conversation
+      key={speaker} {...{speaker,reply,posting,job,act,read}}
+      topics={s.arc.mine.topics?.[speaker]??[]}
+      index={witnesses(s.field.deck,s.arc.ch,s.arc.resistance).findIndex(([n])=>n===speaker)+1}
+      close={()=>ask(null)}
+    />:nearby.map(([name])=><button key={name} disabled={posting} onClick={()=>{
       if(following)navigate(null);
       ask(name);act("listen",name);
     }}>Oslovit · {name}</button>)}</div>}

@@ -1086,7 +1086,7 @@ html[data-motion="off"] .odChild {
   margin: 3px;
   min-height: 44px;
 }
-.od .odReply button:first-of-type:not(:only-of-type) {
+.od .odReply button.odErrand {
   background: #ffe5a7;
   color: #33210e;
 }
@@ -1966,5 +1966,121 @@ html[data-motion="off"] .odFrame[data-alternate="no"] .odSecond {
   .od .odReport {
     padding: 12px;
     margin: 10px 0;
+  }
+}
+.odTalk:has(.odReply) {
+  width: min(94vw, 450px);
+  max-width: 94vw;
+  max-height: min(60dvh, calc(100dvh - 166px));
+  bottom: max(130px, env(safe-area-inset-bottom) + 116px);
+  overscroll-behavior: contain;
+}
+.od .odReply {
+  box-sizing: border-box;
+  width: 100%;
+  border-color: var(--signal);
+  background: linear-gradient(130deg, var(--panel), #0b1725 70%);
+  box-shadow: 0 6px 24px #0005;
+  text-align: left;
+}
+.od .odReply header,
+.od .odReply footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.od .odReply header svg {
+  width: 44px;
+  height: 44px;
+  background: #102433;
+  border-radius: 50%;
+  border: 1px solid var(--signal);
+}
+.od .odReply strong {
+  font:
+    500 21px Georgia,
+    serif;
+  color: #ffdfa0;
+  flex: 1;
+}
+.od .odReply p {
+  font-size: 16px;
+  line-height: 1.35;
+  color: #fff4db;
+  text-align: left;
+  margin: 8px 0;
+}
+.od .odReply button {
+  margin: 0;
+  padding: 7px 10px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.od .odReply button.odQuestion,
+.od .odReply button.odErrand {
+  width: 100%;
+  margin-top: 5px;
+  text-align: left;
+}
+.od .odReply .odQuestion[aria-pressed="true"] {
+  background: var(--signal);
+  color: #10202e;
+}
+.od .odReply footer {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.od .odReply footer button,
+.od .odReply header button {
+  background: transparent;
+  border-color: #accbd347;
+}
+.odInterviews {
+  text-align: left;
+}
+.odInterviews summary {
+  padding: 10px;
+  cursor: pointer;
+  color: #ffda90;
+}
+.odInterviews details summary {
+  color: #bcebe4;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .odTalk:has(.odReply) {
+    bottom: 6px;
+    max-height: calc(100dvh - 62px);
+    width: 48vw;
+    right: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odEyes {
+    transform-origin: 0 -30px;
+    animation: odBlink 4s infinite;
+  }
+  html:not([data-motion="off"]) .odMouth {
+    transform-origin: 0 -26px;
+    animation: odSpeak 0.32s ease-in-out 8;
+  }
+}
+@keyframes odBlink {
+  0%,
+  45%,
+  50%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes odSpeak {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+  }
+  55% {
+    transform: scaleY(1.7);
   }
 }

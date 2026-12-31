@@ -490,7 +490,7 @@ function Streetscape({ ch, news }) {
     </>
   );
 }
-export function Citizen({ i, child }) {
+export function Citizen({ i, child, speaking }) {
   return (
     <g transform={child ? "scale(.73)" : ""} stroke="#202637" strokeWidth="2" strokeLinejoin="round">
       <ellipse rx="15" ry="5" fill="#10234366" stroke="none" />
@@ -502,9 +502,10 @@ export function Citizen({ i, child }) {
       <circle cy="-34" r="12" fill={["#edb488", "#ae6c50", "#ffd499"][i % 3]} />
       <path
         d="M-12 -31Q-17 -49 1 -47Q14 -48 12 -31L7 -38Q-3 -32 -11 -34Z"
-        fill={["#302534", "#834432", "#dbab64", "#e4d7b8"][i % 4]}
+        fill={child ? "#432b2e" : ["#302534", "#834432", "#dbab64", "#e4d7b8"][i % 4]}
       />
-      <path d="M-4 -32v3M5 -32v3" />
+      <path d="M-4 -32v3M5 -32v3" className={speaking ? "odEyes" : undefined} />
+      {speaking && <ellipse className="odMouth" cy="-26" rx="2.3" ry="1.1" fill="#672c38" stroke="none" />}
       {child && <path d="M8 -15L18 -19L17 -13" stroke="#ffed57" strokeWidth="4" />}
     </g>
   );

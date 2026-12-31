@@ -1024,6 +1024,11 @@ function founderAt(name, q) {
   }[name];
 }
 export function testimonyAt(name, ch, role, q = {}) {
+  if (name === "Mira" && ch === 2) {
+    if (q.reunion)
+      return "Už ji držím. Pořád mi ale chodí zprávy, že jsme spolu na lodi. Můžeš to prosím vypnout?";
+    if (q.guide != null) return "Vidím ji! Támhle mezi lidmi, ta žlutá stužka. Prosím, udělejte jim místo.";
+  }
   if (ch >= 18 && q.votes && founders.some(([n]) => name === n)) return founderAt(name, q);
   if (name === "Rin" && ch >= 12)
     return q.votes?.[11] === "free"

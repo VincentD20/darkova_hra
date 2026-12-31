@@ -261,6 +261,22 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
                 <p key={k}>✓ {x}</p>
               ))}
               {m.log && <p>Pokyny a skutečné volby · {m.log}</p>}
+              {m.interviews?.length > 0 && (
+                <details className="odInterviews">
+                  <summary>Moje rozhovory · {m.interviews.length}</summary>
+                  {[...m.interviews].reverse().map(({ name, ch, question, answer }, idx) => (
+                    <details key={idx}>
+                      <summary>
+                        {name} · {ch}. kapitola
+                        <br />
+                        {question}
+                      </summary>
+                      <p>{answer}</p>
+                      <button onClick={() => read(answer)}>Přečíst odpověď</button>
+                    </details>
+                  ))}
+                </details>
+              )}
               {m.notes.map((x, k) => (
                 <p key={k}>{x}</p>
               ))}
@@ -1228,6 +1244,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
             <Screen key={s.shore.step} {...{ s, act, read, posting }} />
           ) : street ? (
             <Streets
+              read={read}
               waypoint={movement.following ? waypoint : null}
               key={s.shore.step}
               s={s}
