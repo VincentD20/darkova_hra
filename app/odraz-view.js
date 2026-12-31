@@ -1,3 +1,4 @@
+import { Era } from "./odraz-motion";
 import { Screen, Archive } from "./odraz-film";
 import { filmFor } from "./odraz-cuts";
 import { Sunset } from "./odraz-sunset";
@@ -336,7 +337,13 @@ function Film({ s, setDone, act }) {
   const actor = page >= 4 && !last ? s.players.find((p) => title.startsWith(p.role))?.avatar : null;
   return (
     <>
-      {actor != null ? <Workroom role={actor} /> : <Scenery art={art} />}
+      {page < 4 ? (
+        <Era index={page} label={title} />
+      ) : actor != null ? (
+        <Workroom role={actor} />
+      ) : (
+        <Scenery art={art} />
+      )}
       <small>
         Prolog　/　{page + 1} z {film.length}
       </small>
@@ -667,7 +674,9 @@ function End({ s, act }) {
   if (f && !f.last)
     return (
       <section className="odEpilogue" key={f.page} aria-live="polite">
-        {f.page <= 1 ? (
+        {f.page === 0 ? (
+          <Era index={4 + "ABCD".indexOf(f.code)} label={f.title} />
+        ) : f.page === 1 ? (
           <Sunset code={f.code} lights={f.lights} />
         ) : (
           <Scenery

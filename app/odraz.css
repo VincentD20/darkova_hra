@@ -1474,9 +1474,6 @@ main.shore.od[data-film] {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .odSecond {
-    animation: odDissolve 10s ease both;
-  }
   html:not([data-motion="off"]) .odFilmTime i {
     animation: odTime 10s linear both;
   }
@@ -1570,9 +1567,14 @@ main.shore.od[data-film] {
 @media (max-width: 570px) {
   .od .odCaptions button {
     font-size: 12px;
-    padding: 7px 9px;
+    flex: 1;
+    min-width: 0;
+    padding: 5px 2px;
+    white-space: normal;
+    line-height: 1.25;
   }
   .od .odCaptions .odRow {
+    flex-wrap: nowrap;
     gap: 5px;
   }
   .od .odCaptions p {
@@ -1641,4 +1643,193 @@ html[data-motion="off"] .odFrame[data-alternate="no"] .odSecond {
 }
 .od .odSequence[data-missing] :is(.odFreeze, .odFlip, .odRepeat, .odFilmTime) {
   display: none;
+}
+.odEra {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+}
+.odEraShot {
+  position: absolute;
+  inset: -2%;
+  background: url(/odraz/era.webp) no-repeat;
+  background-size: 200% 400%;
+}
+.odEraGlow {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 35%;
+  aspect-ratio: 1;
+  background: radial-gradient(#ffe49c55, transparent 65%);
+  mix-blend-mode: screen;
+}
+.odStreetLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.odFlash {
+  max-width: 35rem;
+  margin: 0.6rem auto;
+  padding: 6px;
+  border-block: 1px solid #e4d19338;
+  color: #ffdfad;
+}
+.odFlash summary {
+  cursor: pointer;
+  padding: 8px;
+  color: #a6e4da;
+}
+.odFlash details {
+  text-align: left;
+}
+.odFrame[data-shot="13"] .odFirst {
+  transform: scale(1.26);
+  transform-origin: 14% 50%;
+}
+@media (max-width: 560px) {
+  .odEra {
+    aspect-ratio: 2.25;
+  }
+  .odEraShot {
+    inset: -2% -42%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) {
+    .odEraShot,
+    .odFrame:not([data-shot="13"]) .odFirst {
+      animation: odPush 10s ease-out both;
+    }
+    .odSecond {
+      animation:
+        odDissolve 10s ease both,
+        odPull 6s 4s ease-out both;
+    }
+    .odEraGlow {
+      animation: odGlow 3s alternate infinite ease-in-out;
+    }
+    .odPasser {
+      animation: odCross 5s linear both;
+    }
+    .odRain {
+      animation: odFall 0.78s linear infinite;
+    }
+    .odLook {
+      transform-origin: 0 -32px;
+      animation: odTilt 2.2s ease both;
+    }
+    .odBreath {
+      animation: odBob 0.55s infinite alternate ease-in-out;
+    }
+    .odRibbon {
+      transform-origin: 5px -31px;
+      animation: odFlutter 1s ease-in-out infinite alternate;
+    }
+    .odStride,
+    .odArm {
+      transform-origin: 0 -16px;
+      animation: odStride 0.92s 2.2s 2 both;
+    }
+    .odShin {
+      transform-origin: 0 -9px;
+      animation: odBend 0.92s 2.2s 2 both;
+    }
+    .odArm {
+      transform-origin: 0 -32px;
+    }
+    .odPasser :is(.odStride, .odShin, .odArm) {
+      animation-delay: 0s;
+      animation-iteration-count: 6;
+    }
+    .odLastStep :is(.odStride, .odArm, .odShin) {
+      animation-delay: 1.65s;
+      animation-iteration-count: 1;
+    }
+    .odBackLeg,
+    .odBackLeg .odShin,
+    .odArm {
+      animation-direction: reverse;
+    }
+  }
+}
+@keyframes odPush {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.17) translateX(-2%);
+  }
+}
+@keyframes odPull {
+  from {
+    transform: scale(1.14) translateX(2%);
+  }
+  to {
+    transform: scale(1.01);
+  }
+}
+@keyframes odGlow {
+  from {
+    opacity: 0.18;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes odCross {
+  to {
+    transform: translateX(245px);
+  }
+}
+@keyframes odFall {
+  to {
+    transform: translate(-95px, 460px);
+  }
+}
+@keyframes odTilt {
+  30% {
+    transform: rotate(12deg);
+  }
+  75% {
+    transform: rotate(-9deg);
+  }
+}
+@keyframes odBob {
+  to {
+    transform: translateY(0.65px);
+  }
+}
+@keyframes odFlutter {
+  to {
+    transform: rotate(-19deg);
+  }
+}
+@keyframes odStride {
+  0%,
+  50%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(27deg);
+  }
+  75% {
+    transform: rotate(-27deg);
+  }
+}
+@keyframes odBend {
+  45% {
+    transform: rotate(0);
+  }
+  75% {
+    transform: rotate(-34deg);
+  }
 }

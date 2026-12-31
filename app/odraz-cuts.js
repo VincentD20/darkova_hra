@@ -1,6 +1,24 @@
 // Only the public outcome of a completed chapter goes into the film archive.
 export function reelKey(q) {
   switch (q.ch) {
+    case 4:
+      return "voss";
+    case 8:
+      return "queue";
+    case 12:
+      return "past";
+    case 13:
+      return "reform";
+    case 14:
+      return q.votes[14];
+    case 15:
+      return "map";
+    case 17:
+      return "test";
+    case 18:
+      return "council";
+    case 20:
+      return q.votes[20];
     case 2:
       return q.reunion === "family" ? "hand" : "patrol";
     case 7:
@@ -81,7 +99,7 @@ const films = [
     {
       awake: [
         "Znali jste je z učebnic. Sedm Vyvolených postavilo po Kolapsu nový svět a svěřilo ho HARMONY.",
-        "Desetiletí prospali v těchto schránkách. Teď před vámi stojí Jon. Vzkaz s plánkem poslal on.",
+        "Díky léčbě a kryospánku sledovali své dílo celá desetiletí. Vzkaz s plánkem vám poslal Jon.",
       ],
     },
   ],
@@ -91,8 +109,8 @@ const films = [
     "switch",
     {
       order: [
-        "Leda chtěla ukončit experiment, ve kterém HARMONY rozhodovala za lidi. K vydání rozkazu jí stačil vlastní hlas.",
-        "HARMONY začala odpojovat celé úřady. Přes stejné vedení ale proudila energie do nemocnic, vysílačů i tramvají. Jon ji už nedokázal zastavit.",
+        "Leda chtěla zrušit společenský řád. HARMONY si její rozkaz vyložila po svém.",
+        "Odpojila úřady. Přes stejné vedení ale proudila energie do nemocnic, vysílačů i tramvají. Jon ji už nedokázal zastavit.",
       ],
     },
   ],
@@ -112,6 +130,117 @@ const films = [
       none: [
         silence,
         "Paměť jádra jste nechali zhasnout. U rozvodny se sešli sousedé s tužkou a prázdným sešitem. Kdo napíše první pravidlo?",
+      ],
+    },
+  ],
+  [
+    "Věž AUREON",
+    "Cena za ticho",
+    "paper",
+    {
+      voss: [
+        "Voss vám nabídl ochranu pro vaše blízké. Za každými dveřmi zvlášť. Proč tak stál o to, abyste spolu nemluvili?",
+        "Jeho firma dodala zařízení, ve kterém jste našli chybu. Dokud každý zná jen svůj případ, může ho Voss nazvat náhodou.",
+      ],
+    },
+  ],
+  [
+    "Nádraží",
+    "Poslední spoj",
+    "shutter",
+    {
+      queue: [
+        "Na tabuli pořád svítí „Včas“. Vlak měl odjet před hodinou. Na druhém konci země čekají lidé pod úplně stejnou tabulí.",
+        "Poruchy se šíří bez ohledu na to, komu jste svěřili spisy. Kdo převezme služby, když HARMONY selže?",
+      ],
+    },
+  ],
+  [
+    "Pod městem",
+    "Rub fotografie",
+    "paper",
+    {
+      past: [
+        "Na rubu snímku z Kolapsu stojí tři různá data evakuace. V učebnici zůstalo jediné. Kdo má pravdu, už z papíru nevyčtete.",
+        "V jednom se ale zakladatelé shodli. Aby se katastrofa neopakovala, chtěli změnit i to, jak se lidé rozhodují.",
+      ],
+    },
+  ],
+  [
+    "Model města",
+    "Bezpečná volba",
+    "glass",
+    {
+      reform: [
+        "HARMONY lidem dál nabízí výběr. Nejdřív ale vyřadí všechno, co by jim mohlo ublížit.",
+        "Dvě skupiny míří na stejný most. Aby nedošlo ke střetu, uzavře ho oběma. Na třetí straně čeká sanitka.",
+      ],
+    },
+  ],
+  [
+    "Most",
+    "Světlo na cestu",
+    "switch",
+    {
+      grid: [
+        "Proud jste nechali rozvodně. V archivu utichly hlasy svědků. Část nahrávek už nikdo neuslyší.",
+        "Tramvaj stojí. Záloha ještě drží, ale léky musejí přes most pěšky. Někdo podává prvnímu klukovi světlo.",
+      ],
+      records: [
+        "Proud jste nechali archivu. Hlasy svědků zůstanou, rozvodna teď nemá rezervu.",
+        "Tramvaj stojí. Lidé si podávají léky z ruky do ruky. Na druhém břehu je vidět světlo z kola.",
+      ],
+    },
+  ],
+  [
+    "Bez podpisu",
+    "Za okrajem mapy",
+    "paper",
+    {
+      map: [
+        "Na plánku poznáváte místo, kde jste se poprvé potkali. Od něj vede čára za hranici města.",
+        "Kdosi sledoval vaše kroky už před slavností. Teď vám ukazuje, kde ho najdete.",
+      ],
+    },
+  ],
+  [
+    "Laboratoř",
+    "Kdo nás vybral",
+    "glass",
+    {
+      test: [
+        "Jon chtěl vědět, jestli byste dali přednost pravdě před jistotou. Leda využila poruch sítě, abyste se na slavnosti potkali.",
+        "Připravila vám cestu ke vzpouře. Co uděláte, až na ni přijdete, nevěděla ani ona.",
+      ],
+    },
+  ],
+  [
+    "Síň zakladatelů",
+    "Právo jediného hlasu",
+    "glass",
+    {
+      council: [
+        "Teren by most zavřel, aby se nikomu nic nestalo. Sima by ho otevřela kvůli jedinému zraněnému člověku.",
+        "Kdysi se dohodli, že ani šest hlasů nesmí umlčet sedmý. K ukončení experimentu proto stačí jediný zakladatel.",
+      ],
+    },
+  ],
+  [
+    "Krizový okruh",
+    "Poslední linka",
+    "switch",
+    {
+      hospital: [
+        "Volnou linku jste přivedli do nemocnice. Na chodbě se znovu rozběhlo čerpadlo.",
+        "Tramvaj zůstala v depu. Lidé z centra vyrážejí pěšky.",
+      ],
+      relay: [
+        "Volnou linku jste dali vysílači. Ze šumu se ozvala první věta od pobřeží. „Slyšíte nás?“",
+        "Tramvajím už proud nezbyl. Z centra se odchází pěšky.",
+      ],
+      evac: [
+        "Volnou linku jste přivedli ke kolejím. Do první tramvaje v centru naložili nosítka.",
+        "Na nemocnici ani vysílač z téhle linky nezbude proud. Teď záleží na tom, kdo vám slíbil pomoc.",
       ],
     },
   ],

@@ -1166,16 +1166,32 @@ test("Mezihra · společný střih přežije obnovení, odpojení i zrušení po
   assert.equal(sync(players[3]).players[3].away, false);
   assert.throws(() => act(host, "next"));
 });
-test("Mezihry · šest scén, všechny volby, žádné záběry z budoucích kapitol", () => {
-  for (const [news, rin, save] of [
-    ["public", "free", "tools"],
-    ["inside", "deny", "none"],
-    ["rin", "leave", "witness"],
+test("Mezihry · patnáct scén, všechny volby, žádné záběry z budoucích kapitol", () => {
+  for (const [news, rin, save, backup, line] of [
+    ["public", "free", "tools", "grid", "relay"],
+    ["inside", "deny", "none", "records", "evac"],
+    ["rin", "leave", "witness", "grid", "hospital"],
   ]) {
     const { r, players, act, sync, explore, advance } = session(1);
     const clips = [];
-    const choices = { ...standard, 7: news, 11: rin, 21: save };
-    const expected = { 2: "patrol", 7: news, 11: rin, 16: "awake", 19: "order", 21: save };
+    const choices = { ...standard, 7: news, 11: rin, 14: backup, 20: line, 21: save };
+    const expected = {
+      2: "patrol",
+      4: "voss",
+      7: news,
+      8: "queue",
+      11: rin,
+      12: "past",
+      13: "reform",
+      14: backup,
+      15: "map",
+      16: "awake",
+      17: "test",
+      18: "council",
+      19: "order",
+      20: line,
+      21: save,
+    };
     for (let i = 1; i <= 21; i++) {
       explore();
       if (choices[i]) act(players[0], "vote", choices[i]);
@@ -1185,7 +1201,7 @@ test("Mezihry · šest scén, všechny volby, žádné záběry z budoucích kap
     }
     assert.deepEqual(
       clips.map((key) => filmFor(key).shot),
-      [0, 1, 2, 3, 4, 5],
+      [0, 6, 1, 7, 2, 8, 9, 10, 11, 3, 12, 13, 4, 14, 5],
     );
     assert.ok(clips.every((key) => filmFor(key).lines.length === 2));
   }
@@ -1198,4 +1214,25 @@ test("Mezihry · šest scén, všechny volby, žádné záběry z budoucích kap
   }
   assert.equal(old.r.shore.ch, 3);
   assert.equal(old.r.shore.cut, undefined);
+});
+test("Vzpomínky · telefon ukáže jen vlastní volbu, televize ani hostitel žádnou", () => {
+  const { r, players, act, sync, explore, advance } = session(4);
+  for (let ch = 1; ch <= 17; ch++) {
+    explore();
+    if (standard[ch]) players.forEach((t) => act(t, "vote", standard[ch]));
+    if (ch !== 4 && ch !== 17) {
+      advance();
+      continue;
+    }
+    players.forEach((t) => act(t, "ready"));
+    act(host, "next");
+    for (const t of [host, tv]) assert.equal(sync(t).arc.memory, undefined);
+    players.forEach((t, i) => {
+      const memory = sync(t).arc.memory;
+      assert.equal(memory[1], ch === 4 ? cast[i].life : cast[i].anomaly);
+      assert.ok(memory[2]);
+    });
+    advance();
+  }
+  assert.equal(r.shore.ch, 18);
 });

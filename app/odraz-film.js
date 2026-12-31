@@ -1,7 +1,9 @@
+import { StreetLayer } from "./odraz-motion";
 import { useEffect, useState } from "react";
 import { filmFor } from "./odraz-cuts";
 
-const frames = ["/odraz/places.webp", "/odraz/faces.webp"];
+const city = ["/odraz/wide.webp", "/odraz/close.webp"];
+const first = ["/odraz/places.webp", "/odraz/faces.webp"];
 
 // Each plate stays still. Animate the light, weather and machinery in front of it.
 function Atmosphere({ shot, detail }) {
@@ -59,8 +61,33 @@ function Atmosphere({ shot, detail }) {
   );
 }
 
-function Sequence({ film, read }) {
+const interviews = {
+  12: [
+    [
+      "Jonovi · Měli jsme vůbec na výběr?",
+      "Jon · „Když jste se poprvé sešli, oddechl jsem si. A pak mi došlo, že jsem přesně jako ona. Taky jsem vám přichystal správnou cestu.“",
+    ],
+    [
+      "Ledě · Proč zrovna my?",
+      "Leda · „Každý z vás si všiml jiné chyby. Zajímalo mě, co uděláte, až si je navzájem ukážete. A toho jsem se taky bála.“",
+    ],
+  ],
+  13: [
+    [
+      "Terenovi · Koho chrání zavřený most?",
+      "Teren · „Jednou jsem nechal dav projít. Pamatuju si jména těch, co se z druhé strany nevrátili.“",
+    ],
+    [
+      "Simě · Otevřela bys ho?",
+      "Sima · „Slyšíš tu sanitku? Sedni si na chvíli vedle toho člověka vzadu. Pak se mě zeptej znovu.“",
+    ],
+  ],
+};
+function Sequence({ film, read, memory, personal }) {
   const { shot, lines, place, title } = film;
+  const frames = shot < 6 ? first : city;
+  const cell = shot < 6 ? shot : shot - 6;
+  const columns = shot < 6 ? 2 : 3;
   const [alternate, flip] = useState(false),
     [take, restart] = useState(0),
     [paused, pause] = useState(false),
@@ -82,7 +109,7 @@ function Sequence({ film, read }) {
       active = false;
       window.speechSynthesis?.cancel();
     };
-  }, []);
+  }, [frames]);
   return (
     <div className="odSequence" data-missing={failed || undefined}>
       <div
@@ -98,13 +125,16 @@ function Sequence({ film, read }) {
             className={"odPlate " + (k ? "odSecond" : "odFirst")}
             style={{
               backgroundImage: `url(${frames[index]})`,
-              backgroundPosition: (shot % 2 ? "100%" : "0%") + " " + Math.floor(shot / 2) * 50 + "%",
+              backgroundSize: columns * 100 + "% 300%",
+              backgroundPosition:
+                ((cell % columns) * 100) / (columns - 1) + "% " + Math.floor(cell / columns) * 50 + "%",
               visibility: loaded & (1 << index) ? "visible" : "hidden",
             }}
           >
             <Atmosphere shot={shot} detail={index === 1} />
           </div>
         ))}
+        {[7, 10, 14].includes(shot) && <StreetLayer rain={shot === 7} />}
         <div className="odVignette" />
         <div className="odFilmTime">
           <i />
@@ -115,6 +145,29 @@ function Sequence({ film, read }) {
         <h1>{title}</h1>
         <p>{lines[0]}</p>
         <p>{lines[1]}</p>
+        {personal && (memory || interviews[shot]) && (
+          <details className="odFlash">
+            <summary>
+              {shot === 12 ? "Vzpomínka a otázky" : memory ? "Moje vzpomínka" : "Zeptat se zakladatelů"}
+            </summary>
+            {memory && (
+              <>
+                <strong>{memory[0]}</strong>
+                <p>{memory[1]}</p>
+                <p>
+                  {shot === 12 && "HARMONY · "}
+                  {memory[2]}
+                </p>
+              </>
+            )}
+            {interviews[shot]?.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </details>
+        )}
         <div className="odRow">
           <button className="odFreeze" aria-pressed={paused} onClick={() => pause(!paused)}>
             {paused ? "Spustit obraz" : "Pozastavit obraz"}
@@ -145,7 +198,7 @@ export function Screen({ s, act, read, posting }) {
   const offline = pending.filter((p) => !p.online);
   return (
     <section className="odFeature">
-      <Sequence film={filmFor(a.cut)} read={read} />
+      <Sequence film={filmFor(a.cut)} read={read} memory={a.memory} personal={!!me} />
       <div className="odFilmControls">
         {!s.solo && (
           <span>

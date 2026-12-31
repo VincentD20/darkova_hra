@@ -923,6 +923,21 @@ function project(r, i, admin, now) {
     ready: locked(q),
   });
   if (q.cut) {
+    if (i >= 0 && (q.cut === "test" || q.cut === "voss")) {
+      const who = cast[q.roles[i]];
+      a.memory =
+        q.cut === "test"
+          ? [who.place, who.anomaly, who.excuse]
+          : [
+              who.name,
+              who.life,
+              {
+                accept: "Moje volba · Přijmout ochranu",
+                refuse: "Moje volba · Odmítnout",
+                tell: "Moje volba · Říct to týmu",
+              }[q.personal[i][4]],
+            ];
+    }
     a.deck = deck(q, i < 0 ? active[0] : i);
     a.zone = mapKey(a.deck, c);
     return view;

@@ -1,4 +1,4 @@
-import { Citizen } from "./odraz-map";
+import { Walker } from "./odraz-motion";
 import { useState } from "react";
 import { Avatar } from "./crew";
 
@@ -52,7 +52,7 @@ export function Crossroads({ last }) {
         >
           <g className={last ? "odChild odLastStep" : "odChild"}>
             <g transform="translate(0 13) scale(1.45)">
-              <Citizen i={11} child />
+              <Walker child mirror={mirror} />
             </g>
           </g>
         </g>
