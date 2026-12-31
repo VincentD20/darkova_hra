@@ -21,7 +21,7 @@ const solutions = [
 ];
 const host = "a".repeat(48),
   tv = "b".repeat(48);
-function session(n, offset = 0) {
+function session(n, offset = 0, casting = false) {
   const players = Array.from({ length: n }, (_, i) => String(i).repeat(48));
   const r =
     n === 1
@@ -59,6 +59,7 @@ function session(n, offset = 0) {
       if (n > 1) act(host, "next");
     }
   }
+  if (casting) return { r, players, act, sync, advance };
   players.forEach((t, i) => act(t, "role", (i + offset) % 7));
   advance();
   advance();
@@ -1331,4 +1332,53 @@ test("Ada poznává soukromý signál z přívozu v dalších dvou dějstvích",
   }
   assert.equal(sync(players[0]).arc.mine.interviews.length, 3);
   assert.equal(sync(players[1]).arc.mine.interviews, undefined);
+});
+test("Výběr postav · výpadek dvou telefonů zachová vybranou roli a volné místo", () => {
+  const { r, players, act, sync, advance } = session(7, 0, true);
+  act(players[6], "role", 3);
+  assert.throws(() => act(host, "away", 5));
+  for (const i of [5, 6]) {
+    r.players[i].last = 0;
+    assert.throws(() => act(players[1], "away", i));
+    act(host, "away", i);
+  }
+  for (const [i, role] of [6, 4, 0, 1, 2].entries()) {
+    act(players[i], "role", role);
+    act(players[i], "ready");
+  }
+  assert.equal(sync(host).arc.ready, true);
+  act(host, "next");
+  assert.deepEqual(r.shore.roles, [6, 4, 0, 1, 2, 5, 3]);
+  assert.equal(sync(tv).arc.film.length, 12);
+  assert.equal(sync(players[5]).players[5].away, false);
+  advance();
+  assert.ok(sync(players[6]).field.active);
+  assert.equal(sync(players[5]).arc.mine.name, cast[5].name);
+});
+test("Výběr postav · návrat před začátkem i zrušení potvrzení pozastaví postup", () => {
+  const { r, players, act, sync } = session(4, 0, true);
+  r.players[3].last = 0;
+  act(host, "away", 3);
+  for (let i = 0; i < 3; i++) {
+    act(players[i], "role", i);
+    act(players[i], "ready");
+  }
+  assert.equal(sync(host).arc.ready, true);
+  assert.equal(sync(players[3]).players[3].away, false);
+  assert.throws(() => act(host, "next"));
+  act(players[3], "role", 3);
+  act(players[3], "ready");
+  act(players[1], "reading");
+  assert.throws(() => act(host, "next"));
+  assert.throws(() => act(players[1], "role", 2));
+  act(players[1], "role", 5);
+  act(players[1], "ready");
+  act(host, "next");
+  players.forEach((t) => act(t, "ready"));
+  act(players[2], "reading");
+  assert.equal(sync(tv).arc.ready, false);
+  assert.throws(() => act(host, "next"));
+  act(players[2], "ready");
+  act(host, "next");
+  assert.equal(sync(players[1]).arc.mine.name, cast[5].name);
 });

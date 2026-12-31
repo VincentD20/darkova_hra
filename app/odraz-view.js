@@ -36,15 +36,24 @@ function Party({ s, act }) {
           {p.name}
           {p.role ? " · " + p.role : ""}
           {p.away ? " · mimo" : !p.online ? " · offline" : ""}
-          {!p.online && !p.away && s.admin && !s.arc.casting && s.arc.ch < 23 && (
-            <button
-              onClick={() =>
-                confirm("Pokračovat bez hráče " + p.name + " do konce této kapitoly?") && act("away", i)
-              }
-            >
-              Pokračovat bez hráče
-            </button>
-          )}
+          {!p.online &&
+            !p.away &&
+            s.admin &&
+            s.arc.ch < 23 &&
+            s.players.filter((x) => !x.away).length > 1 && (
+              <button
+                onClick={() =>
+                  confirm(
+                    s.arc.casting
+                      ? p.name +
+                          " je offline. Ponechat hráči vybranou postavu, případně mu po výběru ostatních rezervovat volnou?"
+                      : "Pokračovat bez hráče " + p.name + " do konce této kapitoly?",
+                  ) && act("away", i)
+                }
+              >
+                {s.arc.casting ? "Rezervovat místo" : "Pokračovat bez hráče"}
+              </button>
+            )}
         </span>
       ))}
     </div>
@@ -373,7 +382,7 @@ function Cast({ s, act }) {
         {a.roles.map(({ name, job, skill, seat }, i) => (
           <button
             key={i}
-            disabled={!me || me.ready || seat >= 0}
+            disabled={!me || me.ready || me.away || seat >= 0}
             aria-pressed={!!me && seat === s.me}
             onClick={() => act("role", i)}
           >
@@ -399,12 +408,31 @@ function Cast({ s, act }) {
   );
 }
 function Film({ s, setDone, act }) {
-  const [local, turn] = useState(0);
+  // Reading is local to this tab. Changing slides must not queue network
+  // requests or advance another player's screen.
+  const key = "odrazIntro:" + s.code + ":" + s.me;
+  const [local, turn] = useState(() => {
+    if (s.me < 0) return 0;
+    if (s.players[s.me]?.ready) return s.arc.film.length - 1;
+    try {
+      const n = Number(sessionStorage.getItem(key));
+      return Number.isInteger(n) && n >= 0 && n < s.arc.film.length ? n : 0;
+    } catch {
+      return 0;
+    }
+  });
   const page = s.me < 0 ? s.arc.frame : local;
   const go = (n) => (s.admin ? act("frame", n) : turn(n));
   const film = s.arc.film,
     [art, title, line] = film[page];
   const last = page === film.length - 1;
+  useEffect(() => {
+    if (s.me < 0) return;
+    setDone(last);
+    try {
+      sessionStorage.setItem(key, String(page));
+    } catch {}
+  }, [key, page, last, s.me, setDone]);
   const actor = page >= 4 && !last ? s.players.find((p) => title.startsWith(p.role))?.avatar : null;
   return (
     <>
@@ -422,7 +450,13 @@ function Film({ s, setDone, act }) {
       <p className="shLine">{line}</p>
       <div className="odRow">
         {(s.admin || s.me >= 0) && (
-          <button onClick={() => go(page - 1)} disabled={!page}>
+          <button
+            onClick={() => {
+              window.speechSynthesis?.cancel();
+              go(page - 1);
+            }}
+            disabled={!page || s.players[s.me]?.ready}
+          >
             Zpět
           </button>
         )}
@@ -433,7 +467,6 @@ function Film({ s, setDone, act }) {
             onClick={() => {
               window.speechSynthesis?.cancel();
               go(page + 1);
-              if (page + 2 === film.length) setDone(true);
             }}
           >
             Další záběr →
@@ -1064,9 +1097,15 @@ function Scene({ s, act, show }) {
             !paths && (
               <>
                 {me && !a.restoring && (!a.projection || a.projection.last) && !m?.work && !m?.board && (
-                  <button className="shGo" disabled={!canReady} onClick={() => act("ready")}>
+                  <button
+                    className={me.ready ? "" : "shGo"}
+                    disabled={!canReady && !(me.ready && !s.solo)}
+                    onClick={() => act(me.ready ? "reading" : "ready")}
+                  >
                     {me.ready
-                      ? "✓ Potvrzeno"
+                      ? a.casting
+                        ? "Změnit postavu"
+                        : "Ještě čtu"
                       : a.casting
                         ? "Potvrdit postavu"
                         : s.solo
@@ -1075,7 +1114,19 @@ function Scene({ s, act, show }) {
                   </button>
                 )}
                 {s.admin && (
-                  <button className="shGo" disabled={!a.ready} onClick={() => act("next")}>
+                  <button
+                    className="shGo"
+                    disabled={!a.ready}
+                    onClick={() => {
+                      if (
+                        a.film &&
+                        a.frame < a.film.length - 1 &&
+                        !confirm("Všichni mají dočteno. Přeskočit zbývající záběry na televizi?")
+                      )
+                        return;
+                      act("next");
+                    }}
+                  >
                     {a.ready ? "Pokračovat společně →" : "Čekáme na všechny"}
                   </button>
                 )}
@@ -1223,6 +1274,11 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
         {street && (
           <button onClick={() => show("Mapa")} className="odMapKey">
             Mapa
+          </button>
+        )}
+        {street && s.admin && s.players.some((p) => !p.online && !p.away) && (
+          <button className="odOffline" onClick={() => show("Skupina")}>
+            Odpojení · {s.players.filter((p) => !p.online && !p.away).length}
           </button>
         )}
         <button onClick={() => show("Deník")}>Deník</button>

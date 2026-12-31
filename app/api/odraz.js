@@ -166,6 +166,11 @@ export function practice(token) {
 }
 function next(q) {
   if (q.casting) {
+    // Keep an absent player's selection. Allocate unclaimed roles only after
+    // everyone still at the table has confirmed their own choice.
+    for (const seat of q.away) {
+      if (q.roles[seat] == null) q.roles[seat] = cast.findIndex((_, role) => !q.roles.includes(role));
+    }
     q.casting = false;
     enter(q, 0);
     q.step = "odraz-film";
@@ -537,7 +542,6 @@ function change(r, b, i, admin, now) {
   if (op === "away") {
     check(
       admin &&
-        !q.casting &&
         c < 23 &&
         indices(q).includes(v) &&
         indices(q).length > 1 &&
@@ -545,7 +549,7 @@ function change(r, b, i, admin, now) {
       "Tento hráč je připojený.",
     );
     q.away.push(v);
-    if (q.cut) return;
+    if (q.casting || q.cut) return;
     withdraw(q, v);
     arrangeEscort(q);
     finishReels(q, indices(q));
@@ -585,6 +589,11 @@ function change(r, b, i, admin, now) {
       q.live && indices(q).length > 1 && finished(q, i) && playLive(q, i, v),
       "Zadání nebo obsazení se změnilo. Zkontroluj kartu.",
     );
+    return;
+  }
+  if (op === "reading") {
+    check(!r.solo && c < 23 && q.ready[i]);
+    delete q.ready[i];
     return;
   }
   if (op === "ready") {
@@ -1244,6 +1253,9 @@ export function odraz(r, b, now = Date.now()) {
   if (!q.workplaces && !q.updatedMap) {
     ensureFooting(q);
     q.updatedMap = true;
+  }
+  if (q.casting && i >= 0 && q.away.includes(i) && action === "sync") {
+    q.away = q.away.filter((seat) => seat !== i);
   }
   if (i >= 0 && now - r.players[i].last >= 3000) r.players[i].last = now;
   if (
