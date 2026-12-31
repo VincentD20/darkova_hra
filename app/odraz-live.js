@@ -84,7 +84,7 @@ export default function Live({ s, act }) {
   );
 }
 
-export function Signal({ s, task: t }) {
+export function Signal({ s, task: t, act }) {
   const { other, source, pattern, method } = t;
   const sending = other !== s.me && !s.players[other].solved;
   const receiving = !s.players[s.me].solved;
@@ -96,6 +96,10 @@ export function Signal({ s, task: t }) {
           <small>Pro hráče {s.players[other].name}</small>
           <p>{method?.send ?? "Přečti postupně znaky nahlas. Telefon si nech u sebe."}</p>
           <strong>{pattern.join("　→　")}</strong>
+          {t.requested && <div role="status" className="odClue">
+            <p>{s.players[other].name} prosí o zopakování. Předej pokyny ještě jednou.</p>
+            <button onClick={() => act("repeated", other)}>Předáno znovu</button>
+          </div>}
         </>
       )}
       {receiving && (
@@ -110,9 +114,20 @@ export function Signal({ s, task: t }) {
           )}
         </p>
       )}
-      {receiving && method && !t.fallback && (
-        <small>Potřebuješ jiný způsob? Domluvte se slovy nebo použij Q nahoře.</small>
+      {receiving && source !== s.me && (
+        <div className="odRow">
+          {!t.fallback && <button disabled={t.repeat} onClick={() => act("repeat", source)}>
+            {t.repeat ? "Žádost odeslána" : "Požádat o zopakování"}
+          </button>}
+          <button onClick={() => act("transcript", !t.fallback)}>
+            {t.fallback ? "Skrýt přepis" : "Potřebuji přepis"}
+          </button>
+        </div>
       )}
+      {receiving && t.tool && <div className="odClue" role="status">
+        {t.tool.text} · {(t.tool.allow ?? [t.tool.mark ?? t.tool.exclude]).map(k => t.labels[k]).join(" / ")}
+        <button onClick={() => act("hide")}>Skrýt stopu</button>
+      </div>}
     </div>
   );
 }

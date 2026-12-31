@@ -1,3 +1,4 @@
+import { transport, operate, tapeHint } from "./odraz-tape.js";
 import { questions } from "./odraz-questions.js";
 import { reelKey, filmFor } from "../odraz-cuts.js";
 import {
@@ -443,10 +444,11 @@ function power(q, i) {
   }
 
   if (repairPending(q, i)) return;
-  if (q.task?.sheets) return;
+  if (q.task?.sheets || (q.task?.lines && !q.solved[i])) return;
   if (q.ch === 6 && k === 4) return "Hledej odraz ve spodní části výlohy. Záře lamp je na pravé straně.";
   if (working(q, i)) return jobs[k].hint;
   if (q.ch === 1) return cast[k].insight;
+  if (q.ch === 5 && !q.solved[i]) return tapeHint(q.task.units?.[i] ?? transport());
   if (q.task?.order && [3, 11, 12].includes(q.ch)) return;
   if (k === 1 && q.task?.order)
     return (
@@ -586,6 +588,15 @@ function change(r, b, i, admin, now) {
     q.roles[i] = v;
     return;
   }
+  if (op === "publishNote") {
+    // Only completed chapters and the caller's own case records. No dialogue,
+    // secret or private memory can be addressed through this action.
+    check(Number.isInteger(v) && v >= 1 && v < c && c < 23);
+    const text = p["note" + v];
+    check(typeof text === "string" && text && !q.shared.some(a => a.i === i && a.text === text));
+    q.shared.push({ i, text, ch: v });
+    return;
+  }
   if (op === "live") {
     check(
       q.live && indices(q).length > 1 && finished(q, i) && playLive(q, i, v),
@@ -719,6 +730,24 @@ function change(r, b, i, admin, now) {
     } else check(adjust(b, v[1]), "Tento krok nelze provést.");
     return;
   }
+  if (q.task?.lines && ["repeat", "repeated", "transcript"].includes(op)) {
+    const t = manual(q, i);
+    if (op === "repeated") {
+      check(t.requested && v === t.other);
+      delete q.task.repeat[t.other];
+    } else {
+      check(!q.solved[i]);
+      if (op === "repeat") {
+        check(!t.fallback && v === t.source);
+        (q.task.repeat ??= {})[i] = t.source;
+      } else {
+        check(typeof v === "boolean");
+        (q.task.transcript ??= {})[i] = v;
+        if (q.task.repeat) delete q.task.repeat[i];
+      }
+    }
+    return;
+  }
   const sharingSecret = op === "share" && v === "secret";
   if (working(q, i) && !sharingSecret) {
     check(op === "inspect" && inspected(q.roles[i], v), "Nejdřív dokonči práci na stanovišti.");
@@ -797,7 +826,7 @@ function change(r, b, i, admin, now) {
             ? p["note" + c]
             : undefined;
     check(c > 0 && text && !q.shared.some((a) => a.i === i && a.text === text));
-    q.shared.push({ i, text });
+    q.shared.push({ i, text, ch: c });
     return;
   }
   if (op === "quiz") {
@@ -808,9 +837,20 @@ function change(r, b, i, admin, now) {
     if (won) q.score[i]++;
     return;
   }
+  if (op === "tape") {
+    check(c === 5 && !q.solved[i]);
+    const units = q.task.units ??= {};
+    if (operate(units[i] ??= transport(), v)) {
+      q.solved[i] = true;
+      q.score[i]++;
+      delete q.skill[i];
+    }
+    return;
+  }
   if (op === "solve") {
     check(!q.solved[i] && solve(q, i, v));
     q.solved[i] = true;
+    if (q.task.lines) delete q.skill[i];
     if (q.task.sheets) {
       const t = manual(q, i);
       q.personal[i].note9 =
@@ -1101,9 +1141,14 @@ function project(r, i, admin, now) {
             : c === 14 && !here
               ? "Záložní článek"
               : null;
-    const notes = Object.entries(p)
-      .filter(([k]) => k.startsWith("note"))
-      .map(([, v]) => v);
+    const entries = Object.entries(p).filter(([k]) => k.startsWith("note"));
+    const notes = entries.map(([, v]) => v);
+    const noteChapters = entries.map(([k]) => {
+      const match = /^note(\d+)(-.*)?$/.exec(k);
+      // Negative chapter numbers mark private conversations in the journal.
+      if (!match) return 0;
+      return match[2] ? -Number(match[1]) : Number(match[1]);
+    });
     const choice = offer(q, i);
     const messages = [1, 2, 4, 6, 13]
       .filter((k) => k < c || (k === c && here))
@@ -1133,6 +1178,7 @@ function project(r, i, admin, now) {
       item,
       messages,
       notes,
+      noteChapters,
       neighbor: !here && !p.metNeighbor && a.deck === "city" ? neighbor(q, i)?.name : undefined,
       conversations,
       topics:
@@ -1189,6 +1235,7 @@ function project(r, i, admin, now) {
         choice,
         chosen: p[c],
         task: manual(q, i),
+        tape: c === 5 && !q.solved[i] ? q.task.units?.[i] ?? transport() : undefined,
         solved: q.solved[i],
         extra: c === 1 ? q.keepsakes[i] : c === 3 ? q.posters[i % q.posters.length] : null,
         quiz: card ? { prompt: card.prompt, options: card.options, feedback: p["quiz" + c] } : null,

@@ -149,6 +149,20 @@ export function taskFor(ch, n, hall = false) {
     };
   }
 }
+function relayTool(role, line, labels) {
+  const absent = labels.findIndex((_, k) => !line.includes(k));
+  const middle = Math.floor(line.length / 2);
+  return [
+    { text: "Diagnostika vstupu · první impulz", mark: line[0] },
+    { text: "Poslední zápis v protokolu", mark: line.at(-1) },
+    { text: "Povolené vstupy · pořadí ověř s týmem", allow: [...line].sort((a,b) => a-b) },
+    { text: "Zachycený záměr · druhý pokyn", mark: line[1] },
+    { text: "Stopy na panelu · použitá dvojice bez pořadí", allow: line.slice(0,2).sort((a,b) => a-b) },
+    { text: "Rušivý signál · vynech tento vstup", exclude: absent },
+    { text: "Kontrolní bod na trase · pozice " + (middle + 1), mark: line[middle] },
+  ][role];
+}
+
 export function manual(q, i) {
   if (!q.task || i < 0) return;
   const { ch, task } = q,
@@ -166,11 +180,14 @@ export function manual(q, i) {
       result: q.solved[i] ? circuits[ch][1] : undefined,
       other,
       source,
+      repeat: task.repeat?.[i] === source,
+      requested: task.repeat?.[other] === i && !q.solved[other],
+      tool: q.skill[i] && !q.solved[i] ? relayTool(q.roles[i], line, labels) : undefined,
       pattern: task.lines[other].map((k) => labels[k]),
       labels,
       method: method ? { send: method.send, receive: method.receive } : undefined,
       count: line.length,
-      fallback: active.length === 1 || local ? line.map((k) => labels[k]) : null,
+      fallback: active.length === 1 || local || task.transcript?.[i] ? line.map((k) => labels[k]) : null,
     };
   }
   const [title, labels, result] = sequences[ch];

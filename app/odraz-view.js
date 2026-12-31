@@ -156,6 +156,48 @@ function CityReport({ a }) {
     </section>
   );
 }
+function Notebook({ s, act }) {
+  const { mine, shared, ch } = s.arc;
+  const [query, search] = useState("");
+  const [filter, select] = useState("Vše");
+  const normalize = value => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const entries = mine.notes.map((text, index) => {
+    const n = mine.noteChapters[index];
+    const published = shared.some(item => item.i === s.me && item.text === text);
+    const label = n === 0 ? "Vzpomínka" : n < 0 ? "Rozhovor" : "Důkaz";
+    return { text, index, n, published, label };
+  }).reverse().filter(({ text, n, published, label }) =>
+    (filter === "Vše" || (filter === "Sdílené" ? published : !published)) &&
+    normalize(label + " kapitola " + Math.abs(n) + " " + text).includes(normalize(query.trim())));
+  if (!mine.notes.length) return null;
+  return (
+    <details className="odNotebook" open>
+      <summary>Moje zápisky · {mine.notes.length}</summary>
+      <input type="search" aria-label="Hledat v zápiscích" placeholder="Hledej slovo nebo kapitolu"
+        value={query} onChange={event => search(event.target.value)} />
+      <div className="odRow">
+        {["Vše", "Soukromé", "Sdílené"].map(x =>
+          <button key={x} aria-pressed={x === filter} onClick={() => select(x)}>{x}</button>)}
+      </div>
+      {!entries.length && <p>Žádný zápisek neodpovídá výběru.</p>}
+      {entries.map(({ index, text, n, label, published }) => (
+        <section key={index} className="odBox">
+          <small>{label} {n !== 0 && "· Kapitola " + Math.abs(n)} · {published ? "Sdíleno" : "Jen pro mě"}</small>
+          <p>{text}</p>
+          <div className="odRow">
+            <button onClick={() => read(text)}>Přečíst nahlas</button>
+            {n > 0 && n < ch && ch < 23 && !published && !s.paused && (
+              <button onClick={() => {
+                if (window.confirm("Sdílet tento zápisek se všemi hráči i na TV? Zůstane ve společném deníku.")) act("publishNote", n);
+              }}>Sdílet důkaz</button>
+            )}
+          </div>
+        </section>
+      ))}
+    </details>
+  );
+}
+
 function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
   const ref = useRef(null);
   const player = s.players[s.me];
@@ -286,16 +328,14 @@ function Terminal({ navigate, s, act, panel, show, leave, sound, toggle }) {
                   ))}
                 </details>
               )}
-              {m.notes.map((x, k) => (
-                <p key={k}>{x}</p>
-              ))}
+              <Notebook s={s} act={act} />
             </>
           )}
           <h2>Společné důkazy</h2>
           {!a.shared.length && <p>Sem se dostanou jen stopy, které někdo ukáže skupině.</p>}
-          {a.shared.map(({ i, text }, k) => (
+          {a.shared.slice().reverse().map(({ i, text, ch }, k) => (
             <p key={k}>
-              <strong>{s.players[i].role}</strong> · {text}
+              <strong>{s.players[i].role}</strong>{ch && " · Kapitola " + ch} · {text}
             </p>
           ))}
           <h2>Naše cesta</h2>
@@ -596,12 +636,45 @@ function Evidence({ task, act }) {
   );
 }
 
+function Tape({ unit, act }) {
+  const { power, cover, loose, left, right, version } = unit;
+  const move = key => act("tape", [version, key]);
+  const directions = ["nahoru", "doprava", "dolů", "doleva"];
+  return (
+    <section className="odBox odTape">
+      <small>Servisní tunel · LUMEN</small>
+      <h2>Vyjmi svůj díl pásky</h2>
+      <p role="status">{power ? "Motor běží. Než otevřeš kryt, zastav ho." :
+        cover ? "Motor stojí. Otevři kryt." : loose ? "Páska je volná. Připrav ji k převozu." :
+        left || right ? "Srovnej obě rysky nahoru. Levá cívka otáčí oběma, pravá jen sama sebou." :
+        "Obě rysky míří nahoru. Pásku můžeš bezpečně uvolnit."}</p>
+      <div className="odDeck" data-closed={cover || undefined}>
+        {["left", "right"].map((key, j) => {
+          const value = j ? right : left;
+          return <button key={key} disabled={cover || loose} onClick={() => move(key)}
+            aria-label={(j ? "Pravá" : "Levá") + " cívka · " + directions[value]}>
+            <span className="odWheel" style={{ transform: "rotate(" + value * 90 + "deg)" }} />
+            {j ? "Pravá" : "Levá"} · {directions[value]}
+          </button>;
+        })}
+      </div>
+      <div className="odRow">
+        {cover && <button disabled={!power} onClick={() => move("power")}>Napájení · {power ? "vypnout" : "vypnuto"}</button>}
+        {cover && <button onClick={() => move("cover")}>Otevřít kryt</button>}
+        {!cover && !loose && <button onClick={() => move("release")}>Uvolnit pásku</button>}
+        {loose && <button className="shGo" onClick={() => move("pack")}>Uložit do pouzdra</button>}
+      </div>
+    </section>
+  );
+}
+
 function Puzzle({ s, act }) {
   const [bypass, setBypass] = useState(false);
   const [seq, set] = useState([]);
   const { task: t, solved } = s.arc.mine;
+  if (s.arc.mine.tape) return <Tape unit={s.arc.mine.tape} act={act} />;
   if (t.profiles) return <Register s={s} act={act} />;
-  const relay = t.pattern && <Signal s={s} task={t} />;
+  const relay = t.pattern && <Signal s={s} task={t} act={act} />;
   if (solved)
     return (
       <div className="odBox">
@@ -638,7 +711,8 @@ function Puzzle({ s, act }) {
             <button
               key={k}
               className={t.pattern && !t.method ? "odSymbol" : ""}
-              disabled={seq.includes(k) || seq.length === t.count}
+              data-match={t.tool && (t.tool.mark === k || t.tool.allow?.includes(k)) || undefined}
+              disabled={seq.includes(k) || seq.length === t.count || t.tool?.exclude === k}
               onClick={() => set([...seq, k])}
             >
               {x}
@@ -1321,6 +1395,7 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
           !m.reel?.solved &&
           !m.board?.ready &&
           !m.task?.evidence?.tool &&
+          !m.task?.tool &&
           !(m.task?.profiles && (m.task.copy || m.solved)) && (
             <button className="odSkill" onClick={() => act("skill")} title={m.skill}>
               Q · {m.board ? "Vodítko" : m.reel || m.task?.profiles ? "Kopie" : m.skill}

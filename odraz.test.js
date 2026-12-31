@@ -63,7 +63,7 @@ function session(n, offset = 0, casting = false) {
   players.forEach((t, i) => act(t, "role", (i + offset) % 7));
   advance();
   advance();
-  function explore(first = "file") {
+  function explore(first = "file", stopAtTask = false) {
     const q = r.shore;
     if (sync(players[0]).arc.paths) {
       const count = sync(players[0]).arc.paths.length;
@@ -89,6 +89,7 @@ function session(n, offset = 0, casting = false) {
       if (sync(t).arc.mine.work) act(t, "inspect", solutions[q.roles[i]]);
       if (q.reels) act(t, "align", q.reels.slates[i]);
       if (sync(t).arc.mine.board) repair(sync, act, t);
+      if (stopAtTask) return;
       if (q.task?.sheets) {
         const mine = q.task.sheets[i % 2],
           other = q.task.sheets[1 - (i % 2)];
@@ -1381,4 +1382,67 @@ test("Výběr postav · návrat před začátkem i zrušení potvrzení pozastav
   act(players[2], "ready");
   act(host, "next");
   assert.equal(sync(players[1]).arc.mine.name, cast[5].name);
+});
+
+test("Páska · rozpracovaná cívka přežije návrat, chybné a staré kroky nic nepřepíší", () => {
+  const { r, explore, advance, sync, act, players: [a, b] } = session(4);
+  while (r.shore.ch < 5) { explore(); advance(); }
+  explore("file", true);
+  const move = key => act(a, "tape", [sync(a).arc.mine.tape.version, key]);
+  const score = r.shore.score[0];
+  assert.throws(() => move("cover"), /Motor/);
+  move("power");
+  assert.throws(() => act(a, "tape", [0, "cover"]), /změnila/);
+  move("cover");
+  move("left");
+  r.shore = JSON.parse(JSON.stringify(r.shore));
+  assert.equal(sync(a).arc.mine.tape.left, 2);
+  assert.equal(sync(b).arc.mine.tape.power, true);
+  assert.throws(() => move("release"), /napnutá/);
+  for (const key of ["left", "left", "right", "right", "release", "pack"]) move(key);
+  assert.equal(sync(a).arc.mine.solved, true);
+  assert.throws(() => act(a, "tape", [9, "pack"]));
+  assert.equal(r.shore.score[0], score + 1);
+});
+
+test("Signály · soused žádá o opakování, přepis a schopnost vidí jen příjemce", () => {
+  const { r, explore, advance, sync, act, players } = session(7);
+  const [a, b, c] = players;
+  while (r.shore.ch < 8) {
+    explore();
+    if (standard[r.shore.ch]) players.forEach(t => act(t, "vote", standard[r.shore.ch]));
+    advance();
+  }
+  explore("file", true);
+  const task = token => sync(token).arc.mine.task;
+  act(b, "repeat", 0);
+  assert.equal(task(a).requested, true);
+  assert.equal(task(c).requested, false);
+  assert.throws(() => act(c, "repeated", 1));
+  act(a, "repeated", 1);
+  assert.equal(task(b).repeat, false);
+  act(b, "transcript", true);
+  assert.deepEqual(task(b).fallback, task(a).pattern);
+  assert.equal(task(a).fallback, null);
+  assert.equal(sync(tv).arc.mine, undefined);
+  act(b, "transcript", false);
+  players.forEach(t => act(t, "skill"));
+  assert.equal(new Set(players.map(t => task(t).tool.text)).size, 7);
+  players.forEach((t, i) => act(t, "solve", r.shore.task.lines[i]));
+  advance();
+  assert.equal(r.shore.ch, 9);
+});
+
+test("Deník · zveřejnit lze pouze vlastní uložený důkaz z dřívější kapitoly", () => {
+  const { r, explore, advance, sync, act, players: [a, b] } = session(4);
+  explore();
+  assert.throws(() => act(a, "publishNote", 1));
+  advance();
+  const note = r.shore.personal[0].note1;
+  for (const value of ["Memory", "1-Pekařka", "secret", 0, 2, 15, [1]])
+    assert.throws(() => act(a, "publishNote", value));
+  assert.equal(sync(tv).arc.shared.length, 0);
+  act(a, "publishNote", 1);
+  assert.deepEqual(sync(b).arc.shared, [{ i: 0, text: note, ch: 1 }]);
+  assert.throws(() => act(a, "publishNote", 1));
 });
