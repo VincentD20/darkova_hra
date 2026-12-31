@@ -1079,3 +1079,49 @@ test("Po rozpuštění buněk zůstane Rinův úkryt prázdný", () => {
     else assert.doesNotThrow(talk);
   }
 });
+
+test("Epilog · všichni dočtou, hostitel řídí střih a dárek se ukáže až po něm", () => {
+  const { r, players, act, sync, explore, advance } = emergency(4);
+  while (r.shore.ch < 23) {
+    explore();
+    players.forEach((t) => act(t, "vote", standard[r.shore.ch]));
+    advance();
+  }
+  const old = JSON.stringify(r.shore);
+  const a = players[0],
+    others = players.slice(1);
+  assert.ok(sync(host).arc.closing.shared);
+  assert.throws(() => act(host, "endingPage", 1));
+  assert.throws(() => act(host, "endingSkip", 1));
+  act(a, "endingPage", 1);
+  assert.equal(sync(a).arc.closing.page, 0);
+  assert.throws(() => act(a, "endingPage", 2));
+  act(a, "endingWait", 0);
+  others.forEach((t) => act(t, "endingPage", 1));
+  assert.throws(() => act(host, "endingPage", 1));
+  r.players[0].last = 0;
+  assert.throws(() => act(host, "endingPage", 1));
+  act(host, "endingSkip", 1);
+  assert.equal(sync(a).arc.closing.page, 1);
+  assert.deepEqual(sync(a).arc.closing.lights, [false, true, false]);
+  assert.ok(sync(host).players.every((p) => !p.ready));
+  act(host, "endingPage", 0);
+  for (let page = 1; page <= 5; page++) {
+    players.forEach((t) => act(t, "endingPage", page));
+    r.shore = JSON.parse(JSON.stringify(r.shore));
+    for (const t of [...players, host, tv]) {
+      const view = sync(t);
+      assert.equal(view.arc.closing.page, page - 1);
+      assert.equal(view.arc.award, undefined);
+    }
+    assert.throws(() => act(players[r.shore.winner], "claim", 0));
+    act(host, "endingPage", page);
+  }
+  assert.ok(sync(tv).arc.award);
+  assert.equal(sync(players[0]).arc.award.winner, sync(tv).arc.award.winner);
+  r.shore = JSON.parse(old);
+  delete r.shore.sharedEnding;
+  act(a, "endingPage", 1);
+  assert.equal(sync(a).arc.closing.page, 1);
+  assert.equal(sync(tv).arc.closing.page, 0);
+});

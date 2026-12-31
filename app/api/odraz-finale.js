@@ -66,11 +66,15 @@ const saved = {
 export const lastPage = 5;
 export function closing(q, i) {
   const p = q.personal[i],
-    page = (i < 0 ? q.tvPage : p.page) ?? 0;
+    page = (i < 0 || q.sharedEnding ? q.tvPage : p.page) ?? 0;
   const code = q.votes[22],
     dark = code === "D";
   const [mira, rin, voss, clinic, tram, archive] = aftermath(q);
   const h = stakes(q);
+  const neighborhood =
+    q.bread === 3
+      ? ["U pekařky se zase stojí fronta. Novomanželé nosí ještě teplé bochníky od domu k domu."]
+      : [];
   const scenes = [
     [endings[code][0], cities[code], [endings[code][1], saved[q.votes[21]]]],
     [
@@ -97,6 +101,7 @@ export function closing(q, i) {
       "Cestou domů",
       "quiet",
       [
+        ...neighborhood,
         mira,
         q.votes[10] === "listen"
           ? "Mira nechá Adu vybrat cestu. „Počkám na tebe za rohem.“"
@@ -133,9 +138,16 @@ export function closing(q, i) {
     scenes[3] = [
       who.name + " · Doma",
       "quiet",
-      [detail ?? home[k], city["ABCD".indexOf(code)], ...(p.rescued && p.fixed ? [p.rescued] : []), mira],
+      [
+        detail ?? home[k],
+        ...(detail ? [home[k]] : []),
+        ...(p.rescued && p.fixed ? [p.rescued] : []),
+        ...(!q.sharedEnding ? [...neighborhood, mira] : []),
+      ],
     ];
   }
+  if (page === 2) scenes[2][2].push(city["ABCD".indexOf(code)]);
   const [title, art, lines] = scenes[page];
-  return { page, title, art, lines, code, last: page === lastPage, total: lastPage + 1 };
+  const lights = page === 1 ? [h.hospital, h.routes, q.votes[20] === "evac"] : undefined;
+  return { page, title, art, lines, code, lights, last: page === lastPage, total: lastPage + 1 };
 }

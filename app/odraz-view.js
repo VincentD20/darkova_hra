@@ -1,3 +1,4 @@
+import { Sunset } from "./odraz-sunset";
 import Station from "./odraz-rescue";
 import { Register, Editions } from "./odraz-hall";
 import Live, { Signal } from "./odraz-live";
@@ -656,14 +657,22 @@ function Ballot({ s, act }) {
 function End({ s, act }) {
   const { ending, outcomes, mine, last, dedication, award, closing: f } = s.arc;
   const control = s.me >= 0 || s.admin;
+  const waiting = s.players.filter((p) => !p.ready);
+  const canSkip = waiting.length > 0 && waiting.every((p) => !p.online);
+  const ready = s.players[s.me]?.ready;
+  const turn = f?.page === 4 ? "Střih do tmy" : "Další scéna";
   if (f && !f.last)
     return (
       <section className="odEpilogue" key={f.page} aria-live="polite">
-        <Scenery
-          art={f.art}
-          actor={f.page === 3 && mine ? s.players[s.me].avatar : undefined}
-          last={f.code}
-        />
+        {f.page <= 1 ? (
+          <Sunset code={f.code} lights={f.lights} />
+        ) : (
+          <Scenery
+            art={f.art}
+            actor={f.page === 3 && mine ? s.players[s.me].avatar : undefined}
+            last={f.code}
+          />
+        )}
         <small>
           Den 42 · {f.page + 1} / {f.total}
           {s.admin ? " · ovládáš TV" : ""}
@@ -674,13 +683,56 @@ function End({ s, act }) {
             {line}
           </p>
         ))}
+        {f.shared && (
+          <div className="odReaders">
+            <span>
+              {s.players.length - waiting.length} / {s.players.length} dočteno
+            </span>
+            {s.admin && waiting.length > 0 && (
+              <small>Čteme · {waiting.map((p) => p.name + (p.online ? "" : " (offline)")).join(", ")}</small>
+            )}
+            {!s.admin && (
+              <small>
+                {s.me < 0
+                  ? "Scénu posune hostitel po potvrzení na telefonech."
+                  : ready
+                    ? "Čekáme na hostitele a ostatní."
+                    : "Potvrď, až budeš mít dočteno."}
+              </small>
+            )}
+          </div>
+        )}
         <div className="odRow">
-          {control && f.page > 0 && <button onClick={() => act("endingPage", f.page - 1)}>Zpět</button>}
+          {control && (!f.shared || s.admin) && f.page > 0 && (
+            <button onClick={() => act("endingPage", f.page - 1)}>Zpět</button>
+          )}
           <button onClick={() => read(f.lines.join(" "))}>Přečíst scénu</button>
-          {control && (
-            <button className="shGo" onClick={() => act("endingPage", f.page + 1)}>
-              {f.page === 4 ? "Střih do tmy" : "Další scéna"}
+          {f.shared && s.me >= 0 ? (
+            <button
+              className={ready ? "" : "shGo"}
+              onClick={() => (ready ? act("endingWait", f.page) : act("endingPage", f.page + 1))}
+            >
+              {ready ? "Ještě čtu" : "Mám dočteno"}
             </button>
+          ) : (
+            control && (
+              <button
+                className="shGo"
+                disabled={f.shared && waiting.length > 0 && !canSkip}
+                onClick={() => {
+                  if (f.shared && canSkip) {
+                    if (
+                      confirm(
+                        "Posunout scénu bez potvrzení od odpojených hráčů? Po návratu uvidí aktuální scénu.",
+                      )
+                    )
+                      act("endingSkip", f.page + 1);
+                  } else act("endingPage", f.page + 1);
+                }}
+              >
+                {f.shared && canSkip ? "Pokračovat bez odpojených" : turn}
+              </button>
+            )
           )}
         </div>
       </section>
@@ -705,7 +757,9 @@ function End({ s, act }) {
         </>
       )}
       <h2 className={f ? "odCredits" : ""}>THE WORLD BEYOND THE LIE</h2>
-      {f && control && <button onClick={() => act("endingPage", f.page - 1)}>Zpět k výloze</button>}
+      {f && control && (!f.shared || s.admin) && (
+        <button onClick={() => act("endingPage", f.page - 1)}>Zpět k výloze</button>
+      )}
       {dedication && <p className="shLine">{dedication}</p>}
       {award && (
         <div className="odBox">
@@ -748,7 +802,7 @@ function Scene({ s, act, show }) {
   const assigned =
     paths && all.every((p) => p.route != null) && paths.every((_, j) => all.some((p) => p.route === j));
   return (
-    <article>
+    <article className="odCut">
       {a.casting ? (
         <Cast s={s} act={act} />
       ) : a.film ? (
@@ -984,12 +1038,37 @@ export default function Odraz({ s, send, leave, error, movement, posting }) {
     if (!fx) return;
     if (sound && !s.paused) {
       fx.volume(45);
-      fx.ambient(street ? "river" : a.ch > 13 ? "works" : "inside");
-      if (last.current !== s.shore.step) fx.cue("paper");
+      const shot = a.closing ? s.shore.step + "-" + a.closing.page : s.shore.step;
+      if (a.closing?.last) {
+        fx.silence();
+        last.current = shot;
+        return;
+      }
+      fx.ambient(
+        a.closing
+          ? a.closing.page === 3
+            ? "inside"
+            : "river"
+          : street
+            ? a.deck === "city"
+              ? "river"
+              : a.deck === "tunnels" || a.deck === "chamber"
+                ? "works"
+                : "inside"
+            : a.ch > 13
+              ? "works"
+              : "inside",
+      );
+      if (last.current !== shot)
+        fx.cue(
+          a.closing
+            ? ["wake", a.closing.lights?.[2] ? "train" : "water", "paper", "switch", "glass"][a.closing.page]
+            : "paper",
+        );
       else if (m?.solved) fx.cue("switch");
-      last.current = s.shore.step;
+      last.current = shot;
     } else fx.silence();
-  }, [sound, s.paused, s.shore.step, street, m?.solved]);
+  }, [sound, s.paused, s.shore.step, street, m?.solved, a.deck, a.closing?.page]);
   useEffect(
     () => () => {
       audio.current?.ctx.close();

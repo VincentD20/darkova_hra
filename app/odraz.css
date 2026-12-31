@@ -1261,3 +1261,86 @@ html[data-motion="off"] .odChild {
 .odNetwork [data-link="0"] {
   color: #ffab91;
 }
+.odSunset {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background: #0b1c2a;
+}
+.odReaders {
+  border-top: 1px solid #96cfce50;
+  padding-top: 12px;
+  display: grid;
+  gap: 6px;
+  margin: 14px auto;
+  color: #a6e9d8;
+  font-weight: 600;
+}
+.od .odReaders small {
+  font:
+    400 14px/1.35 "Inter Variable",
+    sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #d5e5e2;
+}
+.odEpilogue .odRow {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .odCut,
+  html:not([data-motion="off"]) .odEpilogue {
+    animation: odFadeIn 0.42s ease-out both;
+  }
+  html:not([data-motion="off"]) .odTram {
+    animation: odTramPass 8s ease-in-out both;
+  }
+}
+@keyframes odFadeIn {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes odTramPass {
+  from {
+    transform: translateX(-270px);
+  }
+  to {
+    transform: translateX(300px);
+  }
+}
+@media (max-width: 540px) {
+  .od .odEpilogue h1 {
+    font-size: clamp(25px, 7vw, 32px);
+    margin: 7px auto;
+  }
+  .od .odEpilogue p {
+    line-height: 1.35;
+    margin: 8px auto;
+  }
+  .od .odEpilogue .shLine {
+    font-size: 19px;
+  }
+  .odEpilogue .odSky {
+    height: clamp(110px, 20dvh, 155px);
+  }
+  .odEpilogue .odRow {
+    gap: 7px;
+    margin: 9px auto;
+  }
+  .od .odEpilogue button {
+    min-width: 0;
+    width: auto;
+    padding: 8px 11px;
+    font-size: 14px;
+  }
+  .odReaders {
+    gap: 3px;
+    margin: 8px auto;
+    padding-top: 8px;
+  }
+}

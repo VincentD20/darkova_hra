@@ -131,6 +131,7 @@ function begin(r, contest) {
     cinema: true,
     hall: true,
     finale: true,
+    sharedEnding: !r.solo,
     dispatch: true,
     livePack: r.solo ? null : livePack(pack),
     casting: true,
@@ -449,6 +450,34 @@ function change(r, b, i, admin, now) {
     return;
   }
   check(!q.paused, "Hra je pozastavená.");
+  if (q.sharedEnding && ["endingPage", "endingWait", "endingSkip"].includes(op)) {
+    const page = q.tvPage ?? 0;
+    check(c === 23 && q.finale && Number.isInteger(v) && v >= 0 && v <= lastPage);
+    if (!admin) {
+      check(i >= 0 && page < lastPage && indices(q).includes(i));
+      if (op === "endingWait") {
+        check(v === page && q.ready[i]);
+        delete q.ready[i];
+      } else {
+        check(op === "endingPage" && v === page + 1);
+        q.ready[i] = true;
+      }
+      return;
+    }
+    check(op !== "endingWait" && Math.abs(v - page) === 1);
+    if (v > page) {
+      const pending = indices(q).filter((j) => !q.ready[j]);
+      check(
+        !pending.length ||
+          (op === "endingSkip" && pending.every((j) => !isOnline(now, r.players[j].last, "lobby"))),
+        "Čekáme na potvrzení všech hráčů.",
+      );
+    }
+    q.tvPage = v;
+    q.ready = {};
+    q.revision++;
+    return;
+  }
   if (op === "endingPage") {
     check(c === 23 && q.finale && (admin || i >= 0) && Number.isInteger(v) && v >= 0 && v <= lastPage);
     const prev = (admin ? q.tvPage : q.personal[i].page) ?? 0;
@@ -779,7 +808,7 @@ function change(r, b, i, admin, now) {
     return;
   }
   if (op === "claim") {
-    check(!q.finale || p.page === lastPage);
+    check(!q.finale || (q.sharedEnding ? q.tvPage : p.page) === lastPage);
     check(c === 23 && i === q.winner && Number.isInteger(v) && q.gifts[v] && q.claim == null);
     q.claim = v;
     return;
@@ -1072,6 +1101,7 @@ function project(r, i, admin, now) {
   if (c === 23) {
     if (q.finale) {
       a.closing = closing(q, i);
+      if (q.sharedEnding) a.closing.shared = true;
       if (!a.closing.last) delete a.dedication;
     } else {
       a.ending = endings[q.votes[22]][0];
